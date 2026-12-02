@@ -19,7 +19,8 @@ assert.strictEqual(sb.live.np, 1); assert.strictEqual(sb._lsTarget, null, "targe
 assert.strictEqual(sb.live.type, "md"); assert.strictEqual(sb.live.bo, 3); assert.strictEqual(sb.live.gid, "g1", "gid/scorer untouched here (lsSaveGame sets the new gid)");
 sb.lsSuggestNow();
 var all = sb.live.a.concat(sb.live.b);
-assert.strictEqual(all.length, 4); assert.ok(all.indexOf("e") >= 0 && all.indexOf("f") >= 0, "suggestion: players who sat out");
+assert.strictEqual(all.length, 4); assert.ok(all.indexOf("e") >= 0 && all.indexOf("f") >= 0, "suggestion (v285 rule): fewest games first, so the players who sat out");
+assert.ok(sb.live.a.slice().sort().join() !== "a,b" && sb.live.b.slice().sort().join() !== "a,b", "suggestion: a+b already partnered, not repeated");
 assert.strictEqual(sb.rendered, 1);
 sb.live.np = 0; sb.live.a = []; sb.lsSuggestNow(); assert.strictEqual(sb.live.a.length, 0, "no suggest outside the new-pair setup");
 

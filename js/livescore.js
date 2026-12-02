@@ -497,6 +497,7 @@ function lsChoose(sid) {
   var s = _lsSession(sid);
   if (!s) return;
   lsOpenFor(sid, function () {   // v283
+    if (_lsSharedSid && _lsSharedSid !== sid) lsUnshare(_lsSharedSid);   // v285: the game left behind must not stay on the board list
     live = _lsBlank(sid, s.gameType && s.gameType !== "any" ? s.gameType : "md");
     _lsTarget = null;
     lsSave();
@@ -616,7 +617,7 @@ function _lsGuard(fn) { if (_lsHasScore()) askYes(t("lsLoseScoreConfirm"), fn, {
 function lsSetTheme(i) { try { localStorage.setItem(LS_THEME_KEY, String(i)); } catch (e) {} lsRender(); }
 function lsPickSession(id) {
   if (id === live.sid) return;
-  _lsGuard(function () { var ty = live.type; lsOpenFor(id, function () { live = _lsBlank(id, ty); lsSave(); liveMode = "setup"; lsRender(); }); });   // v283
+  _lsGuard(function () { var ty = live.type; lsOpenFor(id, function () { if (_lsSharedSid && _lsSharedSid !== id) lsUnshare(_lsSharedSid); live = _lsBlank(id, ty); lsSave(); liveMode = "setup"; lsRender(); }); });   // v283
 }
 function lsType(x) { if (live.type === x) return; _lsGuard(function () { live.type = x; live.a = []; live.b = []; if (live.test) _lsMockPrefill(live); _lsTarget = null; lsSave(); lsRender(); }); }
 function lsAdd(uid) {
@@ -849,7 +850,7 @@ function lsAddGuest() {
     })
     .catch(function (error) { showToast(typeof _permError === "function" ? _permError(error) : t("errGeneric")); });
 }
-function lsStart() { if (!_lsReady(live)) return; delete live.np; live.sa = 0; live.sb = 0; live.hist = []; live.over = null; live.gid = lsNewGid(); lsSave(); liveMode = "count"; lsRender(); }
+function lsStart() { if (!_lsReady(live)) return; delete live.np; live.sa = 0; live.sb = 0; live.hist = []; live.over = null; live.gid = lsNewGid(); liveMode = "count"; lsSave(); lsRender(); }
 
 /* ---------- v273: Continue with a new pair ---------- */
 
@@ -861,10 +862,14 @@ function _lsNewPairBtn(decided) {
   return '<button class="btn-secondary" onclick="lsSaveGame(\'pair\')">' + icon("users", 16) + ' ' + t("lsNewPair") + '</button>';
 }
 
-/** Pure: who plays next, as { a: [uids], b: [uids] } or null when too few players.
+/** Pure: who plays next, as { a: [uids], b: [uids] } or null when too few players. v285: a fair, deterministic rule.
     players = uids in the session, games = [{ a: [uids], b: [uids] }] played in it (oldest first), type = "singles" or a doubles type.
-    1) the 2 x size players with the fewest games, 2) among equal ones the player who played longest ago (or never) goes first,
-    3) of the possible splits into two teams the one with the fewest repeats: the same two teams meeting again (x100), the same partners (x10), the same opponents (x1). */
+    1) Players: fewest games first; then who rested longest (last game oldest, never played = oldest); then name A-Z (the uid text; stable).
+       When several players tie at the cut-off, pick among them the set that allows a fresh partnership.
+    2) Split (doubles): (a) neither team has partnered before; else (b) fewest past partnerships (sum over both teams); then (c) the exact matchup seen least; then stable order.
+       A repeat happens only when every partnership among the chosen four was used.
+    3) No fresh partnership among the least-played four, but the next least-played player (at most 1 game above the chosen max) would allow one: swap him in.
+    4) Singles: the 2 least-played; prefer an opponent not faced yet, else the least faced. */
 function lsSuggestPair(players, games, type) {
   var size = type === "singles" ? 1 : 2, need = size * 2, list = [], seen = {};
   (players || []).forEach(function (u) { if (!seen[u]) { seen[u] = 1; list.push(u); } });
@@ -879,18 +884,53 @@ function lsSuggestPair(players, games, type) {
     A.forEach(function (u) { B.forEach(function (v) { var k = key(u, v); vs[k] = (vs[k] || 0) + 1; }); });
     var wk = key(teamKey(A), teamKey(B)); whole[wk] = (whole[wk] || 0) + 1;
   });
-  var order = list.map(function (u, i) { return { u: u, i: i, c: cnt[u] || 0, l: last[u] == null ? -1 : last[u] }; });
-  order.sort(function (p, q) { return p.c - q.c || p.l - q.l || p.i - q.i; });
-  var pick = order.slice(0, need).map(function (o) { return o.u; });
-  var splits = size === 1 ? [[[pick[0]], [pick[1]]]] : [[[pick[0], pick[1]], [pick[2], pick[3]]], [[pick[0], pick[2]], [pick[1], pick[3]]], [[pick[0], pick[3]], [pick[1], pick[2]]]];
-  var best = null, bestScore = 1e9;
-  splits.forEach(function (sp) {
-    var sc = 100 * (whole[key(teamKey(sp[0]), teamKey(sp[1]))] || 0);
-    sp.forEach(function (T) { if (T.length === 2) sc += 10 * (tog[key(T[0], T[1])] || 0); });
-    sp[0].forEach(function (u) { sp[1].forEach(function (v) { sc += vs[key(u, v)] || 0; }); });
-    if (sc < bestScore) { bestScore = sc; best = sp; }
+  var nm = function (u) { return typeof getUserName === "function" ? String(getUserName(u)).toLowerCase() : String(u); };
+  var cmp = function (x, y) { for (var i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0; };
+  var rank = list.map(function (u) { return { u: u, c: cnt[u] || 0, l: last[u] == null ? -1 : last[u], n: nm(u) }; });
+  rank.sort(function (p, q) { return cmp([p.c, p.l, p.n, p.u], [q.c, q.l, q.n, q.u]); });
+  // the players who are in for sure (strictly ahead of the cut-off player) and the ones tied with the cut-off player on games and rest
+  var cut = rank[need - 1], sure = [], tie = [];
+  rank.forEach(function (o) {
+    if (o.c < cut.c || (o.c === cut.c && o.l < cut.l)) sure.push(o.u);
+    else if (o.c === cut.c && o.l === cut.l) tie.push(o.u);
   });
-  return { a: best[0], b: best[1] };
+  var room = need - sure.length, cands = [];
+  (function comb(from, acc) {
+    if (acc.length === room) { cands.push(sure.concat(acc)); return; }
+    for (var i = from; i < tie.length; i++) comb(i + 1, acc.concat([tie[i]]));
+  })(0, []);
+  if (size === 1) {   // singles: not faced yet, else the least faced
+    var bp = null;
+    cands.forEach(function (q) { var sc = [vs[key(q[0], q[1])] || 0]; if (!bp || cmp(sc, bp.sc) < 0) bp = { q: q, sc: sc }; });
+    return { a: [bp.q[0]], b: [bp.q[1]] };
+  }
+  var past = function (T) { return tog[key(T[0], T[1])] || 0; };
+  // the best of the 3 splits of 4 players: [has a repeated partner (0/1), past partnerships, same matchup count, stable index]
+  var bestSplit = function (q) {
+    var best = null;
+    [[[q[0], q[1]], [q[2], q[3]]], [[q[0], q[2]], [q[1], q[3]]], [[q[0], q[3]], [q[1], q[2]]]].forEach(function (sp, i) {
+      var pp = past(sp[0]) + past(sp[1]), sc = [pp === 0 ? 0 : 1, pp, whole[key(teamKey(sp[0]), teamKey(sp[1]))] || 0, i];
+      if (!best || cmp(sc, best.sc) < 0) best = { sp: sp, sc: sc };
+    });
+    return best;
+  };
+  var pick = null;
+  cands.forEach(function (q) { var b = bestSplit(q); if (!pick || cmp(b.sc.slice(0, 3), pick.b.sc.slice(0, 3)) < 0) pick = { q: q, b: b }; });
+  if (pick.b.sc[0] !== 0) {   // 3) no fresh partnership: let the next least-played player in (at most 1 game above the chosen max)
+    var maxC = Math.max.apply(null, pick.q.map(function (u) { return cnt[u] || 0; })), alt = null;
+    rank.forEach(function (o, ri) {
+      if (pick.q.indexOf(o.u) >= 0 || o.c > maxC + 1) return;
+      pick.q.forEach(function (out) {
+        var q = pick.q.map(function (u) { return u === out ? o.u : u; }), b = bestSplit(q);
+        if (b.sc[0] !== 0) return;
+        // first the earliest in the fairness order, then drop the one who played most / most recently
+        var sc = [ri, -(cnt[out] || 0), -(last[out] == null ? -1 : last[out])];
+        if (!alt || cmp(sc, alt.sc) < 0) alt = { b: b, sc: sc };
+      });
+    });
+    if (alt) pick = alt;
+  }
+  return { a: pick.b.sp[0], b: pick.b.sp[1] };
 }
 
 /** Games already played in the session (the saved ones of this phone's list, plus the one that was just saved when the list does not have it yet), as teams */
@@ -1133,7 +1173,8 @@ function lsRemoteToggle() {
    ============================================================ */
 
 var LIVE_STALE_MS = 3 * 3600e3;   // a board nobody touched for 3 h is ignored
-var liveNow = [];                  // other people's live games in my group
+var liveNow = [];                  // other people's live games in my group (v285: only boards that pass liveBoardActive when the list was read)
+var _liveCleaned = {}, _liveExpiryT = null, LS_CLEAN_MS = 10 * 60e3;
 /** A random id kept on this device, so the board of my OWN phone is not offered to my own iPad logged in with the same account */
 function _lsDev() {
   try { var d = localStorage.getItem("godsmash_dev"); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem("godsmash_dev", d); } return d; } catch (e) { return "nodev"; }
@@ -1145,7 +1186,9 @@ var LS_HB_MS = 15000, LS_DELAY_MS = 40000;
 
 /** Publish the running game. The first tap goes out at once; fast taps after it are bundled into one write 250 ms later. */
 function lsShare() {
-  if (!live || !currentUser || !currentGroupId || !_lsReady(live)) return;
+  if (!live || !currentUser || !currentGroupId) return;
+  // v285: not ready (a new pair is being picked): write only when a board of this session already exists, so it can say phase "setup" (never live before Start)
+  if (!_lsReady(live) && !(_shared && !live.test && _lsSharedSid === live.sid)) return;
   clearTimeout(_shareTimer);
   var wait = Math.max(0, 250 - (Date.now() - _shareLast));
   _shareTimer = setTimeout(_lsSend, wait);
@@ -1182,6 +1225,11 @@ function _lsStillScorer() {
 /** The doc this phone writes: the session board, or the per-user board of a practice game */
 function _lsRef() { return fsdb.collection("liveGames").doc(live.test ? currentUser.uid : _lsBid(live.sid)); }
 
+/** v285: what the board says the scorer is doing: "setup" (picking the pair, changing game: NOT live), "count" (counting) or "over" (game over, not saved yet) */
+function _lsPhase() {
+  if (!live || liveMode === "setup" || liveMode === "pick" || !_lsReady(live)) return "setup";
+  return live.over ? "over" : "count";
+}
 function _lsSend() {
   if (!live || !currentUser || !currentGroupId) return;
   if (!live.test && !_lsStillScorer()) { _lsLost(_lsBoardLast, _lsBoardId); return; }   // someone took over: do not write
@@ -1191,7 +1239,7 @@ function _lsSend() {
   var d = {
     hostId: currentUser.uid, dev: _lsDev(), groupId: currentGroupId, sid: live.sid, type: live.type, a: live.a, b: live.b,
     test: !!live.test, swap: lsSwapped("s"), bo: live.bo || 1, sw: live.sw || { A: 0, B: 0 }, gl: live.gl || [], sa: live.sa, sb: live.sb, serve: live.serve || "A", over: live.over || null, saved: live.saved || 0,
-    theme: lsThemeIdx(), startedAt: live.startedAt || Date.now(), updatedAt: Date.now(), hb: Date.now()
+    theme: lsThemeIdx(), startedAt: live.startedAt || Date.now(), updatedAt: Date.now(), hb: Date.now(), phase: _lsPhase()
   };
   if (!live.test) {
     if (!live.gid) live.gid = lsNewGid();
@@ -1290,6 +1338,7 @@ function lsOpenFor(sid, then) {
     if (!doc.exists) { go(then); return; }
     var x = _lsClean(doc.data()); x.id = doc.id;
     if (!x.scorer || x.scorer.dev === _lsDev()) { go(then); return; }   // this phone counts it
+    if (!x.a.length || !x.b.length || x.phase === "setup") { go(function () { _lsTakeDo(sid, x, then, true); }); return; }   // v285: a setup board is not a game: no "X is scoring" sheet; this phone just becomes the scorer and starts fresh
     if (_lsStale(x) || _liveEnded(x)) { go(function () { _lsTakeDo(sid, x, then); }); return; }   // the scorer is gone: no question
     go(function () { _lsOpenSheet(sid, x); });
   }).catch(function () { go(then); });
@@ -1329,7 +1378,7 @@ function lsTakeOver(sid, x) {
   askConfirm({ title: t("lsTkAsk").replace("{name}", nm), body: t("lsTkAskBody").replace("{sa}", x.sa).replace("{sb}", x.sb), kind: "warn", yes: t("lsTkYes") }, function () { _lsTakeDo(sid, x, null); });
 }
 /** The transaction: read the board, name this phone the scorer, copy the board into `live`. `fallback` runs when the board is gone (start as today) or the phone is offline. */
-function _lsTakeDo(sid, x0, fallback) {
+function _lsTakeDo(sid, x0, fallback, fresh) {
   var ref = fsdb.collection("liveGames").doc(_lsBid(sid));
   var fail = function (e) {
     if (fallback && e && (e.code === "unavailable" || (typeof navigator !== "undefined" && navigator.onLine === false))) { fallback(); return; }
@@ -1340,11 +1389,13 @@ function _lsTakeDo(sid, x0, fallback) {
       if (!doc.exists) return null;
       var x = doc.data(), me = _lsMe();
       var nd = Object.assign({}, x, { scorer: me, hostId: me.uid, dev: me.dev, tkFrom: (x.scorer && x.scorer.dev) || "", hb: Date.now(), updatedAt: Date.now(), hbAt: _lsTs() });
+      if (fresh) nd.phase = "setup";   // v285: the board is only claimed; its old content is not adopted
       tx.set(ref, nd);
       return nd;
     });
   }).then(function (nd) {
     if (!nd) { if (fallback) fallback(); else { showToast(t("lsEnded")); } return; }
+    if (fresh) { if (fallback) fallback(); return; }
     if (liveMode === "watch") lsWatchStop(true);
     _lsAdopt(nd);
     _lsBoardLast = nd; _lsBoardId = _lsBid(sid); _lsLostSid = "";
@@ -1413,7 +1464,19 @@ function _lsClean(x) {
   x.scorer = sc ? { uid: jsq(String(sc.uid || "")), dev: String(sc.dev || "").slice(0, 20), name: String(sc.name || "").slice(0, 60) } : null;
   var hb = x.hbAt;
   x.hbMs = hb && typeof hb.toMillis === "function" ? hb.toMillis() : typeof hb === "number" ? hb : (+x.hb || +x.updatedAt || 0);
+  x.phase = x.phase === "setup" || x.phase === "count" || x.phase === "over" ? x.phase : "";   // v285 ("" = a board of an older version)
   return x;
+}
+/** v285: THE one test for "this board is a game being played now", used by every reader (Home banner, Playing-now card, group list, entry check).
+    Active = both teams filled, the scorer is counting or on the game-over screen (phase count/over; an older board without phase counts as counting),
+    and the heartbeat is fresh: hbAt (session board) or hb / updatedAt (older uid board) younger than LS_ACTIVE_MS. `g` may be raw or cleaned. */
+var LS_ACTIVE_MS = 90000;
+function liveBoardActive(g, now) {
+  if (!g || !Array.isArray(g.a) || !Array.isArray(g.b) || !g.a.length || !g.b.length) return false;
+  if (g.phase === "setup") return false;
+  var hb = g.hbMs;
+  if (hb == null) { var h = g.hbAt; hb = h && typeof h.toMillis === "function" ? h.toMillis() : typeof h === "number" ? h : (+g.hb || +g.updatedAt || 0); }
+  return hb > 0 && (now == null ? Date.now() : now) - hb < LS_ACTIVE_MS;
 }
 /** Which games are being counted now by others in my group (for the Home banner) */
 function liveWatchStart() {
@@ -1426,9 +1489,12 @@ function liveWatchStart() {
       var ended = _liveEnded(x), sess = d.id.indexOf("s_") === 0;
       if (ended && x.hostId === currentUser.uid && !live) d.ref.delete().catch(function () {});
       if (!sess && !x.test && boards[x.sid]) return;   // an older phone's board of a session that has a session board: the session board wins
-      if (_lsBoardDev(x) !== _lsDev() && !ended && Date.now() - (x.updatedAt || 0) < LIVE_STALE_MS) list.push(x);
+      if (sess && !_liveCleaned[d.id] && x.hbAt && x.hbMs && Date.now() - x.hbMs > LS_CLEAN_MS && !(live && live.sid === x.sid)) { _liveCleaned[d.id] = 1; d.ref.delete().catch(function () {}); }   // v285: a dead session board (10 min, the rules allow any member): once per board per run
+      if (_lsBoardDev(x) !== _lsDev() && !ended && liveBoardActive(x)) list.push(x);   // v285: one predicate
     });
     liveNow = list;
+    clearTimeout(_liveExpiryT);   // a board whose phone died sends no more snapshots: look again when its heartbeat would be too old
+    if (list.length) _liveExpiryT = setTimeout(function () { liveNow = liveNow.filter(function (g) { return liveBoardActive(g); }); if (typeof refreshCurrentPage === "function" && currentPage === "home") refreshCurrentPage("live"); }, LS_ACTIVE_MS + 2000);
     if (_watchWait) lsFollowFromList();   // v265: the watching screen is waiting for the next game: this listener sees it start (no extra read)
     if (typeof refreshCurrentPage === "function" && currentPage === "home") refreshCurrentPage("live");
   }, function (e) { dbOnError(e, "liveGames"); });
@@ -1441,7 +1507,7 @@ function liveWatchStop() {
 
 /** Home banner: one tap on a running game of the group */
 function liveNowHtml() {
-  return liveNow.filter(function (g) { return !_liveEnded(g); }).map(function (g) {
+  return liveNow.filter(function (g) { return !_liveEnded(g) && liveBoardActive(g); }).map(function (g) {
     return '<div class="home-live-wrap"><button type="button" class="home-live" onclick="lsWatch(\'' + jsq(g.id) + '\')">' + icon("scoreboard", 22) +
       '<span><b>' + t("lsLiveNow") + (g.test ? ' \u00B7 ' + t("lsTestBadge") : '') + '</b><small>' + g.sa + ' \u2013 ' + g.sb + ' \u00B7 ' + (g.a || []).concat(g.b || []).map(getUserName).join(", ") + '</small></span><i>' + t("lsWatch") + '</i></button></div>';
   }).join("");
@@ -1460,6 +1526,10 @@ function lsWatch(id, g0) {
     }
     if (!doc.metadata.fromCache) _watchSeenAt = Date.now();
     var nd = _lsClean(doc.data());
+    if (nd.phase === "setup") {   // v285: the scorer is picking the next pair: stay on the result and wait, like a removed board (the next Start flips it to count)
+      if (_watch && _watch.over && liveMode === "watch") { if (!_watchWait) _lsFollowWaitStart(); return; }
+      showToast(t("lsEnded")); lsWatchStop(); return;
+    }
     // An older update that arrives late must not roll the score back
     if (_watch && _watch.id === doc.id && (nd.updatedAt || 0) < (_watch.updatedAt || 0)) { lsSyncUpdate(); return; }
     var kind = lsFollowKind(_watch, nd);

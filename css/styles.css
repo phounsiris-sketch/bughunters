@@ -7042,13 +7042,13 @@ button.pb-item { cursor: pointer; }
 .pb-err .btn-primary { margin-top: 10px; }
 
 /* v277: Live score setup fits one phone screen: type + format on one row, one-line game card, teams side by side with a swap button, pool right under them */
-.ls-setup { gap: 8px; padding-top: 10px; }
+.ls-setup { gap: 10px; padding-top: 10px; }
 .ls-opts { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
 .ls-seg-sm { padding: 3px; gap: 2px; min-width: 0; }
 .ls-seg-sm .seg-btn { padding: 8px 2px; font-size: 12px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 36px; }
-.ls-current.sm { min-height: 0; padding: 7px 12px; gap: 8px; border-radius: 12px; }
-.ls-current.sm b { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; font-size: 14px; }
-.ls-current.sm small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-current.sm { min-height: 44px; padding: 10px 14px; gap: 8px; border-radius: 12px; line-height: 1.4; box-sizing: border-box; min-width: 0; }
+.ls-current.sm b { line-height: 1.4; flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; font-size: 14px; }
+.ls-current.sm small { flex: 1; min-width: 0; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ls-same.sm { padding: 6px 10px; gap: 8px; }
 .ls-same.sm b { font-size: 13px; }
 .ls-teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
@@ -7131,3 +7131,7 @@ body.app-locked .ls-chg-toast { z-index: 10001; }
 
 /* v284: Suggest a pair button in the new-pair hint row */
 .ls-same .ls-suggest { margin-left: auto; flex: none; min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--primary); background: transparent; color: var(--text); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+/* v285: Live score setup: ONE vertical gap (the container's gap, 10px) between all blocks; no per-element margins; the game card is a 44px tap target with room for tall Lao glyphs */
+.ls-setup > * { margin: 0; }
+.ls-current.sm i { flex: none; line-height: 1.4; }
