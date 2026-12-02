@@ -28,7 +28,7 @@ self.addEventListener('notificationclick', function (e) {
   }));
 });
 
-var CACHE_NAME = 'godsmash-v278';
+var CACHE_NAME = 'godsmash-v280';
 var ASSETS = [
   './',
   './index.html',
@@ -86,6 +86,7 @@ var ASSETS = [
   './js/vendor/qrcode/qrcode.js',   // the invite QR is drawn offline too (v232)
   './js/vendor/leaflet/leaflet.js',
   './js/vendor/leaflet/leaflet.css',
+  './js/applock.js',
   './js/app.js'
 ];
 

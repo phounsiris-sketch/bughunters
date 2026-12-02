@@ -638,7 +638,7 @@ function lsAddOpen() {
     '<button type="button" class="btn-secondary ls-add-close" onclick="lsAddClose()">' + t("close") + '</button></div>';
   el.onclick = function (e) { if (e.target === el) lsAddClose(); };
   document.body.appendChild(el);
-  var q = document.getElementById("lsAddQ"); if (q) q.focus();
+  var q = document.getElementById("lsAddQ"); if (q && !(typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches)) q.focus();   // v279: no auto-focus on touch (iOS zoom)
 }
 function lsAddClose(quick) { var el = _lsSheetEl(); if (el && el.parentNode) el.parentNode.removeChild(el); }
 function lsAddFilter(v) {

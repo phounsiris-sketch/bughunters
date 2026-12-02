@@ -318,6 +318,9 @@ function _renderSettingsPage() {
   html += '<div class="card nav-rows">' + rows.join('') + '</div>';
   html += _renderMergeCard();
 
+  // 3b. Security: Face ID / fingerprint lock, only where this device has one (v280)
+  if (typeof lockSettingsHtml === "function") html += lockSettingsHtml();
+
   // 4. Sign out
   html += '<button class="btn-danger" style="margin-top:8px" onclick="askYes(t(\'confirmSignOut\'), logoutUser, { kind: \'warn\', yes: t(\'logout\') })">' + t("logout") + '</button>';
   html += '<div class="app-version">Godsmash ' + APP_VERSION + '</div>';
