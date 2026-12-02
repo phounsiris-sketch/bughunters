@@ -336,6 +336,7 @@ function avatarHtml(uid, size, frame) {
   }
   if (inner === null) {
     var name = typeof plainUserName === "function" ? plainUserName(u) : (u && u.displayName) || "?";
+    if (typeof lsMockName === "function" && lsMockName(uid)) name = lsMockName(uid).replace(/\D/g, "") || "?";   // v278: practice players show their number
     inner = '<div class="person-avatar" style="background:' + colorFor(uid) + ';' + style + '">' + escapeHtml(name.charAt(0).toUpperCase()) + '</div>';
   }
   var fr = frame === undefined ? (u && u.frame) : frame;
@@ -516,7 +517,7 @@ function initApp() {
 
 // ── Service Worker ─────────────────────────────────────────
 
-var APP_VERSION = "v277"; // keep in step with CACHE_NAME in sw.js
+var APP_VERSION = "v278"; // keep in step with CACHE_NAME in sw.js
 
 // A new version took over (v232): reload once so the page runs the new code too, but only when nothing is being typed or open.
 // Otherwise a slim "Update ready, tap to reload" bar waits for the person. The very first install (no worker before) needs no reload.
