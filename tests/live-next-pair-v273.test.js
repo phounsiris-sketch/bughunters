@@ -57,7 +57,7 @@ var m = ls.match(/function lsSuggestPair[\s\S]*?\n\}\n/)[0], sv = {}; vm.createC
 var P8 = ["a", "b", "c", "d", "e", "f", "g", "h"], g = function (A, B) { return { a: A, b: B }; };
 var sug = function () { return JSON.parse(JSON.stringify(sv.lsSuggestPair.apply(null, arguments))); };   // plain arrays: vm arrays are another realm
 var s1 = sug(P8, [g(["a", "b"], ["c", "d"])], "md");
-assert.deepStrictEqual(s1.a.concat(s1.b).sort(), ["e", "f", "g", "h"], "players who sat out play next");
+assert.deepStrictEqual(s1.a.concat(s1.b).sort(), ["e", "f", "g", "h"], "v285: fewest games first: the players who sat out play next");
 var s2 = sug(P8, [g(["a", "b"], ["c", "d"]), g(["e", "f"], ["g", "h"])], "md");
 assert.deepStrictEqual(s2.a.concat(s2.b).sort(), ["a", "b", "c", "d"], "after everyone played once, the one who played longest ago goes first");
 var P4 = ["a", "b", "c", "d"], h4 = [g(["a", "b"], ["c", "d"])], s3 = sug(P4, h4, "md");
@@ -69,7 +69,7 @@ assert.ok(same(s4.a, ["a", "d"]) || same(s4.b, ["a", "d"]), "4 players: the rema
 var s5 = sug(["a", "b", "c"], [g(["a"], ["b"])], "singles");
 assert.ok(s5.a.length === 1 && s5.b.length === 1 && s5.a.concat(s5.b).indexOf("c") >= 0, "singles: the one who sat out plays");
 assert.strictEqual(sv.lsSuggestPair(["a", "b", "c"], [], "md"), null, "too few players: no suggestion");
-assert.deepStrictEqual(sug(P4, [], "md"), { a: ["a", "b"], b: ["c", "d"] }, "no history: list order");
+assert.deepStrictEqual(sug(P4, [], "md"), { a: ["a", "b"], b: ["c", "d"] }, "no history: name order (v285 rule; full scenarios in suggest-fair-v285.test.js)");
 assert.ok(/var hint = live\.np \?/.test(ls) && /delete live\.np/.test(ls), "v284: setup hint shows for a new pair (teams empty), start clears it");
 
 /* ---- D: the serve shuttle ---- */
