@@ -93,4 +93,51 @@ var en = c2.__tr.en, la = c2.__tr.la;
   assert.ok(!/\bgames?\b/i.test(en[k]), "EN " + k);
 });
 assert.strictEqual(en.lockTitle, "Lock with Face ID or fingerprint");
-console.log("applock v280 OK");
+console.log("applock v280 base OK");
+
+// ---- v282: automatic Face ID try ----
+assert.ok(/function lockAutoSchedule\(\)/.test(src) && /LOCK_AUTO_MS = 300/.test(src), "auto try after ~300 ms");
+assert.ok(/document\.visibilityState !== "visible"\) return/.test(src), "auto only when visible");
+assert.ok(/_lockAutoDone = true;\s+\/\/ one per lock show/.test(src) && /_lockFails = 0; _lockAutoDone = false;/.test(src), "one auto try per show");
+assert.ok(/lockAutoSchedule\(\);\s*\n\}\s*\nfunction lockHide/.test(src), "lockShow schedules it");
+assert.ok(/_lockBusy \|\| document\.visibilityState/.test(src), "busy flag guards the auto try");
+assert.ok(/_lockFails\+\+;[^\n]*\n\s*_lockMsg\(_lockErrText\(e\), _lockErrName\(e\)\)/.test(src), "tap failure counts and shows name");
+var autoFn = src.slice(src.indexOf("function lockAutoSchedule"), src.indexOf("function lockUnlock"));
+assert.ok(!/_lockFails|_lockMsg\(/.test(autoFn), "auto failure is silent and uncounted");
+assert.ok(/lockHint/.test(autoFn), "hint shown after silent failure");
+assert.strictEqual(ctx.lockHidden, undefined);
+assert.strictEqual(ctx._lockErrName({ name: "NotAllowedError" }), "NotAllowedError");
+assert.strictEqual(ctx._lockErrName(null), "");
+// behaviour: simulate iOS refusing without a gesture
+var timers = [], calls = 0, els = {};
+function mk(id) { return els[id] = { id: id, style: {}, children: [], textContent: "", setAttribute: function () {}, hasAttribute: function () { return false; }, getAttribute: function () { return null; }, focus: function () {}, remove: function () { delete els[id]; }, appendChild: function (c) { this.children.push(c); }, classList: { add: function () {}, remove: function () {} } }; }
+var c3 = { console: console, atob: atob, btoa: btoa, Uint8Array: Uint8Array, JSON: JSON, Date: Date, location: { hostname: "h" }, crypto: { getRandomValues: function (a) { return a; } },
+  localStorage: { getItem: function () { return JSON.stringify({ credId: "eA", uid: "u1", after: 5 }); }, setItem: function () {}, removeItem: function () {} },
+  t: function (k) { return k; }, escapeHtml: function (x) { return x; }, icon: function () { return ""; }, currentUser: { uid: "u1" },
+  setTimeout: function (f) { timers.push(f); return timers.length; }, clearTimeout: function () {},
+  navigator: { credentials: { get: function () { calls++; var e = new Error("x"); e.name = "NotAllowedError"; return Promise.reject(e); } } } };
+c3.window = c3;
+c3.document = { visibilityState: "visible", getElementById: function (id) { return els[id] || null; },
+  createElement: function (tag) { return tag === "div" ? mk("lockScreen") : { style: {}, className: "", textContent: "" }; },
+  body: { children: [], classList: { add: function () {}, remove: function () {} }, appendChild: function () {} } };
+vm.createContext(c3); vm.runInContext(src, c3);
+mk("lockHint").style.display = "none"; mk("lockMsg"); mk("lockUnlockBtn");
+vm.runInContext("lockShow()", c3);
+assert.strictEqual(calls, 0, "nothing before the delay");
+mk("lockHint").style.display = "none"; mk("lockMsg"); mk("lockUnlockBtn");
+timers.shift()();
+assert.strictEqual(calls, 1, "one auto try");
+Promise.resolve().then(function () {}).then(function () {}).then(function () {
+  assert.strictEqual(vm.runInContext("_lockFails", c3), 0, "auto failure not counted");
+  assert.strictEqual(els.lockMsg.textContent, "", "no message");
+  assert.strictEqual(els.lockHint.style.display, "", "hint visible");
+  vm.runInContext("lockAutoSchedule()", c3);
+  assert.strictEqual(timers.length, 0, "no second auto try for this show");
+  // hidden page: no auto try
+  c3.document.visibilityState = "hidden"; vm.runInContext("_lockAutoDone = false; lockAutoSchedule()", c3);
+  assert.strictEqual(timers.length, 0, "hidden: no auto try");
+  // i18n
+  assert.ok(en.lockTapHint && la.lockTapHint, "EN and LA have lockTapHint");
+  assert.ok(!/ເກມ|ເຊດຊັນ|ເຊສຊັ່ນ/.test(la.lockTapHint) && !/\bgames?\b/i.test(en.lockTapHint));
+  console.log("applock v282 OK");
+});
