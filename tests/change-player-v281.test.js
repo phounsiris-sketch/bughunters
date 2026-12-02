@@ -112,8 +112,10 @@ assert.ok(!/Replace a player|Replace player|Swap teams|Change teams/.test(Object
 // 7. saved match: final lineup + changes (the matches rules accept extra fields: create has no field list)
 var rules = fs.readFileSync("firestore.rules", "utf8");
 assert.ok(/match \/matches\/\{id\}[\s\S]*?allow create: if request\.resource\.data\.get\('groupId', ''\) != ''[^\n]*\n[^\n]*createdBy == request\.auth\.uid\n[^\n]*confirmed', false\) == false;/.test(rules) && !/matches\/\{id\}[\s\S]{0,400}hasOnly\(\['games'/.test(rules), "matches create allows other fields");
-var added = null;
-ctx.fsdb = { collection: function (c) { return { add: function (d) { if (c === "matches") added = d; return { then: function (f) { f(); return { catch: function () {} }; } }; }, doc: function () { return { set: function () { return { then: function () { return { catch: function () {} }; } }; }, update: function () { return { catch: function () {} }; }, delete: function () { return { catch: function () {} }; } }; } }; } };
+var added = null, addedId = "";
+var syncOk = { then: function (f) { var r = f(true); return { then: syncOk.then, catch: function () { return syncOk; } }; }, catch: function () { return syncOk; } };   // a promise that is already done
+ctx.fsdb = { collection: function (c) { return { doc: function (id) { return { set: function (d) { if (c === "matches") { added = d; addedId = id; } return syncOk; }, update: function () { return { catch: function () {} }; }, delete: function () { return { catch: function () {} }; } }; } }; } };   // v283: a match is written with a fixed id (no add), no runTransaction here = plain set
+ctx._permError = String;
 ctx.withGroup = function (d) { return d; }; ctx.scoreProblem = function () { return null; }; ctx.showSessionDetail = function () {};
 setup(L({ sa: 21, sb: 15, over: "A", bo: 1, sw: { A: 0, B: 0 }, gl: [], changes: [{ out: "b", in: "f", at: 1, sa: 3, sb: 2 }], a: ["a", "f"] }));
 run("lsSaveGame(false)");

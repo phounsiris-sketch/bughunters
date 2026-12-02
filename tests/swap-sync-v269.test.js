@@ -78,5 +78,5 @@ snap(G({ swap: true, sa: 3, updatedAt: 6 }));
 assert.strictEqual(toasts.length, 0, "no toast when the side did not change");
 assert.strictEqual(listeners, before, "no new listener for swap");
 var src = fs.readFileSync("js/livescore.js", "utf8");
-assert.strictEqual((src.match(/\.onSnapshot\(/g) || []).length, 2, "still two listeners in livescore.js (list + one doc)");
+assert.strictEqual((src.match(/\.onSnapshot\(/g) || []).length, 3, "v283: three listeners in livescore.js (list + watched doc + the scorer's own session board)");
 console.log("swap-sync v269 OK");

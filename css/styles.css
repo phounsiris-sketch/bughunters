@@ -7124,3 +7124,7 @@ body.app-locked #askSheet, body.app-locked .toast, body.app-locked .undo-toast {
 .ls-chg-toast button { flex-shrink: 0; padding: 8px 14px; border: 0; border-radius: 10px; background: var(--accent); color: #0a1628; font: inherit; font-weight: 800; cursor: pointer; }
 body.app-locked .ls-chg-toast { z-index: 10001; }
 .ls-half .ls-chip.pick > span { white-space: normal; }
+
+/* v283: "Take over scoring" / "Take back" on the watch screen (top right, same look as Exit) */
+.ls-take { position: absolute; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 4; min-height: 44px; padding: 0 14px; border-radius: 22px; background: rgba(15, 27, 45, .55); color: #fff; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.ls-take .si { color: #fff; }

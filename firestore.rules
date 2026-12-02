@@ -100,6 +100,32 @@ service cloud.firestore {
         && d.get('a', []) is list && d.get('a', []).size() <= 4 && d.get('b', []) is list && d.get('b', []).size() <= 4
         && d.get('serve', 'A') in ['A', 'B'];
     }
+    // v283: a SESSION board (liveGames/s_{sid}): one scorer per session. The scorer is {uid, dev, name}; hist is the Undo list (last 300 points);
+    // hbAt is the server time of the last heartbeat (always request.time); the id is s_ + the session id.
+    function boardId(bid, d) { return d.get('sid', '') is string && d.get('sid', '') != '' && d.sid.size() <= 80 && bid == 's_' + d.sid && bid.matches('^s_[A-Za-z0-9_-]{1,80}$'); }
+    function boardScorerOk(d) {
+      return d.get('scorer', null) is map && d.scorer.keys().hasOnly(['uid', 'dev', 'name'])
+        && d.scorer.get('uid', null) is string && d.scorer.get('dev', null) is string && d.scorer.dev.size() >= 1 && d.scorer.dev.size() <= 20
+        && d.scorer.get('name', '') is string && d.scorer.get('name', '').size() <= 60;
+    }
+    function boardOk(bid, d) {
+      return boardId(bid, d) && isMember(gidOf(d)) && liveOk(d) && boardScorerOk(d)
+        && d.get('hostId', '') == request.auth.uid && d.scorer.uid == request.auth.uid
+        && d.get('hist', []) is list && d.get('hist', []).size() <= 300
+        && d.get('gid', '') is string && d.get('gid', '').size() <= 40
+        && d.get('tkFrom', '') is string && d.get('tkFrom', '').size() <= 20
+        && (d.get('tour', null) == null || d.get('tour', null) is map)
+        && d.get('hbAt', null) == request.time;
+    }
+    // A phone that is not the scorer may take over: a player of the session, its creator, or an editor of sessions.
+    // The write names the device it takes from (tkFrom), so an old scorer that did not hear of the takeover cannot silently take the board back.
+    function boardTake(sid, gid) {
+      return exists(/databases/$(database)/documents/sessions/$(sid))
+        && get(/databases/$(database)/documents/sessions/$(sid)).data.get('groupId', '') == gid
+        && (request.auth.uid in get(/databases/$(database)/documents/sessions/$(sid)).data.get('players', [])
+            || get(/databases/$(database)/documents/sessions/$(sid)).data.get('createdBy', '') == request.auth.uid
+            || canIn('editSession', gid));
+    }
 
     // Hall of fame (v229): the winners of a finished tournament, kept when the session is deleted.
     // Plain strings and short lists only; written by members of the group.
@@ -276,6 +302,9 @@ service cloud.firestore {
     function matchPlayers(d) { return d.teamA.concat(d.teamB); }
     match /matches/{id} {
       allow read: if isSuper() || isMember(gidOf(resource.data));
+      // v283: a match has a fixed id ({sid}_{gid}_{n}); the app reads it first (a transaction) so a game saved twice is one match.
+      // Reading an id that does not exist yet is allowed (it only says "nothing there"); an existing match is read by the rule above.
+      allow get: if isAuth() && resource == null;
       allow create: if request.resource.data.get('groupId', '') != '' && isMember(request.resource.data.groupId)
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.get('confirmed', false) == false;
@@ -403,6 +432,30 @@ service cloud.firestore {
         && request.resource.data.hostId == request.auth.uid
         && isMember(gidOf(request.resource.data)) && liveOk(request.resource.data);
       allow delete: if isAuth() && (uid == request.auth.uid || isSuper());
+    }
+
+    // ── v283: the board of a SESSION (id s_{sid}): one scorer per session ──
+    // Rules of the uid-keyed board above are untouched (phones on v276-v281 keep writing it). Rules are OR-ed, so this block only adds.
+    //   read    a member of the group; or a signed-in phone asking for a board that is not there (the entry check of a new session)
+    //   create  a member of the group, naming themself the scorer
+    //   update  the scorer's own device (scorer.uid and scorer.dev stay) / a takeover (names the device it takes from: tkFrom)
+    //   delete  the scorer, or any member once the heartbeat is 10 minutes old
+    match /liveGames/{bid} {
+      allow read: if isAuth() && bid.matches('^s_.*') && (resource == null || isSuper() || isMember(gidOf(resource.data)));
+      allow create: if isAuth() && boardOk(bid, request.resource.data);
+      // the scorer's device writes: same scorer, same device
+      allow update: if isAuth() && boardOk(bid, request.resource.data)
+        && resource.data.scorer.uid == request.auth.uid
+        && request.resource.data.scorer.dev == resource.data.scorer.dev
+        && gidOf(request.resource.data) == gidOf(resource.data) && request.resource.data.sid == resource.data.sid;
+      // a takeover: another device (or another person) becomes the scorer
+      allow update: if isAuth() && boardOk(bid, request.resource.data)
+        && gidOf(request.resource.data) == gidOf(resource.data) && request.resource.data.sid == resource.data.sid
+        && request.resource.data.get('tkFrom', '') == resource.data.scorer.dev
+        && request.resource.data.scorer.dev != resource.data.scorer.dev
+        && (resource.data.scorer.uid == request.auth.uid || boardTake(request.resource.data.sid, gidOf(request.resource.data)));
+      allow delete: if isAuth() && bid.matches('^s_.*') && (isSuper() || resource.data.get('scorer', {}).get('uid', '') == request.auth.uid
+        || (isMember(gidOf(resource.data)) && resource.data.get('hbAt', null) is timestamp && request.time > resource.data.hbAt + duration.value(10, 'm')));
     }
 
     // ── Public open games (anyone can find and join) ─────────
