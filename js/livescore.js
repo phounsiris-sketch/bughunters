@@ -298,6 +298,7 @@ function lsClose() {
   document.body.classList.remove("live-on");
   _lsWake(false);
   _lsRemoteStop();
+  lsChangeClose(); _lsChgHide();   // v281
   if (typeof refreshCurrentPage === "function") refreshCurrentPage("live");
 }
 
@@ -360,8 +361,12 @@ function _lsConfetti(side, st) {
   for (var i = 0; i < 16; i++) h += "<i></i>";
   return h + "</div>";
 }
-function _lsTeam(side, ids) {
-  return ids.map(function (u) { return '<span class="ls-chip">' + avatarHtml(u, 26) + '<span>' + getUserName(u) + '</span></span>'; }).join("");
+function _lsTeam(side, ids, pick) {
+  return ids.map(function (u) {
+    if (!pick) return '<span class="ls-chip">' + avatarHtml(u, 26) + '<span>' + getUserName(u) + '</span></span>';
+    // v281: on the counting screen each player on court is a button: tap = Change player
+    return '<button type="button" class="ls-chip pick" aria-label="' + t("lsChgAria").replace("{name}", String(getUserName(u)).replace(/["<>]/g, "")) + '" onclick="lsChangeOpen(\'' + jsq(u) + '\')">' + avatarHtml(u, 26) + '<span>' + getUserName(u) + '</span><i class="ls-chip-ed">' + icon("pen", 12) + '</i></button>';
+  }).join("");
 }
 
 function _lsCountHtml() {
@@ -373,7 +378,7 @@ function _lsCountHtml() {
       '<button type="button" class="ls-zone ls-minus" aria-label="' + t("lsMinus") + '" onclick="lsTap(\'' + side + '\',-1)"><span>' + icon("minus", 18) + '</span></button>' +
       '<button type="button" class="ls-zone ls-plus" aria-label="' + t("lsPlus") + '" onclick="lsTap(\'' + side + '\',1)"><span>' + icon("plus", 24) + '</span></button>' +
       '<div class="ls-info">' + _lsCrown(side, live) + '<div class="ls-head"><div class="ls-team">' + (live.serve === side ? serveShuttleHtml(26) + ' ' : '') + '<span class="ls-tname">' + t("lsTeam") + ' ' + side + '</span></div>' +
-      '<div class="ls-chips">' + _lsTeam(side, ids) + '</div></div><div class="ls-score" data-d="' + String(score).length + '">' + score + '</div>' +
+      '<div class="ls-chips">' + _lsTeam(side, ids, !live.over && liveMode === "count") + '</div></div><div class="ls-score" data-d="' + String(score).length + '">' + score + '</div>' +
       ((live.bo || 1) > 1 ? flipBoardHtml(side, _lsShown(live).sw, _lsShown(live).gl) : '') + '</div></div>';
   };
   var ord = _lsOrder("s");
@@ -390,7 +395,7 @@ function _lsCountHtml() {
     html += '<div class="ls-scrim" onclick="lsMenu(false)"></div><div class="ls-menu">' +
       '<button type="button" onclick="lsExit()">' + icon("back", 32) + '<span>' + t("lsExit") + '</span></button>' +
       '<button type="button" onclick="lsReset()">' + icon("trash", 32) + '<span>' + t("lsReset") + '</span></button>' +
-      (live.tour && typeof tourLiveSub === "function" ? '<button type="button" onclick="tourLiveSub()">' + icon("users", 32) + '<span>\u21BA ' + t("tourSubBtn") + '</span></button>' : '') +   // v238: a hurt player gets a stand-in, the score goes on
+      (!live.over ? '<button type="button" onclick="lsChangeOpen()">' + icon("users", 32) + '<span>' + t("lsChgTitle") + '</span></button>' : '') +   // v281: every live game (v238: tournament stand-in), the score goes on
       '<button type="button" onclick="lsOpenSettings()">' + icon("settings", 32) + '<span>' + t("lsSettings") + '</span></button>' +
       (document.documentElement.requestFullscreen ? '<button type="button" onclick="lsFullscreen()">' + icon("scoreboard", 32) + '<span>' + t("lsFullscreen") + '</span></button>' : '') +
       (_lsRemoteOk() ? '<button type="button" class="' + (_remoteOn ? 'on' : '') + '" onclick="lsRemoteToggle()">' + icon("watch", 32) + '<span>' + t("lsRemote") + ' \u00B7 ' + t(_remoteOn ? "lsOn" : "lsOff") + '</span></button>' : '') + '</div>' +
@@ -567,7 +572,7 @@ function _lsSettingsHtml() {
       return '<div class="ls-team-box" style="background:linear-gradient(160deg,' + (side === "A" ? th[1] : th[3]) + ',' + (side === "A" ? th[2] : th[4]) + ')"><div class="ls-team-head"><b>' + t("lsTeam") + ' ' + side + '</b><span>' + ids.length + '/' + size + '</span></div><div class="ls-chips">' +
         ids.map(function (u) { return '<span class="ls-chip">' + avatarHtml(u, 26) + '<span>' + getUserName(u) + '</span></span>'; }).join("") + '</div></div>';
     }).join("") +
-    '<button type="button" class="btn-secondary" onclick="lsEditTeams()">' + icon("pen", 16) + ' ' + t("lsChangeTeams") + '</button></div>';
+    '</div>';
   html += '<div class="card"><div class="card-title">' + icon("sun", 14) + ' ' + t("lsTheme") + '</div><div class="ls-themes">' +
     LS_THEMES.map(function (th, i) {
       return '<button type="button" class="ls-theme' + (i === cur ? ' on' : '') + '" onclick="lsSetTheme(' + i + ')"><span style="background:linear-gradient(160deg,' + th[1] + ',' + th[2] + ')"></span><span style="background:linear-gradient(160deg,' + th[3] + ',' + th[4] + ')"></span><b>' + th[0] + (i === cur ? ' ' + icon("check", 14) : '') + '</b></button>';
@@ -598,7 +603,6 @@ function lsOpenSettings() { liveMode = "settings"; lsRender(); }
 /** Anything that would throw away a score already counted asks first */
 function _lsHasScore() { return !!(live && (live.sa > 0 || live.sb > 0 || (live.gl && live.gl.length) || (live.sw && (live.sw.A || live.sw.B)))); }
 function _lsGuard(fn) { if (_lsHasScore()) askYes(t("lsLoseScoreConfirm"), fn, { danger: true, yes: t("confirm") }); else fn(); }
-function lsEditTeams() { _lsGuard(function () { live.a = []; live.b = []; live.sa = 0; live.sb = 0; live.hist = []; live.over = null; live.gl = []; live.sw = { A: 0, B: 0 }; live.firstAt = null; lsSave(); liveMode = "setup"; lsRender(); }); }
 function lsSetTheme(i) { try { localStorage.setItem(LS_THEME_KEY, String(i)); } catch (e) {} lsRender(); }
 function lsPickSession(id) {
   if (id === live.sid) return;
@@ -619,15 +623,150 @@ function lsSwapTeams() {
   lsSave(); lsRender();
 }
 
+/* ---------- v281: Change player (every live game, the score stays) ----------
+   Tap a player on court (or Menu > Change player): who goes out, who comes in. One tap on the incoming player does it, no confirm, then a toast with Undo
+   (about 6 s) puts the old lineup back. Score, serve, hist and series are untouched. At 0-0 (not in a tournament) a player can also trade with someone on the other team.
+   In a tournament game the stand-in rules of v238 stay: live.tour.subs, written at save by tourLiveApply; scope "this match only" / "all matches left". */
+
+var _lsChg = null, _lsChgSnap = null, _lsChgTimer = null, LS_CHG_MS = 6000;
+function _lsChgEl() { return typeof document !== "undefined" ? document.getElementById("lsChgSheet") : null; }
+/** Pure: the players who may come in, best first: fewest matches this session, then A–Z. */
+function lsChangeRank(pool, taken, counts, nameOf) {
+  var nm = nameOf || function (u) { return String(u); };
+  return (pool || []).filter(function (u) { return taken.indexOf(u) < 0; }).sort(function (x, y) {
+    return ((counts && counts[x]) || 0) - ((counts && counts[y]) || 0) || String(nm(x)).localeCompare(String(nm(y))) || (x < y ? -1 : 1);
+  });
+}
+/** Matches each player has played in this session (saved games of the list) */
+function _lsChgCounts(s) {
+  var c = {};
+  (s && typeof sessionMatches === "function" ? sessionMatches(s.id) : []).forEach(function (m) { (m.teamA || []).concat(m.teamB || []).forEach(function (u) { c[u] = (c[u] || 0) + 1; }); });
+  return c;
+}
+/** Trading places between teams: only before the first point of a match game, never in a tournament (its pairs are fixed) */
+function lsChangeCanTrade() { return !!(live && !live.tour && !live.over && live.sa === 0 && live.sb === 0); }
+function lsChangeOpen(uid) {
+  if (!live || live.over) return;
+  if (liveMode === "menu") { liveMode = "count"; lsRender(); }
+  lsChangeClose();
+  _lsChg = { out: uid && live.a.concat(live.b).indexOf(uid) >= 0 ? uid : null, all: false };
+  var el = document.createElement("div");
+  el.id = "lsChgSheet"; el.className = "sheet-wrap";
+  el.onclick = function (e) { if (e.target === el) lsChangeClose(); };
+  document.body.appendChild(el);
+  _lsChgDraw();
+}
+function lsChangeClose() { _lsChg = null; var el = _lsChgEl(); if (el && el.parentNode) el.parentNode.removeChild(el); }
+function _lsChgDraw() {
+  var el = _lsChgEl();
+  if (!el || !_lsChg || !live) return;
+  var s = _lsSession(live.sid) || {}, on = live.a.concat(live.b), out = _lsChg.out, tour = !!live.tour;
+  var h = '<div class="sheet ls-addsheet ls-chgsheet" role="dialog" aria-modal="true" aria-label="' + escapeHtml(t("lsChgTitle")) + '"><div class="sheet-grab"></div><div class="sheet-title">' + t("lsChgTitle") + '</div>' +
+    '<div class="ls-add-h">' + t("lsChgOut") + '</div><div class="ls-chg-out">' + on.map(function (u) {
+      return '<button type="button" class="ls-chg-chip' + (u === out ? ' on' : '') + '" aria-pressed="' + (u === out) + '" onclick="lsChangeOut(\'' + jsq(u) + '\')">' + avatarHtml(u, 26) + '<span>' + getUserName(u) + '</span></button>';
+    }).join("") + '</div>';
+  if (tour) h += '<div class="ls-add-h">' + t("lsChgScope") + '</div><div class="ls-chg-out">' +
+    '<button type="button" class="ls-chg-chip' + (!_lsChg.all ? ' on' : '') + '" aria-pressed="' + !_lsChg.all + '" onclick="lsChangeScope(false)"><span>' + t("lsChgOne") + '</span></button>' +
+    '<button type="button" class="ls-chg-chip' + (_lsChg.all ? ' on' : '') + '" aria-pressed="' + _lsChg.all + '" onclick="lsChangeScope(true)"><span>' + t("lsChgAllLeft") + '</span></button></div>';
+  if (!out) h += '<div class="form-hint">' + t("lsChgPick") + '</div>';
+  else {
+    var list = [], best = null, none = false;
+    if (tour) {
+      var tc = typeof tourLiveCands === "function" ? tourLiveCands(out) : null;
+      list = tc ? tc.cands : []; best = tc ? tc.best : null; none = !list.length;
+    } else {
+      var pool = live.test ? LS_MOCK_IDS : (s.players || []);
+      list = lsChangeRank(pool, on, _lsChgCounts(s), plainUserNameSafe).map(function (u) { return { u: u, k: _lsChgCounts(s)[u] || 0 }; });
+      best = list.length ? list[0].u : null;
+    }
+    h += '<div class="ls-add-h">' + t("lsChgIn") + '</div>' + list.map(function (x) {
+      return '<button type="button" class="ls-add-row ls-chg-in' + (x.u === best ? ' best' : '') + '" onclick="lsChangeIn(\'' + jsq(x.u) + '\')">' + personHtml(x.u, 30) +
+        '<span class="ls-chg-k">' + (x.u === best ? '<b class="ls-chg-tag">' + t("lsChgBest") + '</b> ' : '') + t("lsChgPlayed").replace("{k}", x.k) + '</span></button>';
+    }).join("");
+    if (!tour && !live.test && _lsCanAddPlayers(s)) h += '<button type="button" class="ls-add-row ls-chg-add" onclick="lsChangeAdd()"><span class="ls-chg-addl">' + icon("add", 18) + ' ' + t("lsAddPlayerBtn") + '</span></button>';
+    if (none) h += '<div class="form-hint">' + t("tourSubNone") + '</div><button type="button" class="btn-secondary" onclick="lsChangeWalkover()">' + t("lsChgWalkover") + '</button>';
+    else if (!list.length && !tour) h += '<div class="form-hint">' + t("lsChgNoFree") + '</div>';
+    if (lsChangeCanTrade()) {
+      var mine = live.a.indexOf(out) >= 0 ? live.a : live.b, others = on.filter(function (u) { return mine.indexOf(u) < 0; });
+      h += '<div class="ls-add-h">' + t("lsChgTrade") + '</div>' + others.map(function (u) {
+        return '<button type="button" class="ls-add-row ls-chg-trade" onclick="lsChangeTrade(\'' + jsq(u) + '\')">' + personHtml(u, 30) + '<span class="ls-add-go">' + _lsSwapIcon(18) + '</span></button>';
+      }).join("");
+    }
+  }
+  h += '<button type="button" class="btn-secondary ls-add-close" onclick="lsChangeClose()">' + t("close") + '</button></div>';
+  el.innerHTML = h;
+}
+function lsChangeOut(uid) { if (!_lsChg) return; _lsChg.out = uid; _lsChgDraw(); }
+function lsChangeScope(all) { if (!_lsChg) return; _lsChg.all = !!all; _lsChgDraw(); }
+function lsChangeAdd() { var out = _lsChg && _lsChg.out; if (!out) return; lsChangeClose(); lsAddOpen(out); }
+function lsChangeWalkover() { lsChangeClose(); if (typeof tourLiveSub === "function") tourLiveSub(); }   // nobody free: the old sheet asks, then the match ends as a walkover
+function _lsAddPut(uid) { var out = _lsAddFor; _lsAddFor = null; if (out) _lsChangeDo(out, uid, false); else lsAdd(uid); }
+function lsChangeIn(uid) { if (!_lsChg || !_lsChg.out) return; var all = _lsChg.all, out = _lsChg.out; lsChangeClose(); _lsChangeDo(out, uid, all); }
+function _lsChgSnapNow() {
+  return { t: live.startedAt, a: live.a.slice(), b: live.b.slice(), subs: live.tour ? (live.tour.subs || []).slice() : null, ch: (live.changes || []).slice() };
+}
+/** The swap itself: out leaves, inn plays. Score, serve, hist and series stay. Returns true when done. */
+function _lsChangeDo(out, inn, all) {
+  if (!live || live.over || out === inn || live.a.concat(live.b).indexOf(out) < 0 || live.a.concat(live.b).indexOf(inn) >= 0) return false;
+  var snap = _lsChgSnapNow();
+  if (live.tour) {
+    if (typeof tourLiveChange !== "function" || !tourLiveChange(out, inn, all)) { showToast(t("tourSubFail")); return false; }
+  } else {
+    live.a = live.a.map(function (u) { return u === out ? inn : u; });
+    live.b = live.b.map(function (u) { return u === out ? inn : u; });
+  }
+  (live.changes = live.changes || []).push({ out: out, in: inn, at: Date.now(), sa: live.sa, sb: live.sb });
+  _lsChgDone(snap, t("lsChgDone").replace("{in}", String(getUserName(inn))).replace("{out}", String(getUserName(out))));
+  return true;
+}
+/** Trade two players on court (different teams), only at 0-0 */
+function lsChangeTrade(other) {
+  var out = _lsChg && _lsChg.out;
+  if (!out || !lsChangeCanTrade()) return;
+  var ia = live.a.indexOf(out), ib = live.b.indexOf(other), ja = live.a.indexOf(other), jb = live.b.indexOf(out);
+  lsChangeClose();
+  var snap = _lsChgSnapNow();
+  if (ia >= 0 && ib >= 0) { live.a[ia] = other; live.b[ib] = out; }
+  else if (ja >= 0 && jb >= 0) { live.a[ja] = out; live.b[jb] = other; }
+  else return;
+  (live.changes = live.changes || []).push({ out: out, in: other, at: Date.now(), sa: 0, sb: 0, swap: 1 });
+  _lsChgDone(snap, t("lsChgTraded").replace("{a}", String(getUserName(out))).replace("{b}", String(getUserName(other))));
+}
+function _lsChgDone(snap, msg) {
+  _lsChgSnap = snap;
+  lsSave(); lsRender();   // saved on the phone and shared: the watch screen shows the new names
+  _lsChgToast(msg);
+}
+function _lsChgToast(msg) {
+  if (typeof document === "undefined") return;
+  var el = document.getElementById("lsChgToast");
+  if (!el) { el = document.createElement("div"); el.id = "lsChgToast"; el.className = "ls-chg-toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+  el.innerHTML = '<span>' + escapeHtml(msg) + '</span><button type="button" onclick="lsChangeUndo()">' + t("lsUndo") + '</button>';
+  el.classList.add("show");
+  clearTimeout(_lsChgTimer);
+  _lsChgTimer = setTimeout(_lsChgHide, LS_CHG_MS);
+}
+function _lsChgHide() { clearTimeout(_lsChgTimer); _lsChgSnap = null; var el = document.getElementById("lsChgToast"); if (el) el.classList.remove("show"); }
+/** Undo: the lineup as it was (score untouched) */
+function lsChangeUndo() {
+  var sn = _lsChgSnap;
+  _lsChgHide();
+  if (!sn || !live || live.startedAt !== sn.t) return;
+  live.a = sn.a; live.b = sn.b; live.changes = sn.ch;
+  if (live.tour && sn.subs) live.tour.subs = sn.subs;
+  lsSave(); lsRender();
+  showToast(t("lsChgBack"));
+}
+
 /* ---------- v277: add a player from the live score ---------- */
 
-var _lsAddQ = "";
+var _lsAddQ = "", _lsAddFor = null;
 function _lsSheetEl() { return typeof document !== "undefined" ? document.getElementById("lsAddSheet") : null; }
-function lsAddOpen() {
+function lsAddOpen(forOut) {
   var s = _lsSession(live && live.sid);
   if (!_lsCanAddPlayers(s)) return;
   lsAddClose(true);
-  _lsAddQ = "";
+  _lsAddQ = ""; _lsAddFor = forOut || null;   // v281: forOut = Change player: the new person comes in for him
   var el = document.createElement("div");
   el.id = "lsAddSheet"; el.className = "sheet-wrap";
   el.innerHTML = '<div class="sheet ls-addsheet" role="dialog" aria-modal="true" aria-label="' + escapeHtml(t("lsAddPlayerBtn")) + '"><div class="sheet-grab"></div><div class="sheet-title">' + t("lsAddPlayerBtn") + '</div>' +
@@ -668,7 +807,7 @@ function plainUserNameSafe(u) { return typeof plainUserName === "function" ? pla
 function lsAddPick(uid) {
   var s = _lsSession(live && live.sid);
   if (!_lsCanAddPlayers(s)) return;
-  var done = function () { lsAddClose(); lsAdd(uid); };
+  var done = function () { lsAddClose(); _lsAddPut(uid); };
   if ((s.players || []).indexOf(uid) >= 0) { done(); return; }
   _lsJoinSession(s, uid, done);
 }
@@ -696,7 +835,7 @@ function lsAddGuest() {
     .then(function (ref) {
       var u = { id: ref.id, displayName: name, manual: true, groupId: typeof currentGroupId !== "undefined" ? currentGroupId : null };
       if (!findUser(ref.id)) { (DB_CACHE.allUsers = DB_CACHE.allUsers || []).push(u); if (typeof rebuildGroupCache === "function") rebuildGroupCache(); }
-      _lsJoinSession(s, ref.id, function () { lsAddClose(); lsAdd(ref.id); });
+      _lsJoinSession(s, ref.id, function () { lsAddClose(); _lsAddPut(ref.id); });
     })
     .catch(function (error) { showToast(typeof _permError === "function" ? _permError(error) : t("errGeneric")); });
 }
@@ -769,7 +908,7 @@ function lsApplyNextPair(s, la, lb) {
 /** Reset everything counted in this match: the score, the games won (best of) and who serves. The pairs stay. */
 function lsReset() {
   askYes(t("lsResetConfirm"), function () {
-    live.sa = 0; live.sb = 0; live.hist = []; live.over = null; live.serve = "A"; live.sw = { A: 0, B: 0 }; live.gl = []; live.firstAt = null;
+    live.sa = 0; live.sb = 0; live.hist = []; live.over = null; live.serve = "A"; live.sw = { A: 0, B: 0 }; live.gl = []; live.firstAt = null; live.changes = [];
     lsSave(); liveMode = "count"; lsRender();
   }, { danger: true, yes: t("confirm") });
 }
@@ -778,7 +917,7 @@ function lsTestAgain() {
   var w = live.over || "A", decided = lsMatchDecided(live, w);
   live.gl = decided ? [] : (live.gl || []).concat([{ a: live.sa, b: live.sb }]);
   live.sw = decided ? { A: 0, B: 0 } : lsSeriesAfter(live, w);
-  live.sa = 0; live.sb = 0; live.hist = []; live.over = null; live.serve = w;
+  live.sa = 0; live.sb = 0; live.hist = []; live.over = null; live.serve = w; live.changes = [];
   lsShare(); lsRender();
 }
 
@@ -813,6 +952,7 @@ function lsSaveGame(next) {   // next: true = continue with the same pairs, "pai
   var tour = live.tour || null, la = live.a.slice(), lb = live.b.slice();
   var data = { type: live.type, teamA: live.a.slice(), teamB: live.b.slice(), games: [{ a: a, b: b }],
     minutes: win.minutes, startAt: win.startAt, endAt: win.endAt };
+  if (live.changes && live.changes.length) data.changes = live.changes.slice(0, 20);   // v281: who changed during the match (the matches rules allow extra fields)
   fsdb.collection("matches").add(withGroup(Object.assign(data, { sessionId: s.id, date: s.date, mode: s.mode || "competition",
     court: null, shuttles: 0, createdBy: currentUser.uid, createdAt: Date.now(), confirmed: false, live: true })))
     .then(function () {
@@ -828,6 +968,7 @@ function lsSaveGame(next) {   // next: true = continue with the same pairs, "pai
         var winner = live.over, decided = lsMatchDecided(live, winner);
         live.gl = decided ? [] : (live.gl || []).concat([{ a: live.sa, b: live.sb }]);
         live.sw = decided ? { A: 0, B: 0 } : lsSeriesAfter(live, winner);   // a decided match starts again from 0\u20130
+        live.changes = [];
         live.saved += 1; live.sa = 0; live.sb = 0; live.hist = []; live.over = null; live.serve = winner; live.startedAt = Date.now(); live.firstAt = null;
         if (next === "pair" && !live.tour) {   // v273: new pair: the setup screen opens with a suggestion, the player picks stay editable
           live.gl = []; live.sw = { A: 0, B: 0 };
@@ -835,7 +976,7 @@ function lsSaveGame(next) {   // next: true = continue with the same pairs, "pai
           lsSave(); liveMode = "setup"; lsRender();
           return;
         }
-        lsSave(); liveMode = "count"; lsRender();   // the same pairs play on; Settings \u2192 change teams to swap players
+        lsSave(); liveMode = "count"; lsRender();   // the same pairs play on; Change player swaps people
       } else {
         live = null; lsSave(); liveMode = "count";   // session over: leave nothing behind, the next open starts from a clean page
         lsClose();

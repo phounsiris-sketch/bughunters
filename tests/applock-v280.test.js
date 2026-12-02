@@ -74,7 +74,7 @@ assert.ok(/role", "dialog"[\s\S]*aria-modal/.test(src) && /setAttribute\("inert"
 assert.ok(!/stopGroupListeners|stopPolls|stopSessions|dbStopCache/.test(src), "listeners keep running while locked");
 
 // 6. wiring
-assert.ok(/APP_VERSION = "v280"/.test(app) && /godsmash-v280/.test(sw));
+assert.ok(/APP_VERSION = "v28\d"/.test(app) && /godsmash-v28\d/.test(sw));
 assert.ok(html.indexOf('<script defer src="js/applock.js"></script>') > 0 && html.indexOf("js/applock.js") < html.indexOf("js/app.js\""));
 assert.ok(sw.indexOf("'./js/applock.js'") > 0, "precached");
 assert.ok(/lockInit\(\);\s*\n\s*\/\/ initAuth/.test(app) || /lockInit\(\)/.test(app), "init in app.js");

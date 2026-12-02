@@ -296,7 +296,7 @@ assert.ok(!ctx.tourOf({ tourney: { v: 1, fmt: 2, n: 3, ids: ["a", "b", "c"], gam
   var m = ctx.tourInfoModel(12, null), txt = m.secs.map(function (x) { return x.p.join(" "); }).join(" | ");
   assert.ok(/Everyone plays 3 matches\. 9 mix matches in all\./.test(txt) && /Players resting in each match: 8\./.test(txt), txt);
   assert.ok(/The top 8 play\. Pairs, best with worst: #1\+#8, #2\+#7, #3\+#6, #4\+#5\./.test(txt) && /3rd place and the final/.test(txt) && /Best of 3: the first pair to 2 wins\. Match 3 is played only if it is 1–1\./.test(txt), txt);
-  assert.ok(/Most wins first, then point difference, then points scored/.test(txt) && /About 3h45–4h15 in all \(15–17 matches, 15 minutes each/.test(txt) && /Replace player/.test(txt) && /Players below the line are done/.test(txt), txt);
+  assert.ok(/Most wins first, then point difference, then points scored/.test(txt) && /About 3h45–4h15 in all \(15–17 matches, 15 minutes each/.test(txt) && /Change player/.test(txt) && /Players below the line are done/.test(txt), txt);
   var m5 = ctx.tourInfoModel(5, null), t5 = m5.secs.map(function (x) { return x.p.join(" "); }).join(" | ");
   assert.ok(/Everyone plays 4 matches\. 5 mix matches/.test(t5) && /resting in each match: 1\./.test(t5) && /The top 4 play\. Pairs, best with worst: #1\+#4, #2\+#3\./.test(t5) && /final: #1\+#4 against #2\+#3/.test(t5), t5);
   var m7 = ctx.tourInfoModel(7, null), t7 = m7.secs.map(function (x) { return x.p.join(" "); }).join(" | ");
