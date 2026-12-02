@@ -7057,7 +7057,7 @@ button.pb-item { cursor: pointer; }
 .ls-teams .ls-team-head { margin-bottom: 6px; font-size: 13px; }
 .ls-slots { display: flex; flex-direction: column; gap: 6px; }
 .ls-slots .ls-chip { width: 100%; min-height: 38px; justify-content: flex-start; min-width: 0; box-sizing: border-box; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 0; }
-.ls-slots .ls-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
+.ls-slots .ls-chip > span:not(.avf) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
 .ls-slots .ls-chip.ghost { border: 1.5px dashed rgba(255, 255, 255, .7); justify-content: center; }
 .ls-slots .ls-chip.ghost.on { background: rgba(255, 255, 255, .28); border-style: solid; border-color: #fff; }
 .ls-teams-swap { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--control-border, var(--border)); background: var(--card); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
@@ -7077,3 +7077,7 @@ button.pb-item { cursor: pointer; }
 .ls-add-guest-row .form-input { flex: 1; min-width: 0; }
 .ls-add-guest-row .btn-primary { width: auto; padding: 10px 18px; }
 @media (max-width: 380px) { .ls-seg-sm .seg-btn { font-size: 11px; } }
+
+/* v278: every avatar in live score stays a perfect circle (the v277 slot rule stretched the frame span of avatars with a ring) */
+.ls-chip .avf, .ls-pool-chip .avf, .ls-addsheet .avf, .ls-half .avf, .ls-watch .avf, .ls-head .avf { flex: 0 0 auto; aspect-ratio: 1; border-radius: 50%; }
+.ls-chip .person-avatar, .ls-pool-chip .person-avatar, .ls-addsheet .person-avatar, .ls-half .person-avatar, .ls-watch .person-avatar, .ls-head .person-avatar { flex: 0 0 auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }

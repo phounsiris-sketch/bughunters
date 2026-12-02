@@ -81,6 +81,7 @@ function answerLabel(a) {
 
 function getUserName(uid) {
   if (!uid) return "";
+  if (typeof lsMockName === "function") { var mk = lsMockName(uid); if (mk) return escapeHtml(mk); }   // v278: practice players
   var u = findUser(uid);
   if (!u && currentUser && uid === currentUser.uid) u = currentUserProfile;
   if (u && u.displayName) return escapeHtml(u.displayName);

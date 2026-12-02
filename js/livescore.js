@@ -459,10 +459,23 @@ function _lsPickHtml() {
 }
 
 /** Practice: count points to see how it works. Nothing is saved or kept, no game is needed. */
+/** v278: practice players are fake ids __p1__ .. __p6__ (never real users). Name = "Player n"; null for any other id. */
+var LS_MOCK_IDS = ["__p1__", "__p2__", "__p3__", "__p4__", "__p5__", "__p6__"];
+function lsMockName(uid) {
+  var m = /^__p([1-6])__$/.exec(String(uid || ""));
+  return m ? t("lsMockPlayer").replace("{n}", m[1]) : null;
+}
+/** Practice teams: doubles 1+2 vs 3+4, singles 1 vs 2 (5 and 6 stay in the pool) */
+function _lsMockPrefill(st) {
+  if (st.type === "singles") { st.a = ["__p1__"]; st.b = ["__p2__"]; }
+  else { st.a = ["__p1__", "__p2__"]; st.b = ["__p3__", "__p4__"]; }
+}
 function lsTry() {
   live = _lsBlank("__test__", "md");
   live.test = true;
-  liveMode = "count";
+  _lsMockPrefill(live);
+  _lsTarget = null;
+  liveMode = "setup";
   lsShare();   // a practice board can be watched too, to try the iPad
   lsRender();
 }
@@ -515,20 +528,21 @@ function _lsSetupHtml() {
     return html + '</div></div>';
   };
   var taken = live.a.concat(live.b);
-  var pool = (s.players || []).filter(function (u) { return taken.indexOf(u) < 0; });
+  var pool = (live.test ? LS_MOCK_IDS : (s.players || [])).filter(function (u) { return taken.indexOf(u) < 0; });
   pool = byNameAZ(pool);
   var hint = live.np && live.a.length ? ['lsNewPairTitle', 'lsNewPairHint'] : live.saved > 0 ? ['lsSamePlayers', 'lsSamePlayersHint'] : null;
-  var html = '<div class="ls-bar"><button type="button" class="ls-back" aria-label="' + t("back") + '" onclick="lsChangeGame()">' + icon("back", 22) + '</button><div><b>' + t("lsTitle") + '</b><small>' + fmtDate(s.date) + ' · ' + escapeHtml(s.courtName || "") + '</small></div></div><div class="ls-body ls-setup">' +
+  var html = '<div class="ls-bar"><button type="button" class="ls-back" aria-label="' + t("back") + '" onclick="' + (live.test ? 'lsExit()' : 'lsChangeGame()') + '">' + icon("back", 22) + '</button><div><b>' + t("lsTitle") + '</b><small>' + (live.test ? t("lsTestBadge") : fmtDate(s.date) + ' · ' + escapeHtml(s.courtName || "")) + '</small></div></div><div class="ls-body ls-setup">' +
     _lsOptsHtml() +
-    '<button type="button" class="ls-current sm" onclick="lsChangeGame()"><b>' + escapeHtml(s.courtName || "–") + '</b><small>' + t("lsCurrentGame") + ' · ' + fmtDate(s.date) + '</small><i>' + t("lsChange") + '</i></button>' +
+    (live.test ? '<div class="ls-current sm"><b>' + t("lsTry") + '</b><small>' + t("lsTestBadge") + '</small></div>' :
+      '<button type="button" class="ls-current sm" onclick="lsChangeGame()"><b>' + escapeHtml(s.courtName || "–") + '</b><small>' + t("lsCurrentGame") + ' · ' + fmtDate(s.date) + '</small><i>' + t("lsChange") + '</i></button>') +
     (hint ? '<div class="ls-same sm" title="' + escapeHtml(t(hint[1])) + '">' + icon("users", 16) + '<span><b>' + t(hint[0]) + '</b></span></div>' : '') +
     '<div class="ls-teams">' + team("A", live.a, th[1], th[2]) +
     '<button type="button" class="ls-teams-swap" aria-label="' + t("lsSwapTeams") + '" title="' + t("lsSwapTeams") + '" onclick="lsSwapTeams()">' + _lsSwapIcon(22) + '</button>' +
     team("B", live.b, th[3], th[4]) + '</div>' +
     '<div class="card ls-poolcard"><div class="card-title">' + icon("users", 14) + ' ' + t("lsPickPlayers") + (tgt ? ' <small>→ ' + t("lsTeam") + ' ' + tgt + '</small>' : '') + '</div><div class="ls-pool">' +
     pool.map(function (u) { return '<button type="button" class="ls-pool-chip" onclick="lsAdd(\'' + jsq(u) + '\')">' + personHtml(u, 26) + '</button>'; }).join("") +
-    (_lsCanAddPlayers(s) ? '<button type="button" class="ls-pool-chip ls-pool-add" onclick="lsAddOpen()">' + icon("add", 18) + ' ' + t("lsAddPlayerBtn") + '</button>' : '') +
-    (!pool.length && !_lsCanAddPlayers(s) ? '<div class="form-hint">' + t("lsNoMore") + '</div>' : '') +
+    (!live.test && _lsCanAddPlayers(s) ? '<button type="button" class="ls-pool-chip ls-pool-add" onclick="lsAddOpen()">' + icon("add", 18) + ' ' + t("lsAddPlayerBtn") + '</button>' : '') +
+    (!pool.length && (live.test || !_lsCanAddPlayers(s)) ? '<div class="form-hint">' + t("lsNoMore") + '</div>' : '') +
     '</div></div>' +
     '<div class="card ls-rules"><div class="card-title">' + icon("medal", 14) + ' ' + t("lsRules") + '</div>' +
     '<div>' + icon("medal", 16) + ' ' + t("lsRule1").replace("{n}", LS_START_POINTS) + '</div><div>' + icon("check", 16) + ' ' + t("lsRule2") + '</div>' +
@@ -590,7 +604,7 @@ function lsPickSession(id) {
   if (id === live.sid) return;
   _lsGuard(function () { live = _lsBlank(id, live.type); lsSave(); liveMode = "setup"; lsRender(); });
 }
-function lsType(x) { if (live.type === x) return; _lsGuard(function () { live.type = x; live.a = []; live.b = []; _lsTarget = null; lsSave(); lsRender(); }); }
+function lsType(x) { if (live.type === x) return; _lsGuard(function () { live.type = x; live.a = []; live.b = []; if (live.test) _lsMockPrefill(live); _lsTarget = null; lsSave(); lsRender(); }); }
 function lsAdd(uid) {
   var size = _lsSize(), side = _lsTargetSide();
   if (side === "A") live.a.push(uid); else if (side === "B") live.b.push(uid);
@@ -1103,7 +1117,7 @@ function lsFollowKind(prev, nd) {
 }
 /** "A + B vs C + D" for the toast */
 function lsFollowTeams(g) {
-  var nm = function (u) { return plainUserName(findUser(u)); };
+  var nm = function (u) { return lsMockName(u) || plainUserName(findUser(u)); };
   return byNameAZ(g.a || []).map(nm).join(" + ") + " vs " + byNameAZ(g.b || []).map(nm).join(" + ");
 }
 function _lsFollowWaitStart() {
