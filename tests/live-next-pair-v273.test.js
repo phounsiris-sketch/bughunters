@@ -70,7 +70,7 @@ var s5 = sug(["a", "b", "c"], [g(["a"], ["b"])], "singles");
 assert.ok(s5.a.length === 1 && s5.b.length === 1 && s5.a.concat(s5.b).indexOf("c") >= 0, "singles: the one who sat out plays");
 assert.strictEqual(sv.lsSuggestPair(["a", "b", "c"], [], "md"), null, "too few players: no suggestion");
 assert.deepStrictEqual(sug(P4, [], "md"), { a: ["a", "b"], b: ["c", "d"] }, "no history: list order");
-assert.ok(/live\.np && live\.a\.length/.test(ls) && /delete live\.np/.test(ls), "setup hint shows for a suggestion, start clears it");
+assert.ok(/var hint = live\.np \?/.test(ls) && /delete live\.np/.test(ls), "v284: setup hint shows for a new pair (teams empty), start clears it");
 
 /* ---- D: the serve shuttle ---- */
 var sg = vm.runInContext("SOLAR", ic).shuttle;
