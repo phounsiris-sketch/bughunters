@@ -17,7 +17,7 @@ assert.ok(/function askConfirmPoll\([\s\S]*askConfirm\(/.test(src));
   assert.ok(i >= 0 && /askYes\(/.test(body), n + " asks first");
 });
 var lsSrc = fs.readFileSync("js/livescore.js", "utf8");
-assert.ok(/function lsEditTeams\(\) \{ _lsGuard\(/.test(lsSrc) && /function lsPickSession[\s\S]*_lsGuard\(/.test(lsSrc), "live score: changing teams / game with a score counted asks first");
+assert.ok(!/function lsEditTeams/.test(lsSrc) && /function lsPickSession[\s\S]*_lsGuard\(/.test(lsSrc), "live score: changing the game with a score counted asks first (v281: no destructive Change teams)");
 var css = fs.readFileSync("css/styles.css", "utf8");
 assert.ok(/\.ls-half \.ls-chip > span:last-child \{[^}]*white-space: normal/.test(css), "live score names wrap instead of being cut with an ellipsis");
 ["confirmPlanAsk", "confirmApproveMember", "confirmCancelRequest", "confirmRemovePhoto", "confirmWithdrawInvite", "confirmRemoveSale", "lsLoseScoreConfirm"].forEach(function (k) { assert.strictEqual((i18n.match(new RegExp("^\\s+" + k + ":", "gm")) || []).length, 2, k + " in EN + LA"); });

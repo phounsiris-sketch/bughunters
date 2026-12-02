@@ -28,7 +28,7 @@ self.addEventListener('notificationclick', function (e) {
   }));
 });
 
-var CACHE_NAME = 'godsmash-v280';
+var CACHE_NAME = 'godsmash-v281';
 var ASSETS = [
   './',
   './index.html',

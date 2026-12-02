@@ -708,13 +708,17 @@ function tourEligible(T, g, from, on) {
   for (var i = 0; i < T.n; i++) if (i !== from && on.indexOf(i) < 0 && !_tourGone(T, i)) out.push(i);
   return out;
 }
-/** The stand-in the app picks: fewest games before this one, then name A–Z. -1 when nobody is free. */
-function tourAutoPick(T, g, from, nameOf, on) {
+/** v281: everyone who may step in, best first: fewest games before this one, then name A–Z */
+function tourRankEligible(T, g, from, nameOf, on) {
   var e = tourEligible(T, g, from, on);
-  if (!e.length) return -1;
   var nm = nameOf || function (i) { return String(i); };
   e.sort(function (x, y) { return _tourLoad(T, x, g) - _tourLoad(T, y, g) || String(nm(x)).localeCompare(String(nm(y))) || x - y; });
-  return e[0];
+  return e;
+}
+/** The stand-in the app picks: fewest games before this one, then name A–Z. -1 when nobody is free. */
+function tourAutoPick(T, g, from, nameOf, on) {
+  var e = tourRankEligible(T, g, from, nameOf, on);
+  return e.length ? e[0] : -1;
 }
 /** How many games in a row player i is on court, ending with game g */
 function tourRowRun(T, g, i) {
@@ -1499,6 +1503,30 @@ function tourLiveSub() {
     lsSave(); liveMode = "count"; lsRender();
     showToast(_tnFill(t("tourSubDone"), { to: _tnPlain(T, c.to), from: _tnPlain(T, c.from) }));
   });
+}
+/** v281: the Change player sheet of the live score, tournament side. For the player `outUid` on court: who may step in (user ids, best first, with games played) */
+function tourLiveCands(outUid) {
+  if (typeof live === "undefined" || !live || !live.tour) return null;
+  var s = _tnSession(live.tour.sid), T = tourOf(s);
+  if (!T) return null;
+  live.tour.gi = tourResolveGi(T, live.tour.gi, live.tour.lab);
+  var lg = tourAll(T)[live.tour.gi];
+  if (!lg || tourDone(lg) || lg.wo || lg.v) return null;
+  var pos = function (u) { return tourPosOf(T, u, lg); };
+  var on = live.a.concat(live.b).map(pos).filter(function (i) { return i >= 0; }), from = pos(outUid);
+  if (from < 0) return null;
+  var rank = tourRankEligible(T, lg, from, _tnNameOf(T), on);
+  return { cands: rank.map(function (i) { return { u: tourUid(T, i, lg), k: tourPlayed(T, i) }; }), best: rank.length ? tourUid(T, rank[0], lg) : null };
+}
+/** v281: put `inUid` on court for `outUid` in the running tournament game (only in live.a/b and live.tour.subs; the tournament is written at save by tourLiveApply).
+    all = out for the matches left too. True when done. */
+function tourLiveChange(outUid, inUid, all) {
+  var c = tourLiveCands(outUid);
+  if (!c || !c.cands.some(function (x) { return x.u === inUid; })) return false;
+  live.a = live.a.map(function (u) { return u === outUid ? inUid : u; });
+  live.b = live.b.map(function (u) { return u === outUid ? inUid : u; });
+  live.tour.subs = (live.tour.subs || []).concat([{ from: outUid, to: inUid, why: all ? "injury" : "other", note: "", all: !!all }]);
+  return true;
 }
 function _tnHurtCard(T, org) {
   var hs = T.hurt || [];
