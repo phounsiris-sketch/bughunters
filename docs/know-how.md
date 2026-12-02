@@ -2367,3 +2367,10 @@ Counts of changed keys by class: play-day 67, match 212, bill 2 (total 281 keys,
 - Practice setup: no "+ Add player"; the current-game card shows "Practice" + the not-saved badge; Back = `lsExit()` (asks first). `_lsReady` unchanged (test still true), the prefill is also valid for the normal check. Board share is unchanged: a/b stay at most 4 string ids, firestore.rules untouched.
 - New strings (EN + LA, Lao not native-reviewed): lsMockPlayer. Test: tests/practice-mock-v278.test.js.
 - **Avatar ovals fix (v278).** The v277 rule `.ls-slots .ls-chip > span` (flex:1, overflow hidden) also matched the `.avf` ring frame span of avatars with a frame, stretching it into an oval. It is now `> span:not(.avf)`, and a closing block at the end of css/styles.css keeps `.avf` and `.person-avatar` inside live score chips, pool, add sheet, count/watch screens at `flex:0 0 auto; aspect-ratio:1; border-radius:50%` (img `object-fit:cover`). Long names still truncate with an ellipsis. Asserted in tests/practice-mock-v278.test.js.
+
+## v279: iPhone zoom on open fixed
+
+- **Cause.** iOS Safari zooms the page when a field under 16px gets focus and stays zoomed; code focused fields on its own (`openModal` first input, `lsAddQ` search box); a fast double tap outside `.live-screen` zoomed too.
+- **Fix.** End of css/styles.css: `@media (pointer: coarse)` sets input, select, textarea, `.form-input`, `.form-select`, `.vis-select`, `.filter-bar .form-select`, `.ma-sel .form-select` to 16px (prefixed with `html` to beat the later rules; `.ma-sel` select padding trimmed). `html` gets `touch-action: manipulation` and `text-size-adjust: 100%`. `openModal` and `lsAddOpen` skip focusing text fields when `matchMedia("(pointer: coarse)").matches` (modal focuses its first button instead); desktop is unchanged.
+- **Do not** add `maximum-scale` or `user-scalable=no` to the viewport: pinch-zoom must stay for accessibility. Other `.focus()` calls (courtsmap search clear, motion ask prompt, copy textarea) are user-triggered and not changed; revisit if the owner still sees zoom there.
+- Test: tests/ios-zoom-v279.test.js.

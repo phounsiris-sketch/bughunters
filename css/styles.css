@@ -7081,3 +7081,12 @@ button.pb-item { cursor: pointer; }
 /* v278: every avatar in live score stays a perfect circle (the v277 slot rule stretched the frame span of avatars with a ring) */
 .ls-chip .avf, .ls-pool-chip .avf, .ls-addsheet .avf, .ls-half .avf, .ls-watch .avf, .ls-head .avf { flex: 0 0 auto; aspect-ratio: 1; border-radius: 50%; }
 .ls-chip .person-avatar, .ls-pool-chip .person-avatar, .ls-addsheet .person-avatar, .ls-half .person-avatar, .ls-watch .person-avatar, .ls-head .person-avatar { flex: 0 0 auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
+
+/* v279: stop the iPhone auto-zoom. iOS zooms on focus when a field is under 16px and on a fast double tap.
+   Pinch-zoom stays allowed (no maximum-scale in the viewport). */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+@media (pointer: coarse) {
+  html input, html select, html textarea, html .form-input, html .form-select, html .vis-select,
+  html .filter-bar .form-select, html .ma-sel .form-select { font-size: 16px; }
+  html .ma-sel .form-select { padding: 8px 18px 8px 6px; }
+}

@@ -155,7 +155,9 @@ function openModal() {
   var overlay = document.getElementById("modal");
   if (overlay && !overlay.classList.contains("active")) _modalOpener = document.activeElement;
   if (overlay) overlay.classList.add("active");
-  var first = document.querySelector("#modalBody input, #modalBody select, #modalBody textarea, #modalBody button");
+  // v279: on touch devices never auto-focus a text field (iOS zooms the page); desktop keeps focus-in
+  var coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  var first = document.querySelector(coarse ? "#modalBody button" : "#modalBody input, #modalBody select, #modalBody textarea, #modalBody button");
   if (first) setTimeout(function () { first.focus(); }, 50);
 }
 
@@ -517,7 +519,7 @@ function initApp() {
 
 // ── Service Worker ─────────────────────────────────────────
 
-var APP_VERSION = "v278"; // keep in step with CACHE_NAME in sw.js
+var APP_VERSION = "v279"; // keep in step with CACHE_NAME in sw.js
 
 // A new version took over (v232): reload once so the page runs the new code too, but only when nothing is being typed or open.
 // Otherwise a slim "Update ready, tap to reload" bar waits for the person. The very first install (no worker before) needs no reload.
