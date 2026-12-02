@@ -99,7 +99,7 @@ function lsUndoLast(st) {
 function lsSave() {
   if (live && live.test) { lsShare(); return; }   /* a practice game is never kept on the phone, but it is shared so the watch screen can be tried */
   try { if (live) localStorage.setItem(LS_KEY, JSON.stringify(live)); else localStorage.removeItem(LS_KEY); } catch (e) {}
-  if (live) lsShare(); else lsUnshare();
+  if (live) { lsShare(); _lsBoardWatchStart(); } else lsUnshare(_lsSharedSid);
 }
 function lsLoad() { try { var s = JSON.parse(localStorage.getItem(LS_KEY) || "null"); if (s && s.bo > 3) s.bo = 3; return s && s.sid ? s : null; } catch (e) { return null; } }
 function lsThemeIdx() {
@@ -213,8 +213,10 @@ function _lsSession(id) {
   return null;
 }
 function _lsBlank(sid, type) {
-  return { sid: sid, type: type || "md", a: [], b: [], sa: 0, sb: 0, serve: "A", hist: [], over: null, startedAt: Date.now(), saved: 0, bo: 1, sw: { A: 0, B: 0 }, gl: [] };
+  return { sid: sid, type: type || "md", a: [], b: [], sa: 0, sb: 0, serve: "A", hist: [], over: null, startedAt: Date.now(), saved: 0, bo: 1, sw: { A: 0, B: 0 }, gl: [], gid: lsNewGid() };
 }
+/** v283: a random id for one game of the session. It names the saved match ({sid}_{gid}_{n}), so a game saved twice (two phones) is one match */
+function lsNewGid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
 
 /* ---------- Match format: single game, best of 3, best of 5 (the same pairs play on) ---------- */
 
@@ -267,6 +269,11 @@ function flipBoardHtml(side, sw, gl) {
 function showLiveScore(sid) {
   var saved = lsLoad();
   if (!sid && saved && _lsSession(saved.sid) && (saved.sa + saved.sb > 0 || _lsReady(saved))) sid = saved.sid;
+  if (sid && _lsSession(sid)) { lsOpenFor(sid, function () { _lsOpenNow(sid); }); return; }   // v283: one scorer per session: every entry asks the board first
+  _lsOpenNow(sid);
+}
+function _lsOpenNow(sid) {
+  var saved = lsLoad();
   if (sid && _lsSession(sid)) {
     var s = _lsSession(sid);
     var preset = !(saved && saved.sid === sid) && typeof tourLivePreset === "function" ? tourLivePreset(s) : null;   // v236: tournament pair already set
@@ -289,7 +296,8 @@ function _lsShow() {
   document.body.classList.add("live-on");
   lsRender();
   _lsWake(true);
-  if (liveMode !== "watch") _lsRemoteStart();   // the iPad watch screen is not counted from a watch
+  if (live && !live.test) _lsSharedSid = live.sid;
+  if (liveMode !== "watch") { _lsRemoteStart(); _lsBoardWatchStart(); }   // the iPad watch screen is not counted from a watch
 }
 
 function lsClose() {
@@ -488,11 +496,13 @@ function lsTry() {
 function lsChoose(sid) {
   var s = _lsSession(sid);
   if (!s) return;
-  live = _lsBlank(sid, s.gameType && s.gameType !== "any" ? s.gameType : "md");
-  _lsTarget = null;
-  lsSave();
-  liveMode = "setup";
-  lsRender();
+  lsOpenFor(sid, function () {   // v283
+    live = _lsBlank(sid, s.gameType && s.gameType !== "any" ? s.gameType : "md");
+    _lsTarget = null;
+    lsSave();
+    liveMode = "setup";
+    lsRender();
+  });
 }
 
 function lsChangeGame() { liveMode = "pick"; lsRender(); }
@@ -606,7 +616,7 @@ function _lsGuard(fn) { if (_lsHasScore()) askYes(t("lsLoseScoreConfirm"), fn, {
 function lsSetTheme(i) { try { localStorage.setItem(LS_THEME_KEY, String(i)); } catch (e) {} lsRender(); }
 function lsPickSession(id) {
   if (id === live.sid) return;
-  _lsGuard(function () { live = _lsBlank(id, live.type); lsSave(); liveMode = "setup"; lsRender(); });
+  _lsGuard(function () { var ty = live.type; lsOpenFor(id, function () { live = _lsBlank(id, ty); lsSave(); liveMode = "setup"; lsRender(); }); });   // v283
 }
 function lsType(x) { if (live.type === x) return; _lsGuard(function () { live.type = x; live.a = []; live.b = []; if (live.test) _lsMockPrefill(live); _lsTarget = null; lsSave(); lsRender(); }); }
 function lsAdd(uid) {
@@ -839,7 +849,7 @@ function lsAddGuest() {
     })
     .catch(function (error) { showToast(typeof _permError === "function" ? _permError(error) : t("errGeneric")); });
 }
-function lsStart() { if (!_lsReady(live)) return; delete live.np; live.sa = 0; live.sb = 0; live.hist = []; live.over = null; lsSave(); liveMode = "count"; lsRender(); }
+function lsStart() { if (!_lsReady(live)) return; delete live.np; live.sa = 0; live.sb = 0; live.hist = []; live.over = null; live.gid = lsNewGid(); lsSave(); liveMode = "count"; lsRender(); }
 
 /* ---------- v273: Continue with a new pair ---------- */
 
@@ -908,7 +918,7 @@ function lsApplyNextPair(s, la, lb) {
 /** Reset everything counted in this match: the score, the games won (best of) and who serves. The pairs stay. */
 function lsReset() {
   askYes(t("lsResetConfirm"), function () {
-    live.sa = 0; live.sb = 0; live.hist = []; live.over = null; live.serve = "A"; live.sw = { A: 0, B: 0 }; live.gl = []; live.firstAt = null; live.changes = [];
+    live.sa = 0; live.sb = 0; live.hist = []; live.over = null; live.serve = "A"; live.sw = { A: 0, B: 0 }; live.gl = []; live.firstAt = null; live.changes = []; live.gid = lsNewGid();
     lsSave(); liveMode = "count"; lsRender();
   }, { danger: true, yes: t("confirm") });
 }
@@ -950,14 +960,18 @@ function lsSaveGame(next) {   // next: true = continue with the same pairs, "pai
   _lsSaving = true;
   var win = lsGameWindow(live, Date.now());
   var tour = live.tour || null, la = live.a.slice(), lb = live.b.slice();
+  if (!live.gid) live.gid = lsNewGid();
+  var mid = String(s.id) + "_" + live.gid + "_" + (live.saved || 0);   // v283: one id per game: a second save of the same game (another phone, a retry) is refused
   var data = { type: live.type, teamA: live.a.slice(), teamB: live.b.slice(), games: [{ a: a, b: b }],
     minutes: win.minutes, startAt: win.startAt, endAt: win.endAt };
   if (live.changes && live.changes.length) data.changes = live.changes.slice(0, 20);   // v281: who changed during the match (the matches rules allow extra fields)
-  fsdb.collection("matches").add(withGroup(Object.assign(data, { sessionId: s.id, date: s.date, mode: s.mode || "competition",
-    court: null, shuttles: 0, createdBy: currentUser.uid, createdAt: Date.now(), confirmed: false, live: true })))
-    .then(function () {
+  var payload = withGroup(Object.assign(data, { sessionId: s.id, date: s.date, mode: s.mode || "competition",
+    court: null, shuttles: 0, createdBy: currentUser.uid, createdAt: Date.now(), confirmed: false, live: true }));
+  var saved = _lsSavedHas(mid) ? Promise.resolve(false) : _lsSaveOnce(mid, payload);
+  saved.then(function (created) {
       _lsSaving = false;
-      showToast(t("gameSaved") + " ✔");
+      _lsSavedAdd(mid);
+      if (created) showToast(t("gameSaved") + " \u2714");
       if (tour && typeof tourFromLive === "function") {   // v236: a tournament game goes back to the tournament screen
         live = null; lsSave(); liveMode = "count"; lsClose();
         tourFromLive(tour, a, b, la, lb, win);
@@ -969,7 +983,7 @@ function lsSaveGame(next) {   // next: true = continue with the same pairs, "pai
         live.gl = decided ? [] : (live.gl || []).concat([{ a: live.sa, b: live.sb }]);
         live.sw = decided ? { A: 0, B: 0 } : lsSeriesAfter(live, winner);   // a decided match starts again from 0\u20130
         live.changes = [];
-        live.saved += 1; live.sa = 0; live.sb = 0; live.hist = []; live.over = null; live.serve = winner; live.startedAt = Date.now(); live.firstAt = null;
+        live.saved += 1; live.sa = 0; live.sb = 0; live.hist = []; live.over = null; live.serve = winner; live.startedAt = Date.now(); live.firstAt = null; live.gid = lsNewGid();
         if (next === "pair" && !live.tour) {   // v273: new pair: the setup screen opens with a suggestion, the player picks stay editable
           live.gl = []; live.sw = { A: 0, B: 0 };
           lsApplyNextPair(s, la, lb);
@@ -984,6 +998,23 @@ function lsSaveGame(next) {   // next: true = continue with the same pairs, "pai
       }
     }).catch(function (e) { _lsSaving = false; showToast(_permError(e)); });
 }
+
+/** v283: write the match only if its id is free (a transaction: read, then create). true = written, false = it was already saved. */
+function _lsSaveOnce(mid, payload) {
+  var ref = fsdb.collection("matches").doc(mid);
+  if (typeof fsdb.runTransaction !== "function") return ref.set(payload).then(function () { return true; });
+  return fsdb.runTransaction(function (tx) {
+    return tx.get(ref).then(function (d) { if (d.exists) return false; tx.set(ref, payload); return true; });
+  }).catch(function (e) {
+    if (e && (e.code === "unavailable" || (typeof navigator !== "undefined" && navigator.onLine === false))) return ref.set(payload).then(function () { return true; });   // offline: queue the write as before
+    throw e;
+  });
+}
+/** The ids of the games this phone saved (last 30): a client guard on top of the one-id rule */
+var LS_SAVED_KEY = "godsmash_ls_saved";
+function _lsSavedList() { try { var l = JSON.parse(localStorage.getItem(LS_SAVED_KEY) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function _lsSavedHas(mid) { return _lsSavedList().indexOf(mid) >= 0; }
+function _lsSavedAdd(mid) { try { var l = _lsSavedList().filter(function (x) { return x !== mid; }); l.push(mid); localStorage.setItem(LS_SAVED_KEY, JSON.stringify(l.slice(-30))); } catch (e) {} }
 
 /** Drop a half-counted game from the Home banner (asks first) */
 function lsCancelSaved() {
@@ -1000,7 +1031,7 @@ function lsInProgress() {
   if (_liveEnded(s)) {   // the game was ended or cancelled: nothing left to count, drop the banner and the board
     try { localStorage.removeItem(LS_KEY); } catch (e) {}
     if (live && live.sid === s.sid) live = null;
-    lsUnshare();
+    lsUnshare(s.sid);
     return null;
   }
   return s;
@@ -1109,35 +1140,220 @@ function lsShare() {
   var wait = Math.max(0, 250 - (Date.now() - _shareLast));
   _shareTimer = setTimeout(_lsSend, wait);
 }
+/* ---- v283: one scorer per SESSION ----
+   A real session has ONE board: liveGames/s_{sid}. It holds the score and who counts it (scorer {uid, dev, name}), the Undo list (hist, last 300 points),
+   firstAt, the tournament stand-in data (tour), the game id (gid) and a server heartbeat (hbAt). Only the scorer's device writes it (firestore.rules checks
+   scorer.dev on every write). Another phone must "Take over scoring" (a transaction that copies the board and names a new scorer); the old phone sees it
+   through its own board listener, stops writing and watches. Practice boards (live.test) stay liveGames/{uid} as before. Phones on v276-v281 still write
+   liveGames/{uid}; the lock holds between v283+ phones only. */
+var LS_BOARD_MS = 60000;   // a heartbeat older than this = the scorer is gone: another phone takes over without the question
+var _lsBoardUnsub = null, _lsBoardId = "", _lsBoardLast = null, _lsSharedSid = "", _lsLostSid = "", _lsOldDone = false;
+function _lsBid(sid) { return "s_" + sid; }
+function _lsTs() { return typeof firebase !== "undefined" && firebase.firestore && firebase.firestore.FieldValue ? firebase.firestore.FieldValue.serverTimestamp() : Date.now(); }
+function _lsMe() {
+  var n = "";
+  try { n = typeof plainUserName === "function" ? plainUserName(findUser(currentUser.uid)) || "" : ""; } catch (e) {}
+  return { uid: currentUser.uid, dev: _lsDev(), name: String(n).slice(0, 60) };
+}
+/** The device that counts a board: scorer.dev on a session board, dev on an old uid board */
+function _lsBoardDev(x) { return x && x.scorer && x.scorer.dev ? x.scorer.dev : x && x.dev; }
+function _lsStale(x) { return !x || Date.now() - (x.hbMs || 0) > LS_BOARD_MS; }
+/** This phone may take over a session board: a player of it, its creator, or an editor of sessions (the same test as firestore.rules) */
+function _lsCanTake(sid) {
+  var s = _lsSession(sid);
+  if (!s || !currentUser) return false;
+  return (s.players || []).indexOf(currentUser.uid) >= 0 || s.createdBy === currentUser.uid || (typeof can === "function" && can("editSession"));
+}
+/** Is this phone still the scorer? false when the last board snapshot names another device */
+function _lsStillScorer() {
+  if (!_lsBoardLast || !_lsBoardLast.scorer) return true;
+  return _lsBoardLast.scorer.dev === _lsDev();
+}
+/** The doc this phone writes: the session board, or the per-user board of a practice game */
+function _lsRef() { return fsdb.collection("liveGames").doc(live.test ? currentUser.uid : _lsBid(live.sid)); }
+
 function _lsSend() {
   if (!live || !currentUser || !currentGroupId) return;
+  if (!live.test && !_lsStillScorer()) { _lsLost(_lsBoardLast, _lsBoardId); return; }   // someone took over: do not write
   _shared = true;
   _shareLast = Date.now();
   if (!_syncPendingSince) _syncPendingSince = Date.now();
-  fsdb.collection("liveGames").doc(currentUser.uid).set({
+  var d = {
     hostId: currentUser.uid, dev: _lsDev(), groupId: currentGroupId, sid: live.sid, type: live.type, a: live.a, b: live.b,
     test: !!live.test, swap: lsSwapped("s"), bo: live.bo || 1, sw: live.sw || { A: 0, B: 0 }, gl: live.gl || [], sa: live.sa, sb: live.sb, serve: live.serve || "A", over: live.over || null, saved: live.saved || 0,
     theme: lsThemeIdx(), startedAt: live.startedAt || Date.now(), updatedAt: Date.now(), hb: Date.now()
-  }).then(function () { _syncPendingSince = 0; _syncFailed = false; lsSyncUpdate(); })
-    .catch(function () { _syncFailed = true; lsSyncUpdate(); });   // watching is a bonus: counting never fails because of it
+  };
+  if (!live.test) {
+    if (!live.gid) live.gid = lsNewGid();
+    d.scorer = _lsMe(); d.hist = (live.hist || []).slice(-300); d.firstAt = live.firstAt || null; d.tour = live.tour || null; d.gid = live.gid; d.hbAt = _lsTs();
+    d.changes = (live.changes || []).slice(0, 20);
+    if (!_lsOldDone) { _lsOldDone = true; fsdb.collection("liveGames").doc(currentUser.uid).delete().catch(function () {}); }   // the per-user board of an older version: gone
+  }
+  _lsRef().set(d)
+    .then(function () { _syncPendingSince = 0; _syncFailed = false; lsSyncUpdate(); })
+    .catch(function (e) { _syncFailed = true; lsSyncUpdate(); if (!live.test && e && e.code === "permission-denied") _lsRecheck(); });   // watching is a bonus: counting never fails because of it
   _lsHbStart();
   setTimeout(lsSyncUpdate, 3200);   // still waiting after 3 s: show "Not synced"
+}
+/** A write was refused: maybe another phone took over before this phone heard of it. Read the board once. */
+function _lsRecheck() {
+  if (!live || live.test) return;
+  var sid = live.sid;
+  fsdb.collection("liveGames").doc(_lsBid(sid)).get().then(function (doc) {
+    if (!live || live.sid !== sid || !doc.exists) return;
+    var x = doc.data();
+    if (x.scorer && x.scorer.dev && x.scorer.dev !== _lsDev()) _lsLost(x, doc.id);
+  }).catch(function () {});
 }
 /** While counting, a tiny write every 15 s tells the watchers the phone is alive (a quiet minute is normal, a dead link is not) */
 function _lsHbStart() {
   if (_hbTimer) return;
   _hbTimer = setInterval(function () {
     if (!live || !currentUser || document.hidden) return;
-    fsdb.collection("liveGames").doc(currentUser.uid).update({ hb: Date.now() }).catch(function () {});
+    if (live.test) { fsdb.collection("liveGames").doc(currentUser.uid).update({ hb: Date.now() }).catch(function () {}); return; }
+    if (!_lsStillScorer()) return;
+    _lsRef().update({ hb: Date.now(), hbAt: _lsTs() }).catch(function () {});
   }, LS_HB_MS);
 }
-function lsUnshare() {
+/** Stop sharing: the heartbeat, the pending write and the board listener (nothing is deleted here) */
+function _lsShareStop() {
   clearTimeout(_shareTimer);
   if (_hbTimer) { clearInterval(_hbTimer); _hbTimer = null; }
-  _syncPendingSince = 0; _syncFailed = false;
+  _syncPendingSince = 0; _syncFailed = false; _shared = false;
+  _lsBoardWatchStop();
+}
+/** Exit or finish: remove the board. Only the current scorer deletes a session board (a transaction checks scorer.dev). */
+function lsUnshare(sid) {
+  _lsShareStop();
   if (!currentUser) return;   // always ask for the delete: after a reload this page no longer knows it shared
-  _shared = false;
   fsdb.collection("liveGames").doc(currentUser.uid).delete().catch(function () {});
+  var id = sid || _lsSharedSid;
+  _lsSharedSid = ""; _lsBoardLast = null;
+  if (!id) return;
+  var ref = fsdb.collection("liveGames").doc(_lsBid(id));
+  if (typeof fsdb.runTransaction !== "function") { ref.delete().catch(function () {}); return; }
+  fsdb.runTransaction(function (tx) {
+    return tx.get(ref).then(function (doc) { if (doc.exists && doc.data().scorer && doc.data().scorer.dev === _lsDev()) tx.delete(ref); });
+  }).catch(function () {});
+}
+
+/** One extra listener on this session's board while counting: it is how the old scorer learns that another phone took over */
+function _lsBoardWatchStart() {
+  if (!live || live.test || !currentUser || !fsdb || typeof fsdb.collection !== "function") return;
+  var id = _lsBid(live.sid);
+  if (_lsBoardUnsub && _lsBoardId === id) return;
+  _lsBoardWatchStop();
+  _lsBoardId = id;
+  try {
+    _lsBoardUnsub = fsdb.collection("liveGames").doc(id).onSnapshot(function (doc) {
+      if (!doc.exists) { _lsBoardLast = null; return; }
+      var x = doc.data();
+      _lsBoardLast = x;
+      if (live && !live.test && liveMode !== "watch" && x.scorer && x.scorer.dev && x.scorer.dev !== _lsDev()) _lsLost(x, doc.id);
+    }, function () {});
+  } catch (e) { _lsBoardUnsub = null; }
+}
+function _lsBoardWatchStop() {
+  if (_lsBoardUnsub) { try { _lsBoardUnsub(); } catch (e) {} }
+  _lsBoardUnsub = null; _lsBoardId = ""; _lsBoardLast = null;
+}
+/** Another phone is the scorer now: stop writing, drop the local count, keep watching the same board */
+function _lsLost(x, id) {
+  if (!live || !x || !x.scorer) return;
+  _lsLostSid = live.sid;
+  _lsShareStop();
+  try { localStorage.removeItem(LS_KEY); } catch (e) {}
+  live = null; _lsSharedSid = "";
+  _lsRemoteStop(); lsChangeClose(); _lsChgHide();
+  showToast(t("lsTkLost").replace("{name}", x.scorer.name || t("lsTkNoName")));
+  var nd = _lsClean(JSON.parse(JSON.stringify(x))); nd.id = id || _lsBid(nd.sid);
+  lsWatch(nd.id, nd);
+}
+
+/** The entry check, used by every Live score entry point for a real session. `then` = start or continue scoring as today. */
+function lsOpenFor(sid, then) {
+  var s = _lsSession(sid);
+  if (!sid || !s || !currentUser || typeof fsdb === "undefined" || !fsdb || typeof fsdb.collection !== "function") { then(); return; }
+  var fin = false, go = function (fn) { if (fin) return; fin = true; fn(); };
+  var ref; try { ref = fsdb.collection("liveGames").doc(_lsBid(sid)); } catch (e) { then(); return; }
+  ref.get().then(function (doc) {
+    if (!doc.exists) { go(then); return; }
+    var x = _lsClean(doc.data()); x.id = doc.id;
+    if (!x.scorer || x.scorer.dev === _lsDev()) { go(then); return; }   // this phone counts it
+    if (_lsStale(x) || _liveEnded(x)) { go(function () { _lsTakeDo(sid, x, then); }); return; }   // the scorer is gone: no question
+    go(function () { _lsOpenSheet(sid, x); });
+  }).catch(function () { go(then); });
+}
+var _lsOpenX = null;
+function _lsOpenSheet(sid, x) {
+  lsOpenClose();
+  _lsOpenX = x;
+  var nm = x.scorer.name || t("lsTkNoName"), ago = Math.max(0, Math.round((Date.now() - (x.hbMs || Date.now())) / 1000));
+  var teams = byNameAZ(x.a || []).map(getUserName).join(" & ") + " " + x.sa + "–" + x.sb + " " + byNameAZ(x.b || []).map(getUserName).join(" & ");
+  var el = document.createElement("div");
+  el.id = "lsOpenSheet"; el.className = "sheet-wrap";
+  el.onclick = function (e) { if (e.target === el) lsOpenClose(); };
+  el.innerHTML = '<div class="sheet ask ask-ask" role="alertdialog" aria-modal="true" aria-labelledby="lsOpenT"><div class="sheet-grab"></div>' +
+    '<div class="ask-ico">' + icon("scoreboard", 28) + '</div>' +
+    '<div class="sheet-title" id="lsOpenT">' + escapeHtml(t("lsTkOther").replace("{name}", nm)) + '</div>' +
+    '<div class="sheet-body">' + escapeHtml(teams) + ' · ' + escapeHtml(t("lsTkAgo").replace("{s}", ago)) + '</div>' +
+    '<div class="ask-btns"><button type="button" class="btn-primary ask-yes" onclick="lsOpenWatch(\'' + jsq(sid) + '\')">' + icon("scoreboard", 16) + ' ' + escapeHtml(t("lsWatch")) + '</button>' +
+    (_lsCanTake(sid) ? '<button type="button" class="btn-secondary" onclick="lsOpenTake(\'' + jsq(sid) + '\')">' + escapeHtml(t("lsTkBtn")) + '</button>' : '') +
+    '<button type="button" class="ask-no" onclick="lsOpenClose()">' + escapeHtml(t("cancel")) + '</button></div></div>';
+  document.body.appendChild(el);
+}
+function lsOpenClose() { var el = document.getElementById("lsOpenSheet"); if (el && el.parentNode) el.parentNode.removeChild(el); }
+function lsOpenWatch(sid) {
+  var x = _lsOpenX; lsOpenClose();
+  if (!x || x.sid !== sid) return;
+  var sv = lsLoad();
+  if (sv && sv.sid === sid) { try { localStorage.removeItem(LS_KEY); } catch (e) {} if (live && live.sid === sid) live = null; }   // a stale count must not resume
+  lsWatch(x.id, x);
+}
+function lsOpenTake(sid) { var x = _lsOpenX; lsOpenClose(); if (x && x.sid === sid) lsTakeOver(sid, x); }
+/** Take over scoring: ask (unless the scorer is gone), then the transaction */
+function lsTakeOver(sid, x) {
+  if (!x || !x.scorer) return;
+  if (_lsStale(x) || _liveEnded(x)) { _lsTakeDo(sid, x, null); return; }
+  var nm = x.scorer.name || t("lsTkNoName");
+  askConfirm({ title: t("lsTkAsk").replace("{name}", nm), body: t("lsTkAskBody").replace("{sa}", x.sa).replace("{sb}", x.sb), kind: "warn", yes: t("lsTkYes") }, function () { _lsTakeDo(sid, x, null); });
+}
+/** The transaction: read the board, name this phone the scorer, copy the board into `live`. `fallback` runs when the board is gone (start as today) or the phone is offline. */
+function _lsTakeDo(sid, x0, fallback) {
+  var ref = fsdb.collection("liveGames").doc(_lsBid(sid));
+  var fail = function (e) {
+    if (fallback && e && (e.code === "unavailable" || (typeof navigator !== "undefined" && navigator.onLine === false))) { fallback(); return; }
+    showToast(t("lsTkFail"));
+  };
+  fsdb.runTransaction(function (tx) {
+    return tx.get(ref).then(function (doc) {
+      if (!doc.exists) return null;
+      var x = doc.data(), me = _lsMe();
+      var nd = Object.assign({}, x, { scorer: me, hostId: me.uid, dev: me.dev, tkFrom: (x.scorer && x.scorer.dev) || "", hb: Date.now(), updatedAt: Date.now(), hbAt: _lsTs() });
+      tx.set(ref, nd);
+      return nd;
+    });
+  }).then(function (nd) {
+    if (!nd) { if (fallback) fallback(); else { showToast(t("lsEnded")); } return; }
+    if (liveMode === "watch") lsWatchStop(true);
+    _lsAdopt(nd);
+    _lsBoardLast = nd; _lsBoardId = _lsBid(sid); _lsLostSid = "";
+    liveMode = "count";
+    lsSave();
+    showToast(t("lsTkDone"));
+    _lsShow();
+  }).catch(fail);
+}
+/** Copy a session board into this phone's running game (score, serve, Undo list, series, tournament data, game id, ends) */
+function _lsAdopt(x) {
+  var c = _lsClean(JSON.parse(JSON.stringify(x)));
+  var hist = (Array.isArray(x.hist) ? x.hist : []).slice(-300).map(function (h) { h = h || {}; return { s: h.s === "B" ? "B" : "A", serve: h.serve === "B" ? "B" : "A" }; });
+  live = { sid: c.sid, type: c.type, a: c.a, b: c.b, sa: c.sa, sb: c.sb, serve: c.serve, hist: hist, over: c.over, startedAt: +x.startedAt || Date.now(), saved: Math.max(0, Math.floor(+x.saved) || 0),
+    bo: c.bo, sw: c.sw, gl: c.gl, gid: typeof x.gid === "string" && x.gid ? x.gid : lsNewGid(), firstAt: +x.firstAt || null, changes: Array.isArray(x.changes) ? x.changes.slice(0, 20) : [] };
+  if (x.tour && typeof x.tour === "object") live.tour = JSON.parse(JSON.stringify(x.tour));
+  _lsSwapMem.s = { k: String(c.sid), on: !!x.swap };
+  try { localStorage.setItem(LS_SWAP_KEY + "_s", JSON.stringify({ k: String(c.sid), v: x.swap ? 1 : 0 })); } catch (e) {}
+  _lsSharedSid = c.sid;
 }
 
 /** The small badge at the top: on the counting phone only a warning ("Not synced"), on the watching screen "Live" or "Delayed" */
@@ -1183,18 +1399,24 @@ function _lsClean(x) {
   x.gl = (Array.isArray(x.gl) ? x.gl : []).slice(0, 9).map(function (g) { g = g || {}; return { a: n(g.a), b: n(g.b) }; });
   x.serve = x.serve === "B" ? "B" : "A"; x.over = x.over === "A" || x.over === "B" ? x.over : null;
   x.theme = n(x.theme, 99); x.test = !!x.test; x.swap = x.swap === true;
+  var sc = x.scorer && typeof x.scorer === "object" ? x.scorer : null;   // v283: session board: who counts it, and when the phone last said it is alive
+  x.scorer = sc ? { uid: jsq(String(sc.uid || "")), dev: String(sc.dev || "").slice(0, 20), name: String(sc.name || "").slice(0, 60) } : null;
+  var hb = x.hbAt;
+  x.hbMs = hb && typeof hb.toMillis === "function" ? hb.toMillis() : typeof hb === "number" ? hb : (+x.hb || +x.updatedAt || 0);
   return x;
 }
 /** Which games are being counted now by others in my group (for the Home banner) */
 function liveWatchStart() {
   if (_liveListUnsub || !currentUser || !currentGroupId) return;
   _liveListUnsub = groupScoped(fsdb.collection("liveGames")).onSnapshot(function (snap) {
-    var list = [];
+    var list = [], boards = {};
+    snap.forEach(function (d) { var x = d.data(); if (d.id.indexOf("s_") === 0 && x && x.sid) boards[x.sid] = 1; });   // v282: sessions that have a session board
     snap.forEach(function (d) {
       var x = _lsClean(d.data()); x.id = d.id;
-      var ended = _liveEnded(x);
+      var ended = _liveEnded(x), sess = d.id.indexOf("s_") === 0;
       if (ended && x.hostId === currentUser.uid && !live) d.ref.delete().catch(function () {});
-      if (x.dev !== _lsDev() && !ended && Date.now() - (x.updatedAt || 0) < LIVE_STALE_MS) list.push(x);
+      if (!sess && !x.test && boards[x.sid]) return;   // an older phone's board of a session that has a session board: the session board wins
+      if (_lsBoardDev(x) !== _lsDev() && !ended && Date.now() - (x.updatedAt || 0) < LIVE_STALE_MS) list.push(x);
     });
     liveNow = list;
     if (_watchWait) lsFollowFromList();   // v265: the watching screen is waiting for the next game: this listener sees it start (no extra read)
@@ -1215,8 +1437,8 @@ function liveNowHtml() {
   }).join("");
 }
 
-function lsWatch(id) {
-  var g = liveNow.filter(function (x) { return x.id === id; })[0];
+function lsWatch(id, g0) {
+  var g = g0 || liveNow.filter(function (x) { return x.id === id; })[0];
   if (!g) return;
   _watch = g; live = null; liveMode = "watch"; _watchSeenAt = Date.now(); _lsFollowWaitStop();
   if (_watchUnsub) _watchUnsub();
@@ -1319,6 +1541,7 @@ function _lsWatchHtml() {
   var ord = _lsOrder("w");
   var html = half(ord[0]) + half(ord[1]) + '<div id="lsSync" class="ls-sync" hidden></div>';
   html += '<button type="button" class="ls-exit" onclick="lsWatchStop()">' + icon("back", 18) + ' ' + t("lsExit") + '</button>';
+  if (g.scorer && !g.test && _lsCanTake(g.sid)) html += '<button type="button" class="ls-take" onclick="lsTakeOver(_watch.sid, _watch)">' + icon("scoreboard", 16) + ' ' + t(_lsLostSid === g.sid ? "lsTkBack" : "lsTkBtn") + '</button>';   // v283
   html += '<div class="ls-mid"><span class="ls-pill">' + icon("scoreboard", 14) + ' ' + (_watchWait ? t("lsWaitNext") : t("lsWatching") + (g.test ? ' \u00B7 ' + t("lsTestBadge") : '') + ' \u00B7 ' + t("lsGameN").replace("{n}", bo > 1 ? sw.A + sw.B + 1 : (g.saved || 0) + 1) + (bo > 1 ? ' \u00B7 ' + _boLabel(bo) : '')) + '</span>' + _lsSwapBtn() + '</div>';
   if (gp && !g.over) html += '<div class="ls-gp"><span>' + t("lsGamePoint") + ' \u00B7 ' + t("lsTeam") + ' ' + gp + '</span></div>';
   if (g.over) {

@@ -166,7 +166,8 @@ function _sesPhase(s) {
 function _liveBoardFor(sid) {
   var mine = typeof lsInProgress === "function" ? lsInProgress() : null;
   if (mine && mine.sid === sid) return { mine: true, sa: mine.sa, sb: mine.sb, a: mine.a || [], b: mine.b || [], sid: sid };
-  var g = (typeof liveNow !== "undefined" ? liveNow : []).filter(function (x) { return x.sid === sid && !x.test && !(typeof _liveEnded === "function" && _liveEnded(x)); })[0];
+  var g = (typeof liveNow !== "undefined" ? liveNow : []).filter(function (x) { return x.sid === sid && !x.test && !(typeof _liveEnded === "function" && _liveEnded(x)); })
+    .sort(function (x, y) { return (String(y.id).indexOf("s_") === 0 ? 1 : 0) - (String(x.id).indexOf("s_") === 0 ? 1 : 0); })[0];   // v283: the session board first
   return g ? { mine: false, id: g.id, sa: g.sa, sb: g.sb, a: g.a || [], b: g.b || [], sid: sid } : null;
 }
 function _elapsedText(ms) {

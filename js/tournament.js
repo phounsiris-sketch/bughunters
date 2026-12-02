@@ -1129,13 +1129,17 @@ function tourLivePreset(s) {
 function tourStartLive(s, gi) {
   var T = tourOf(s), g = T && tourAll(T)[gi];
   if (!g || tourDone(g) || g.wo || g.v || typeof _lsBlank !== "function" || typeof _lsShow !== "function") return;
-  var on = tourOn(g), a = on.a.map(function (p) { return tourUid(T, p, gi); }), b = on.b.map(function (p) { return tourUid(T, p, gi); });
-  live = _lsBlank(s.id, "md");
-  live.a = a; live.b = b;
-  live.tour = { sid: s.id, gi: gi, lab: g.lab, a: a.slice(), b: b.slice() };
-  lsSave(); liveMode = "count";
-  tourClose();
-  _lsShow();
+  var go = function () {
+    var on = tourOn(g), a = on.a.map(function (p) { return tourUid(T, p, gi); }), b = on.b.map(function (p) { return tourUid(T, p, gi); });
+    live = _lsBlank(s.id, "md");
+    live.a = a; live.b = b;
+    live.tour = { sid: s.id, gi: gi, lab: g.lab, a: a.slice(), b: b.slice() };
+    lsSave(); liveMode = "count";
+    tourClose();
+    _lsShow();
+  };
+  if (typeof lsOpenFor === "function") lsOpenFor(s.id, go);   // v283: one scorer per session: a second phone cannot start the same up-next game
+  else go();
 }
 function _tnSame(x, y) { return x.length === y.length && x.every(function (u) { return y.indexOf(u) >= 0; }); }
 /** The live score screen saved a game that was started from the tournament: put its score on that game */
