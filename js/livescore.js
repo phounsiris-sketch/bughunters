@@ -545,12 +545,12 @@ function _lsSetupHtml() {
   var taken = live.a.concat(live.b);
   var pool = (live.test ? LS_MOCK_IDS : (s.players || [])).filter(function (u) { return taken.indexOf(u) < 0; });
   pool = byNameAZ(pool);
-  var hint = live.np && live.a.length ? ['lsNewPairTitle', 'lsNewPairHint'] : live.saved > 0 ? ['lsSamePlayers', 'lsSamePlayersHint'] : null;
+  var hint = live.np ? ['lsNewPairTitle', 'lsNewPairHint'] : live.saved > 0 ? ['lsSamePlayers', 'lsSamePlayersHint'] : null;
   var html = '<div class="ls-bar"><button type="button" class="ls-back" aria-label="' + t("back") + '" onclick="' + (live.test ? 'lsExit()' : 'lsChangeGame()') + '">' + icon("back", 22) + '</button><div><b>' + t("lsTitle") + '</b><small>' + (live.test ? t("lsTestBadge") : fmtDate(s.date) + ' · ' + escapeHtml(s.courtName || "")) + '</small></div></div><div class="ls-body ls-setup">' +
     _lsOptsHtml() +
     (live.test ? '<div class="ls-current sm"><b>' + t("lsTry") + '</b><small>' + t("lsTestBadge") + '</small></div>' :
       '<button type="button" class="ls-current sm" onclick="lsChangeGame()"><b>' + escapeHtml(s.courtName || "–") + '</b><small>' + t("lsCurrentGame") + ' · ' + fmtDate(s.date) + '</small><i>' + t("lsChange") + '</i></button>') +
-    (hint ? '<div class="ls-same sm" title="' + escapeHtml(t(hint[1])) + '">' + icon("users", 16) + '<span><b>' + t(hint[0]) + '</b></span></div>' : '') +
+    (hint ? '<div class="ls-same sm" title="' + escapeHtml(t(hint[1])) + '">' + icon("users", 16) + '<span><b>' + t(hint[0]) + '</b></span>' + (live.np ? '<button type="button" class="ls-suggest" onclick="lsSuggestNow()">' + t("lsSuggestBtn") + '</button>' : '') + '</div>' : '') +
     '<div class="ls-teams">' + team("A", live.a, th[1], th[2]) +
     '<button type="button" class="ls-teams-swap" aria-label="' + t("lsSwapTeams") + '" title="' + t("lsSwapTeams") + '" onclick="lsSwapTeams()">' + _lsSwapIcon(22) + '</button>' +
     team("B", live.b, th[3], th[4]) + '</div>' +
@@ -907,12 +907,22 @@ function _lsSessionGames(s, la, lb, sinceAt) {
 }
 function _lsTeamEq(x, y) { return x.length === y.length && x.slice().sort().join("+") === y.slice().sort().join("+"); }
 
-/** Fill the teams of the next live game with the suggestion (the finished game's pair is the last game); the setup screen shows them so they can be changed */
+/** v284: a new pair starts with both teams EMPTY (target = Team A slot 1, the pool shows everyone). The finished pair is remembered only so the optional "Suggest a pair" button can count it as the last game. */
+var _lsNpLast = null;
 function lsApplyNextPair(s, la, lb) {
-  // the game saved a moment ago counts as 'recent' (last minute) when the list already has it
-  var sug = lsSuggestPair(s.players || [], _lsSessionGames(s, la, lb, Date.now() - 60000), live.type);
-  live.a = sug ? sug.a : []; live.b = sug ? sug.b : [];
-  live.np = 1;   // the setup screen says the pair is a suggestion; lsStart clears it
+  _lsNpLast = { a: la.slice(), b: lb.slice() };
+  live.a = []; live.b = []; _lsTarget = null;
+  live.np = 1;   // the setup screen shows the new-pair hint row; lsStart clears it. Game type, format and swap-sides choice are not touched.
+}
+
+/** v284: the optional button of the new-pair hint row: fill both teams with the suggestion (the finished game's pair is the last game); they stay editable */
+function lsSuggestNow() {
+  if (!live || !live.np) return;
+  var s = _lsSession(live.sid) || {}, last = _lsNpLast || { a: [], b: [] };
+  var sug = lsSuggestPair(s.players || [], _lsSessionGames(s, last.a, last.b, Date.now() - 60000), live.type);
+  if (!sug) { showToast(t("lsNoMore")); return; }
+  live.a = sug.a; live.b = sug.b; _lsTarget = null;
+  lsSave(); lsRender();
 }
 
 /** Reset everything counted in this match: the score, the games won (best of) and who serves. The pairs stay. */

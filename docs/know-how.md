@@ -2426,3 +2426,10 @@ Counts of changed keys by class: play-day 67, match 212, bill 2 (total 281 keys,
 - **Old clients.** Phones on v276-v281 keep writing `liveGames/{uid}` until they reload: the lock is only enforced between v283+ devices. During rollout two boards may exist for one session (the `s_` one wins in lists).
 - **Not covered.** A scorer's phone asleep for more than 60 s looks gone: another player's open then takes over without the question (the sleeping phone learns of it when it wakes). A same-account second device is handled by device id like any other phone.
 - New strings (EN + LA, Lao not native-reviewed): lsTkOther, lsTkAgo, lsTkBtn, lsTkBack, lsTkAsk, lsTkAskBody, lsTkYes, lsTkLost, lsTkDone, lsTkFail, lsTkNoName. Tests: tests/one-scorer-v283.test.js (updated: change-player-v281, swap-sync-v269).
+
+## v284: New pair starts empty
+
+- **Change.** "Continue · new pair" (`lsSaveGame("pair")`) still saves the game and gives the next game a new `gid`, but `lsApplyNextPair` (js/livescore.js) no longer prefills. Setup opens with Team A and Team B EMPTY, target = Team A slot 1 (`_lsTarget = null`), the pool lists all session players (v277). Game type, format (best of) and the per-session swap-sides choice are untouched.
+- **Optional suggestion.** The new-pair hint row (`live.np`, now shown even with empty teams) has a small "Suggest a pair" button: `lsSuggestNow()` fills both teams with `lsSuggestPair`, counting the finished pair (kept in `_lsNpLast`) as the last game. Teams stay editable.
+- **Unchanged.** Same-pair continue (series next game / same players), v283 one-scorer (board stays with this scorer, new gid, watchers follow as in v265). firestore.rules NOT changed.
+- New strings (EN + LA, Lao not native-reviewed): lsSuggestBtn; lsNewPairTitle and lsNewPairHint reworded. Tests: tests/new-pair-empty-v284.test.js (new), live-next-pair-v273 updated.

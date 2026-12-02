@@ -7128,3 +7128,6 @@ body.app-locked .ls-chg-toast { z-index: 10001; }
 /* v283: "Take over scoring" / "Take back" on the watch screen (top right, same look as Exit) */
 .ls-take { position: absolute; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 4; min-height: 44px; padding: 0 14px; border-radius: 22px; background: rgba(15, 27, 45, .55); color: #fff; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 .ls-take .si { color: #fff; }
+
+/* v284: Suggest a pair button in the new-pair hint row */
+.ls-same .ls-suggest { margin-left: auto; flex: none; min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--primary); background: transparent; color: var(--text); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
