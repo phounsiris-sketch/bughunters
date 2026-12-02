@@ -7040,3 +7040,40 @@ button.pb-item { cursor: pointer; }
 .pb-item.bad .pb-txt small { color: #dc2626; }
 .pb-empty { padding: 22px 8px; text-align: center; color: var(--text-muted); font-size: 14px; }
 .pb-err .btn-primary { margin-top: 10px; }
+
+/* v277: Live score setup fits one phone screen: type + format on one row, one-line game card, teams side by side with a swap button, pool right under them */
+.ls-setup { gap: 8px; padding-top: 10px; }
+.ls-opts { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
+.ls-seg-sm { padding: 3px; gap: 2px; min-width: 0; }
+.ls-seg-sm .seg-btn { padding: 8px 2px; font-size: 12px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 36px; }
+.ls-current.sm { min-height: 0; padding: 7px 12px; gap: 8px; border-radius: 12px; }
+.ls-current.sm b { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; font-size: 14px; }
+.ls-current.sm small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-same.sm { padding: 6px 10px; gap: 8px; }
+.ls-same.sm b { font-size: 13px; }
+.ls-teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
+.ls-teams .ls-team-box { margin: 0; padding: 8px; min-width: 0; align-self: stretch; border: 2px solid transparent; box-sizing: border-box; }
+.ls-teams .ls-team-box.target { border-color: #fff; box-shadow: 0 0 0 2px var(--primary); }
+.ls-teams .ls-team-head { margin-bottom: 6px; font-size: 13px; }
+.ls-slots { display: flex; flex-direction: column; gap: 6px; }
+.ls-slots .ls-chip { width: 100%; min-height: 38px; justify-content: flex-start; min-width: 0; box-sizing: border-box; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 0; }
+.ls-slots .ls-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
+.ls-slots .ls-chip.ghost { border: 1.5px dashed rgba(255, 255, 255, .7); justify-content: center; }
+.ls-slots .ls-chip.ghost.on { background: rgba(255, 255, 255, .28); border-style: solid; border-color: #fff; }
+.ls-teams-swap { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--control-border, var(--border)); background: var(--card); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.ls-teams-swap:active { transform: scale(.92); }
+.ls-poolcard { padding: 10px 12px; }
+.ls-poolcard .card-title { margin-bottom: 8px; }
+.ls-poolcard .card-title small { font-weight: 600; color: var(--text-muted); }
+.ls-pool-chip { min-height: 40px; padding: 3px 12px 3px 3px; font: inherit; font-size: 13px; cursor: pointer; }
+.ls-pool-add { display: inline-flex; align-items: center; gap: 6px; padding: 3px 14px; border-style: dashed; color: var(--accent); font-weight: 700; }
+.ls-addsheet { max-height: 86vh; overflow-y: auto; text-align: left; display: flex; flex-direction: column; gap: 8px; }
+.ls-addsheet .sheet-title { text-align: center; }
+.ls-add-lists { display: flex; flex-direction: column; gap: 4px; min-height: 60px; }
+.ls-add-h { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-top: 6px; }
+.ls-add-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 6px 10px; min-height: 46px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; text-align: left; }
+.ls-add-go { color: var(--accent); display: inline-flex; }
+.ls-add-guest-row { display: flex; gap: 8px; align-items: center; }
+.ls-add-guest-row .form-input { flex: 1; min-width: 0; }
+.ls-add-guest-row .btn-primary { width: auto; padding: 10px 18px; }
+@media (max-width: 380px) { .ls-seg-sm .seg-btn { font-size: 11px; } }

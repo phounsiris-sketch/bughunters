@@ -112,15 +112,17 @@ function lsThemeIdx() {
 /* ---------- v267: Swap sides (display only) ----------
    Players change ends on court, so the referee can show team A on the right. This only changes how the two halves are DRAWN: team A / B in the
    data, the taps (each button carries its own side), Undo and the score stay as they are. Nothing is written to Firestore.
-   The choice is kept on this device for the current game (slot "s" = the counting screen, slot "w" = the watching screen, each its own).
-   A new game (another session, a saved game, the next game of a match, a tournament game) starts normal again. */
+   The choice is kept on this device for the current session (slot "s" = the counting screen, slot "w" = the watching screen, each its own).
+   v277: it is kept for the whole SESSION (next game, new pair, next game of a series), another session starts normal. */
 var LS_SWAP_KEY = "godsmash_ls_swap";
 var _lsSwapMem = { s: { k: "", on: false }, w: { k: "", on: false } };
 var _lsEndsDone = { s: "", w: "" };   // the "Change ends?" question already answered for this point of the game
 function _lsSwapSlot() { return liveMode === "watch" ? "w" : "s"; }
 function _lsSwapBoard(slot) { return slot === "w" ? _watch : live; }
-/** One id per game on this screen: it changes when a new game starts, which puts the display back to normal */
-function _lsSwapKey(st) {
+/** v277: the Swap-sides choice belongs to the SESSION (one id per session), not to a game: the next game, New pair and the next game of a series keep the sides.
+    The old per-game id stays as _lsGameKey: the "Change ends?" question is still asked once per game. */
+function _lsSwapKey(st) { return st ? String(st.sid || "") : ""; }
+function _lsGameKey(st) {
   if (!st) return "";
   var sw = st.sw || {}, gl = st.gl || [];
   return [st.id || "", st.sid || "", st.startedAt || 0, st.saved || 0, gl.length, (sw.A || 0) + "-" + (sw.B || 0)].join("|");
@@ -167,7 +169,7 @@ function lsSwap() {
   m.on = on;
   try { localStorage.setItem(LS_SWAP_KEY + "_" + slot, JSON.stringify({ k: m.k, v: on ? 1 : 0 })); } catch (e) {}
   var code = _lsEndsCode(st);
-  if (code) _lsEndsDone[slot] = code + "|" + m.k;   // swapping answers "Change ends?"
+  if (code) _lsEndsDone[slot] = code + "|" + _lsGameKey(st);   // swapping answers "Change ends?"
   try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
   lsRender();
   _lsSwapAnim();
@@ -184,15 +186,13 @@ function _lsEndsCode(st) {
 function _lsEndsHtml(slot) {
   var st = _lsSwapBoard(slot), code = _lsEndsCode(st);
   if (!code) return "";
-  lsSwapped(slot);   // make sure the key is current
-  if (_lsEndsDone[slot] === code + "|" + _lsSwapMem[slot].k) return "";
+  if (_lsEndsDone[slot] === code + "|" + _lsGameKey(st)) return "";
   return '<div class="ls-ends" role="status"><span>' + t("lsChangeEnds") + '</span><button type="button" class="ls-ends-yes" onclick="lsSwap()">' + _lsSwapIcon(16) + ' ' + t("lsSwapDo") + '</button>' +
     '<button type="button" class="ls-ends-x" aria-label="' + t("close") + '" onclick="lsEndsDismiss()">' + icon("close", 14) + '</button></div>';
 }
 function lsEndsDismiss() {
   var slot = _lsSwapSlot(), code = _lsEndsCode(_lsSwapBoard(slot));
-  lsSwapped(slot);
-  if (code) _lsEndsDone[slot] = code + "|" + _lsSwapMem[slot].k;
+  if (code) _lsEndsDone[slot] = code + "|" + _lsGameKey(_lsSwapBoard(slot));
   lsRender();
 }
 function _lsSwapIcon(px) {
@@ -310,13 +310,23 @@ function _lsWake(on) {
 
 /* ---------- Render ---------- */
 
+var _lsDrawn = "";   // the screen drawn last (the scroll position is only kept inside setup)
 function lsRender() {
   var el = document.getElementById("liveScreen");
   if (!el) return;
+  var was = _lsDrawn; _lsDrawn = liveMode;
+  _lsRender(el, was);
+}
+function _lsRender(el, was) {
   if (liveMode === "watch") { el.innerHTML = _lsWatchHtml(); lsSyncUpdate(); return; }
   if (liveMode === "pick") { el.innerHTML = _lsPickHtml(); return; }
   if (!live) return;
-  if (liveMode === "setup") el.innerHTML = _lsSetupHtml();
+  if (liveMode === "setup") {   // v277: a tap re-draws the screen, the scroll position stays
+    var bd = el.querySelector ? el.querySelector(".ls-body") : null, top = bd && was === "setup" ? bd.scrollTop : 0;
+    el.innerHTML = _lsSetupHtml();
+    bd = el.querySelector ? el.querySelector(".ls-body") : null;
+    if (bd && top) bd.scrollTop = top;
+  }
   else if (liveMode === "settings") el.innerHTML = _lsSettingsHtml();
   else { el.innerHTML = _lsCountHtml(); lsSyncUpdate(); lsRemoteMeta(); }
 }
@@ -461,6 +471,7 @@ function lsChoose(sid) {
   var s = _lsSession(sid);
   if (!s) return;
   live = _lsBlank(sid, s.gameType && s.gameType !== "any" ? s.gameType : "md");
+  _lsTarget = null;
   lsSave();
   liveMode = "setup";
   lsRender();
@@ -468,26 +479,56 @@ function lsChoose(sid) {
 
 function lsChangeGame() { liveMode = "pick"; lsRender(); }
 
+/** v277: the team that the next pool tap fills. A team the user tapped (lsTarget) while it still has room, else the first team with room (A, then B). null = both full. */
+var _lsTarget = null;
+function _lsSize() { return live && live.type === "singles" ? 1 : 2; }
+function _lsTargetSide() {
+  var size = _lsSize();
+  if (_lsTarget && (_lsTarget === "A" ? live.a : live.b).length < size) return _lsTarget;
+  if (live.a.length < size) return "A";
+  if (live.b.length < size) return "B";
+  return null;
+}
+function lsTarget(side) { _lsTarget = side === "B" ? "B" : "A"; lsRender(); }
+/** v277: someone who may edit the session may add players from here (people who did not vote, latecomers, guests) */
+function _lsCanAddGuest() { return typeof can === "function" && can("editConfig"); }   // same right as creating a manual player in Settings (rules: editConfig)
+function _lsCanAddPlayers(s) { return !!(s && s.id && typeof canEditSessionDetails === "function" && canEditSessionDetails(s)); }
+
+/** Game type and format on one row: short labels, the full name stays in aria-label */
+function _lsOptsHtml() {
+  var cur = live.bo || 1, types = ["md", "wd", "xd", "singles"], fmts = [[1, "lsTabSingle"], [2, "lsTabRematch"], [3, "lsTabBo3Short", "lsTabBo3"]];
+  return '<div class="ls-opts"><div class="seg ls-seg-sm" role="group" aria-label="' + t("lsGameType") + '">' + types.map(function (x) {
+      return '<button type="button" class="seg-btn' + (live.type === x ? ' active' : '') + '" aria-pressed="' + (live.type === x) + '" aria-label="' + t("gameType_" + x) + '" title="' + t("gameType_" + x) + '" onclick="lsType(\'' + x + '\')">' + t("lsTypeShort_" + x) + '</button>';
+    }).join("") + '</div><div class="seg ls-seg-sm ls-fmt" role="tablist" aria-label="' + t("lsFormat") + '">' + fmts.map(function (x) {
+      return '<button type="button" role="tab" aria-selected="' + (cur === x[0]) + '" aria-label="' + t(x[2] || x[1]) + '" class="seg-btn' + (cur === x[0] ? ' active' : '') + '" onclick="lsBo(' + x[0] + ')">' + t(x[1]) + '</button>';
+    }).join("") + '</div></div>';
+}
+
 function _lsSetupHtml() {
-  var s = _lsSession(live.sid) || {}, size = live.type === "singles" ? 1 : 2, th = _lsTheme();
+  var s = _lsSession(live.sid) || {}, size = _lsSize(), th = _lsTheme(), tgt = _lsTargetSide();
   var team = function (side, ids, from, to) {
-    var html = '<div class="ls-team-box" style="background:linear-gradient(160deg,' + from + ',' + to + ')"><div class="ls-team-head"><b>' + t("lsTeam") + ' ' + side + '</b><span>' + ids.length + '/' + size + '</span></div><div class="ls-chips">';
+    var html = '<div class="ls-team-box' + (tgt === side ? ' target' : '') + '" style="background:linear-gradient(160deg,' + from + ',' + to + ')"><div class="ls-team-head"><b>' + t("lsTeam") + ' ' + side + '</b><span>' + ids.length + '/' + size + '</span></div><div class="ls-slots">';
     html += ids.map(function (u) { return '<button type="button" class="ls-chip rm" onclick="lsRemove(\'' + side + '\',\'' + jsq(u) + '\')">' + avatarHtml(u, 26) + '<span>' + getUserName(u) + '</span>' + icon("close", 12) + '</button>'; }).join("");
-    if (ids.length < size) html += '<span class="ls-chip ghost">' + icon("add", 18) + ' ' + t("lsAddPlayer") + '</span>';
+    for (var i = ids.length; i < size; i++) {
+      html += '<button type="button" class="ls-chip ghost ls-slot' + (tgt === side && i === ids.length ? ' on' : '') + '" aria-pressed="' + (tgt === side) + '" aria-label="' + t("lsTeam") + ' ' + side + ': ' + t("lsSlotPick") + '" onclick="lsTarget(\'' + side + '\')">' + icon("add", 16) + ' ' + t("lsSlotPick") + '</button>';
+    }
     return html + '</div></div>';
   };
   var taken = live.a.concat(live.b);
   var pool = (s.players || []).filter(function (u) { return taken.indexOf(u) < 0; });
   pool = byNameAZ(pool);
-  var html = '<div class="ls-bar"><button type="button" class="ls-back" aria-label="' + t("back") + '" onclick="lsChangeGame()">' + icon("back", 22) + '</button><div><b>' + t("lsTitle") + '</b><small>' + fmtDate(s.date) + ' · ' + escapeHtml(s.courtName || "") + '</small></div></div><div class="ls-body">' +
-    '<button type="button" class="ls-current" onclick="lsChangeGame()">' + dateBlockHtml(s.date) + '<span><b>' + escapeHtml(s.courtName || "–") + '</b><small>' + t("lsCurrentGame") + '</small></span><i>' + t("lsChange") + '</i></button>' +
-    '<div class="seg seg-wrap">' + ["md", "wd", "xd", "singles"].map(function (x) { return '<button type="button" class="seg-btn' + (live.type === x ? ' active' : '') + '" onclick="lsType(\'' + x + '\')">' + t("gameType_" + x) + '</button>'; }).join("") + '</div>' +
-    '<div class="card"><div class="card-title">' + icon("medal", 14) + ' ' + t("lsFormat") + '</div>' + _boSegHtml() + '</div>' +
-    (live.np && live.a.length ? '<div class="ls-same">' + icon("users", 18) + '<span><b>' + t("lsNewPairTitle") + '</b><small>' + t("lsNewPairHint") + '</small></span></div>'
-      : live.saved > 0 ? '<div class="ls-same">' + icon("users", 18) + '<span><b>' + t("lsSamePlayers") + '</b><small>' + t("lsSamePlayersHint") + '</small></span></div>' : '') +
-    team("A", live.a, th[1], th[2]) + team("B", live.b, th[3], th[4]) +
-    '<div class="card"><div class="card-title">' + icon("users", 14) + ' ' + t("lsPickPlayers") + '</div><div class="ls-pool">' +
-    (pool.length ? pool.map(function (u) { return '<button type="button" class="ls-pool-chip" onclick="lsAdd(\'' + jsq(u) + '\')">' + personHtml(u, 30) + '</button>'; }).join("") : '<div class="form-hint">' + t("lsNoMore") + '</div>') +
+  var hint = live.np && live.a.length ? ['lsNewPairTitle', 'lsNewPairHint'] : live.saved > 0 ? ['lsSamePlayers', 'lsSamePlayersHint'] : null;
+  var html = '<div class="ls-bar"><button type="button" class="ls-back" aria-label="' + t("back") + '" onclick="lsChangeGame()">' + icon("back", 22) + '</button><div><b>' + t("lsTitle") + '</b><small>' + fmtDate(s.date) + ' · ' + escapeHtml(s.courtName || "") + '</small></div></div><div class="ls-body ls-setup">' +
+    _lsOptsHtml() +
+    '<button type="button" class="ls-current sm" onclick="lsChangeGame()"><b>' + escapeHtml(s.courtName || "–") + '</b><small>' + t("lsCurrentGame") + ' · ' + fmtDate(s.date) + '</small><i>' + t("lsChange") + '</i></button>' +
+    (hint ? '<div class="ls-same sm" title="' + escapeHtml(t(hint[1])) + '">' + icon("users", 16) + '<span><b>' + t(hint[0]) + '</b></span></div>' : '') +
+    '<div class="ls-teams">' + team("A", live.a, th[1], th[2]) +
+    '<button type="button" class="ls-teams-swap" aria-label="' + t("lsSwapTeams") + '" title="' + t("lsSwapTeams") + '" onclick="lsSwapTeams()">' + _lsSwapIcon(22) + '</button>' +
+    team("B", live.b, th[3], th[4]) + '</div>' +
+    '<div class="card ls-poolcard"><div class="card-title">' + icon("users", 14) + ' ' + t("lsPickPlayers") + (tgt ? ' <small>→ ' + t("lsTeam") + ' ' + tgt + '</small>' : '') + '</div><div class="ls-pool">' +
+    pool.map(function (u) { return '<button type="button" class="ls-pool-chip" onclick="lsAdd(\'' + jsq(u) + '\')">' + personHtml(u, 26) + '</button>'; }).join("") +
+    (_lsCanAddPlayers(s) ? '<button type="button" class="ls-pool-chip ls-pool-add" onclick="lsAddOpen()">' + icon("add", 18) + ' ' + t("lsAddPlayerBtn") + '</button>' : '') +
+    (!pool.length && !_lsCanAddPlayers(s) ? '<div class="form-hint">' + t("lsNoMore") + '</div>' : '') +
     '</div></div>' +
     '<div class="card ls-rules"><div class="card-title">' + icon("medal", 14) + ' ' + t("lsRules") + '</div>' +
     '<div>' + icon("medal", 16) + ' ' + t("lsRule1").replace("{n}", LS_START_POINTS) + '</div><div>' + icon("check", 16) + ' ' + t("lsRule2") + '</div>' +
@@ -549,13 +590,102 @@ function lsPickSession(id) {
   if (id === live.sid) return;
   _lsGuard(function () { live = _lsBlank(id, live.type); lsSave(); liveMode = "setup"; lsRender(); });
 }
-function lsType(x) { if (live.type === x) return; _lsGuard(function () { live.type = x; live.a = []; live.b = []; lsSave(); lsRender(); }); }
+function lsType(x) { if (live.type === x) return; _lsGuard(function () { live.type = x; live.a = []; live.b = []; _lsTarget = null; lsSave(); lsRender(); }); }
 function lsAdd(uid) {
-  var size = live.type === "singles" ? 1 : 2;
-  if (live.a.length < size) live.a.push(uid); else if (live.b.length < size) live.b.push(uid);
+  var size = _lsSize(), side = _lsTargetSide();
+  if (side === "A") live.a.push(uid); else if (side === "B") live.b.push(uid);
+  if (side && (side === "A" ? live.a : live.b).length >= size) _lsTarget = null;
   lsSave(); lsRender();
 }
 function lsRemove(side, uid) { var k = side === "A" ? "a" : "b"; live[k] = live[k].filter(function (u) { return u !== uid; }); lsSave(); lsRender(); }
+/** v277: swap the two teams' players (live.a <-> live.b), also when a team is not full yet */
+function lsSwapTeams() {
+  var x = live.a; live.a = live.b; live.b = x;
+  if (_lsTarget) _lsTarget = _lsTarget === "A" ? "B" : "A";
+  lsSave(); lsRender();
+}
+
+/* ---------- v277: add a player from the live score ---------- */
+
+var _lsAddQ = "";
+function _lsSheetEl() { return typeof document !== "undefined" ? document.getElementById("lsAddSheet") : null; }
+function lsAddOpen() {
+  var s = _lsSession(live && live.sid);
+  if (!_lsCanAddPlayers(s)) return;
+  lsAddClose(true);
+  _lsAddQ = "";
+  var el = document.createElement("div");
+  el.id = "lsAddSheet"; el.className = "sheet-wrap";
+  el.innerHTML = '<div class="sheet ls-addsheet" role="dialog" aria-modal="true" aria-label="' + escapeHtml(t("lsAddPlayerBtn")) + '"><div class="sheet-grab"></div><div class="sheet-title">' + t("lsAddPlayerBtn") + '</div>' +
+    '<input type="search" class="form-input ls-add-q" id="lsAddQ" autocomplete="off" placeholder="' + escapeHtml(t("lsAddSearch")) + '" aria-label="' + escapeHtml(t("lsAddSearch")) + '" oninput="lsAddFilter(this.value)">' +
+    '<div class="ls-add-lists" id="lsAddLists">' + _lsAddListsHtml(s) + '</div>' +
+    (_lsCanAddGuest() ? '<div class="ls-add-guest"><div class="ls-add-h">' + t("lsAddGuest") + '</div><div class="ls-add-guest-row"><input class="form-input" id="lsGuestName" maxlength="40" autocomplete="off" placeholder="' + escapeHtml(t("name")) + '" aria-label="' + escapeHtml(t("lsAddGuest")) + '">' +
+    '<button type="button" class="btn-primary" onclick="lsAddGuest()">' + t("lsAddDo") + '</button></div></div>' : '') +
+    '<button type="button" class="btn-secondary ls-add-close" onclick="lsAddClose()">' + t("close") + '</button></div>';
+  el.onclick = function (e) { if (e.target === el) lsAddClose(); };
+  document.body.appendChild(el);
+  var q = document.getElementById("lsAddQ"); if (q) q.focus();
+}
+function lsAddClose(quick) { var el = _lsSheetEl(); if (el && el.parentNode) el.parentNode.removeChild(el); }
+function lsAddFilter(v) {
+  _lsAddQ = String(v || "");
+  var el = document.getElementById("lsAddLists"), s = _lsSession(live && live.sid);
+  if (el) el.innerHTML = _lsAddListsHtml(s);
+}
+/** Pure: the two lists of the sheet. inSession = session players not on court, group = group members who are not in the session. q = search text. */
+function lsAddLists(s, taken, roster, q) {
+  q = String(q || "").trim().toLowerCase();
+  var inS = (s && s.players || []), nm = function (u) { return String(plainUserNameSafe(u)).toLowerCase(); };
+  var ok = function (u) { return !q || nm(u).indexOf(q) >= 0; };
+  var a = inS.filter(function (u) { return taken.indexOf(u) < 0 && ok(u); });
+  var g = (roster || []).map(function (u) { return u.id; }).filter(function (u) { return inS.indexOf(u) < 0 && taken.indexOf(u) < 0 && ok(u); });
+  return { inSession: byNameAZ(a), group: byNameAZ(g) };
+}
+function _lsAddListsHtml(s) {
+  var L = lsAddLists(s, live.a.concat(live.b), (typeof DB_CACHE !== "undefined" && DB_CACHE.users) || [], _lsAddQ);
+  var row = function (u) { return '<button type="button" class="ls-add-row" onclick="lsAddPick(\'' + jsq(u) + '\')">' + personHtml(u, 30) + '<span class="ls-add-go">' + icon("add", 18) + '</span></button>'; };
+  var sec = function (title, list) { return list.length ? '<div class="ls-add-h">' + title + ' (' + list.length + ')</div>' + list.map(row).join("") : ''; };
+  var h = sec(t("lsAddInSession"), L.inSession) + sec(t("lsAddGroup"), L.group);
+  return h || '<div class="form-hint">' + t("lsAddNone") + '</div>';
+}
+function plainUserNameSafe(u) { return typeof plainUserName === "function" ? plainUserName(findUser(u)) : u; }
+/** One tap: a player already in the session goes to the team; a group member joins the session first (sessionPlayersGate rules), then goes to the team.
+    A running tournament is never changed from here: the add is refused with a message. */
+function lsAddPick(uid) {
+  var s = _lsSession(live && live.sid);
+  if (!_lsCanAddPlayers(s)) return;
+  var done = function () { lsAddClose(); lsAdd(uid); };
+  if ((s.players || []).indexOf(uid) >= 0) { done(); return; }
+  _lsJoinSession(s, uid, done);
+}
+function _lsJoinSession(s, uid, done) {
+  var T = typeof tourOf === "function" ? tourOf(s) : null;
+  if (T && typeof tourComplete === "function" && !tourComplete(T)) { showToast(t("lsAddTourBlock")); return; }
+  var np = (s.players || []).concat([uid]);
+  sessionPlayersGate(s, np, function (pl, ex) {
+    if (pl.indexOf(uid) < 0) return;   // the gate kept the old list
+    dbUpdateSession(s.id, sessionWriteEx({ players: pl }, ex))
+      .then(function () { s.players = pl; sessionAfterPlayers(s, ex); done(); })
+      .catch(function (error) { showToast(typeof _permError === "function" ? _permError(error) : t("errGeneric")); });
+  });
+}
+/** New guest: a manual player of the group (same as Settings > Add player), then into the session and the team */
+function lsAddGuest() {
+  var s = _lsSession(live && live.sid), inp = document.getElementById("lsGuestName");
+  if (!_lsCanAddPlayers(s) || !_lsCanAddGuest() || !inp) return;
+  var name = inp.value.trim().replace(/\s+/g, " ");
+  if (!name) { showToast(t("name")); inp.focus(); return; }
+  for (var i = 0; i < DB_CACHE.users.length; i++) if ((DB_CACHE.users[i].displayName || "").toLowerCase() === name.toLowerCase()) { showToast(t("playerExists")); return; }
+  var T = typeof tourOf === "function" ? tourOf(s) : null;
+  if (T && typeof tourComplete === "function" && !tourComplete(T)) { showToast(t("lsAddTourBlock")); return; }   // checked before the guest is created
+  dbAddManualPlayer({ displayName: name, phone: null, email: null, avatarUrl: null })
+    .then(function (ref) {
+      var u = { id: ref.id, displayName: name, manual: true, groupId: typeof currentGroupId !== "undefined" ? currentGroupId : null };
+      if (!findUser(ref.id)) { (DB_CACHE.allUsers = DB_CACHE.allUsers || []).push(u); if (typeof rebuildGroupCache === "function") rebuildGroupCache(); }
+      _lsJoinSession(s, ref.id, function () { lsAddClose(); lsAdd(ref.id); });
+    })
+    .catch(function (error) { showToast(typeof _permError === "function" ? _permError(error) : t("errGeneric")); });
+}
 function lsStart() { if (!_lsReady(live)) return; delete live.np; live.sa = 0; live.sb = 0; live.hist = []; live.over = null; lsSave(); liveMode = "count"; lsRender(); }
 
 /* ---------- v273: Continue with a new pair ---------- */

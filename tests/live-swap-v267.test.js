@@ -1,5 +1,5 @@
 /* Run: node tests/live-swap-v267.test.js — v267: "Swap sides" on the live score. Display only: the left area credits the team drawn there,
-   team A/B in the data never change, nothing is written to Firestore, the choice is kept per game and resets for a new game. */
+   team A/B in the data never change, nothing is written to Firestore, the choice is kept per SESSION (v277; it was per game) and resets for another session. */
 var fs = require("fs"), vm = require("vm"), assert = require("assert");
 var store = {}, fsWrites = 0, classes = {}, timers = [];
 var el = { classList: { add: function (c) { classes[c] = 1; }, remove: function (c) { delete classes[c]; } }, innerHTML: "", offsetWidth: 1 };
@@ -59,11 +59,13 @@ assert.strictEqual(run("lsSwapped('s')"), true, "restored for the same game");
 run("lsSwap()");
 assert.deepStrictEqual(sidesInOrder(html()), ["A", "B"]);
 
-// 5. a new game starts normal again (saved game / next game of a match / another session)
+// 5. v277: the choice lasts for the whole SESSION (next game, new pair, next game of a series); another session starts normal
 run("lsSwap()");
 assert.strictEqual(run("lsSwapped('s')"), true);
 run("live.saved = 1; live.startedAt = 2000; live.sa = 0; live.sb = 0;");
-assert.strictEqual(run("lsSwapped('s')"), false, "next game: normal");
+assert.strictEqual(run("lsSwapped('s')"), true, "v277: next game keeps the sides");
+run("live.gl = [{a:21,b:5}]; live.sw = {A:1,B:0};");
+assert.strictEqual(run("lsSwapped('s')"), true, "v277: next game of a series keeps the sides");
 setLive(G({ sid: "S2" }));
 assert.strictEqual(run("lsSwapped('s')"), false, "another session: normal");
 // Reset score / edit teams keeps the same game id: the swap stays
@@ -74,15 +76,15 @@ assert.strictEqual(run("lsSwapped('s')"), true, "same game reset keeps the displ
 // 6. "Change ends?" prompt: only in a match of 2+ games, never forced
 setLive(G({ bo: 3 }));
 assert.ok(html().indexOf("ls-ends") < 0, "no question in game 1 at 0-0");
-setLive(G({ bo: 3, sw: { A: 1, B: 0 }, gl: [{ a: 21, b: 10 }], startedAt: 7 }));
+setLive(G({ sid: "S6", bo: 3, sw: { A: 1, B: 0 }, gl: [{ a: 21, b: 10 }], startedAt: 7 }));
 assert.ok(html().indexOf("lsChangeEnds") > 0, "game 2 start asks");
 var before = run("lsLeftSide()");
 assert.strictEqual(before, "A", "no automatic swap");
 run("lsSwap()");
 assert.ok(html().indexOf("lsChangeEnds") < 0, "swapping answers the question");
-setLive(G({ bo: 3, sw: { A: 1, B: 1 }, gl: [{ a: 21, b: 10 }, { a: 8, b: 21 }], sa: 10, sb: 8, startedAt: 9 }));
+setLive(G({ sid: "S7", bo: 3, sw: { A: 1, B: 1 }, gl: [{ a: 21, b: 10 }, { a: 8, b: 21 }], sa: 10, sb: 8, startedAt: 9 }));
 assert.ok(html().indexOf("lsChangeEnds") < 0, "decider before 11: no question");
-setLive(G({ bo: 3, sw: { A: 1, B: 1 }, gl: [{ a: 21, b: 10 }, { a: 8, b: 21 }], sa: 11, sb: 8, startedAt: 9 }));
+setLive(G({ sid: "S7", bo: 3, sw: { A: 1, B: 1 }, gl: [{ a: 21, b: 10 }, { a: 8, b: 21 }], sa: 11, sb: 8, startedAt: 9 }));
 assert.ok(html().indexOf("lsChangeEnds") > 0, "decider at 11 asks");
 run("lsEndsDismiss()");
 assert.ok(html().indexOf("lsChangeEnds") < 0, "dismissed");
