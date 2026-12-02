@@ -362,6 +362,7 @@ function initAuth() {
   handleEmailLinkSignIn(); // links sent by the earlier passwordless version
 
   auth.onAuthStateChanged(function (user) {
+    if (typeof lockOnAuth === "function") lockOnAuth(user);   // v280: signed out or another person: the old device lock goes
     if (!user) {
       currentUser = null;
       currentUserProfile = null;

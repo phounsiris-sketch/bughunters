@@ -519,7 +519,7 @@ function initApp() {
 
 // ── Service Worker ─────────────────────────────────────────
 
-var APP_VERSION = "v279"; // keep in step with CACHE_NAME in sw.js
+var APP_VERSION = "v280"; // keep in step with CACHE_NAME in sw.js
 
 // A new version took over (v232): reload once so the page runs the new code too, but only when nothing is being typed or open.
 // Otherwise a slim "Update ready, tap to reload" bar waits for the person. The very first install (no worker before) needs no reload.
@@ -638,6 +638,9 @@ setTimeout(function () { if (typeof hideSplash === "function") hideSplash(); }, 
   });
   fix(document.body);
 })();
+
+// The app lock covers the page from the very first frame when this device has one (v280)
+if (typeof lockInit === "function") lockInit();
 
 // initAuth is defined in auth.js (loaded before app.js)
 initAuth();
