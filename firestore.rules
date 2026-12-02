@@ -196,6 +196,13 @@ service cloud.firestore {
       allow create: if (isOwner(uid) && !('perms' in request.resource.data) && !isManual(request.resource.data) && avatarOk(request.resource.data)) && frameOk(request.resource.data)
         || (isManual(request.resource.data) && !('perms' in request.resource.data)
             && canIn('editConfig', request.resource.data.get('groupId', '')))
+        // v277: a guest added from the Live score by a session editor. Rules cannot see the session, so any active member of that group may
+        // create a manual player, but only the plain fields the app writes, created by themselves.
+        || (isManual(request.resource.data) && !('perms' in request.resource.data)
+            && request.resource.data.get('groupId', '') != '' && isMember(request.resource.data.groupId)
+            && request.resource.data.keys().hasOnly(['displayName', 'phone', 'email', 'avatarUrl', 'groupId', 'manual', 'createdBy', 'createdAt'])
+            && request.resource.data.get('createdBy', '') == request.auth.uid
+            && request.resource.data.displayName is string && request.resource.data.displayName.size() > 0 && request.resource.data.displayName.size() <= 60)
         || isSuper();
       // You may edit your profile but never your own permissions
       allow update: if (isOwner(uid) && !changed().hasAny(['perms', 'manual', 'groupId']) && avatarOk(request.resource.data)) && frameOk(request.resource.data)

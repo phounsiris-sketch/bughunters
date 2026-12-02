@@ -31,9 +31,11 @@ assert.strictEqual(sets[sets.length - 1].swap, true, "scorer swap written");
 run("lsSwap()"); run("_lsSend()");
 assert.strictEqual(sets[sets.length - 1].swap, false, "swap back written");
 assert.strictEqual(sets[sets.length - 1].sa, 0, "same doc, same write path");
-// new game resets per game: swapped, then a new startedAt
+// v277: the choice lasts for the session: swapped, then a new game (new startedAt) of the same session stays swapped; another session starts normal
 run("lsSwap()"); ctx.__o = G({ startedAt: 2000 }); run("live = __o; _lsSend()");
-assert.strictEqual(sets[sets.length - 1].swap, false, "new game starts normal");
+assert.strictEqual(sets[sets.length - 1].swap, true, "v277: next game of the session keeps the sides");
+ctx.__o = G({ sid: "OTHER", startedAt: 3000 }); run("live = __o; _lsSend()");
+assert.strictEqual(sets[sets.length - 1].swap, false, "another session starts normal");
 
 // 2. viewer: display = remote XOR local mirror; missing = false
 assert.strictEqual(run("_lsViewSwapped(undefined, false)"), false, "missing field = false");
@@ -49,7 +51,7 @@ assert.strictEqual(run("_lsOrder('w').join('')"), "BA", "follows scorer");
 run("lsSwap()");   // viewer button = mirror
 assert.strictEqual(store["godsmash_ls_mirror"], "1", "mirror kept per device");
 assert.strictEqual(run("_lsOrder('w').join('')"), "AB", "remote XOR mirror");
-assert.strictEqual(sets.length, 3, "viewer button writes nothing");
+assert.strictEqual(sets.length, 4, "viewer button writes nothing (4 = the scorer writes above)");
 // mirror persists across games (not keyed per game)
 watch(G({ id: "host", startedAt: 9999, swap: false }));
 assert.strictEqual(run("_lsOrder('w').join('')"), "BA", "mirror stays, doc value followed");
