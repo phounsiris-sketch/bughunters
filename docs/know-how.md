@@ -2401,3 +2401,13 @@ Counts of changed keys by class: play-day 67, match 212, bill 2 (total 281 keys,
 - **Workflows (Node 24 ready).** checkout v5, setup-node v5 with node 22, configure-pages v6, upload-pages-artifact v4 (composite), deploy-pages v5, upload-artifact v6, download-artifact v7. Each tag was checked on github.com/actions (tag exists, action.yml `using: node24` or composite). Workflow steps are unchanged.
 - New strings (EN + LA, Lao not native-reviewed): lsChgTitle, lsChgAria, lsChgOut, lsChgIn, lsChgPick, lsChgBest, lsChgPlayed, lsChgScope, lsChgOne, lsChgAllLeft, lsChgTrade, lsChgNoFree, lsChgWalkover, lsChgDone, lsChgTraded, lsChgBack. Test: tests/change-player-v281.test.js (updated: poll-manage, tournament-v249).
 
+
+## v282: Lock screen starts Face ID by itself (hotfix)
+
+- **Why.** v281 only asked for Face ID when Unlock was tapped. Owner on iPhone home-screen app had to tap, and one try ended as NotAllowedError ("Not confirmed").
+- **Auto try.** `lockShow()` calls `lockAutoSchedule()`: after `LOCK_AUTO_MS` (300 ms, overlay painted) and only when `document.visibilityState === "visible"`, it runs `lockAsk` once. One auto try per lock show (`_lockAutoDone`, reset in `lockShow`). `visibilitychange` to visible shows the lock when due (which schedules the try) or, if the lock is already up and no try was made yet, schedules it. `_lockBusy` makes the Face ID sheet's own hide/show ignored; a tap cancels a pending auto try.
+- **Silent failure.** Any auto error (iOS may throw NotAllowedError at once without a gesture): no message, not counted in `_lockFails`, the Unlock button stays and the hint line `lockTapHint` appears under it. Only taps count failures and show text.
+- **Message.** Tap failure shows `lockCancelled` (NotAllowedError) or `lockFailed` (InvalidStateError, SecurityError, others) plus a small muted line with the error name (`.lock-errname`) for reporting.
+- **Unchanged.** Credential create/store untouched.
+- **Not tested on a device.** Whether iOS allows WebAuthn with no tap in a home-screen PWA is unknown; the fallback is the v281 behaviour plus the hint.
+- New strings (EN + LA, Lao not native-reviewed): lockTapHint. Test: tests/applock-v282.test.js (renamed from applock-v280).

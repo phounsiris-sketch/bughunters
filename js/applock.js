@@ -1,5 +1,5 @@
 /* ============================================================
-   applock.js (v280) - optional Face ID / fingerprint app lock, chosen per device.
+   applock.js (v280, v282 auto prompt) - optional Face ID / fingerprint app lock, chosen per device.
    Local presence check only: a WebAuthn platform credential is created on this phone and asked for on unlock.
    Nothing is sent to a server and nothing is written to Firestore. State = one localStorage key (LOCK_KEY).
    Depends on: i18n.js (t), motion.js (askYes), auth.js (currentUser, logoutUser), app.js (showToast, escapeHtml), icons.js (icon)
@@ -11,9 +11,12 @@ var _lockAvail = false;      // a platform authenticator exists (Face ID / Touch
 var _lockHiddenAt = null;    // memory only: a cold start has none, and always locks
 var _lockBusy = false;       // a system prompt is open: its hide/show must not count as leaving the app
 var _lockFails = 0;
+var _lockAutoDone = false;   // v282: one automatic Face ID try per lock show
+var _lockAutoTimer = null;
+var LOCK_AUTO_MS = 300;      // let the overlay paint first
 var _lockInerted = [];
 
-/* ---------- pure helpers (tested in tests/applock-v280.test.js) ---------- */
+/* ---------- pure helpers (tested in tests/applock-v282.test.js) ---------- */
 function lockB64uEnc(buf) {
   var b = new Uint8Array(buf), s = "";
   for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
@@ -47,6 +50,8 @@ function lockSave(o) { try { localStorage.setItem(LOCK_KEY, JSON.stringify(o)); 
 function lockClear() { try { localStorage.removeItem(LOCK_KEY); } catch (e) {} }
 function _lockRand(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
 function _lockErrText(e) { return e && e.name === "NotAllowedError" ? t("lockCancelled") : t("lockFailed"); }
+/** v282: error name shown small under the message so the owner can report it (empty when unknown) */
+function _lockErrName(e) { return e && typeof e.name === "string" ? e.name : ""; }
 
 /* ---------- WebAuthn calls ---------- */
 function lockCreate(onOk, onFail) {
@@ -63,7 +68,7 @@ function lockCreate(onOk, onFail) {
   } }).then(function (cred) { _lockBusy = false; if (!cred || !cred.rawId) throw new Error("no credential"); onOk(lockB64uEnc(cred.rawId)); })
     .catch(function (e) { _lockBusy = false; onFail(e); });
 }
-/** Must be called from a tap (iOS needs the user gesture) */
+/** A tap is the reliable way (iOS wants a user gesture); v282 also tries once on its own and falls back to the button */
 function lockAsk(lock, onOk, onFail) {
   _lockBusy = true;
   navigator.credentials.get({ publicKey: {
@@ -123,13 +128,14 @@ var LOCK_GLYPH = '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" st
 function lockIsShown() { return !!document.getElementById("lockScreen"); }
 function lockShow() {
   if (lockIsShown() || !document.body) return;
-  _lockFails = 0;
+  _lockFails = 0; _lockAutoDone = false;
   var el = document.createElement("div");
   el.id = "lockScreen"; el.className = "lock-screen"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "lockT");
   el.innerHTML = '<img class="lock-logo" src="icons/icon-192.png" width="96" height="96" alt="">' +
     '<h1 class="lock-title" id="lockT">Godsmash</h1>' +
     '<p class="lock-sub">' + escapeHtml(t("lockedSub")) + '</p>' +
     '<button type="button" class="lock-unlock" id="lockUnlockBtn" onclick="lockUnlock()">' + LOCK_GLYPH + '<span>' + escapeHtml(t("lockUnlock")) + '</span></button>' +
+    '<p class="lock-hint" id="lockHint" style="display:none">' + escapeHtml(t("lockTapHint")) + '</p>' +
     '<p class="lock-msg" id="lockMsg" role="status" aria-live="polite"></p>' +
     '<button type="button" class="lock-reset" id="lockResetBtn" style="display:none" onclick="lockResetSignIn()">' + escapeHtml(t("lockReset")) + '</button>' +
     '<button type="button" class="link-btn lock-out" onclick="lockSignOut()">' + escapeHtml(t("logout")) + '</button>';
@@ -144,8 +150,10 @@ function lockShow() {
     c.setAttribute("inert", ""); c.setAttribute("aria-hidden", "true");
   }
   var b = document.getElementById("lockUnlockBtn"); if (b) b.focus();
+  lockAutoSchedule();
 }
 function lockHide() {
+  if (_lockAutoTimer) { clearTimeout(_lockAutoTimer); _lockAutoTimer = null; }
   var el = document.getElementById("lockScreen"); if (el) el.remove();
   document.body.classList.remove("app-locked");
   _lockInerted.forEach(function (r) {
@@ -154,16 +162,38 @@ function lockHide() {
   });
   _lockInerted = []; _lockFails = 0; _lockHiddenAt = null;
 }
-function _lockMsg(txt) { var m = document.getElementById("lockMsg"); if (m) m.textContent = txt || ""; }
+function _lockMsg(txt, errName) {
+  var m = document.getElementById("lockMsg"); if (!m) return;
+  m.textContent = txt || "";
+  if (txt && errName) { var s = document.createElement("small"); s.className = "lock-errname"; s.textContent = errName; m.appendChild(s); }
+}
+/** v282: try Face ID once without a tap, only while the page is visible. Fails silently (iOS may refuse without a gesture). */
+function lockAutoSchedule() {
+  if (_lockAutoDone || _lockAutoTimer || !lockIsShown()) return;
+  if (document.visibilityState !== "visible") return;   // retried by visibilitychange
+  _lockAutoTimer = setTimeout(function () {
+    _lockAutoTimer = null;
+    if (_lockAutoDone || !lockIsShown() || _lockBusy || document.visibilityState !== "visible") return;
+    _lockAutoDone = true;   // one per lock show, whatever the result
+    var lock = lockLoad();
+    if (!lock) { lockHide(); return; }
+    lockAsk(lock, function () { lockHide(); }, function () {
+      // Silent: no message, not counted. Just show the hint under the button.
+      var h = document.getElementById("lockHint"); if (h) h.style.display = "";
+    });
+  }, LOCK_AUTO_MS);
+}
 
 function lockUnlock() {
   var lock = lockLoad();
   if (!lock) { lockHide(); return; }
   if (_lockBusy) return;
   _lockMsg("");
+  _lockAutoDone = true;   // a tap replaces any pending automatic try
+  if (_lockAutoTimer) { clearTimeout(_lockAutoTimer); _lockAutoTimer = null; }
   lockAsk(lock, function () { lockHide(); }, function (e) {
-    _lockFails++;
-    _lockMsg(_lockErrText(e));
+    _lockFails++;   // taps only: the automatic try never gets here
+    _lockMsg(_lockErrText(e), _lockErrName(e));
     // A credential deleted from the phone also ends as NotAllowedError: after 2 misses offer the way out
     if (_lockFails >= 2) { var r = document.getElementById("lockResetBtn"); if (r) r.style.display = ""; }
     var b = document.getElementById("lockUnlockBtn"); if (b) b.focus();
@@ -190,7 +220,8 @@ function lockInit() {
     if (_lockBusy) return;   // the Face ID sheet itself
     if (document.visibilityState === "hidden") { if (!lockIsShown()) _lockHiddenAt = Date.now(); return; }
     var lock = lockLoad();
-    if (lockDue(lock, currentUser && currentUser.uid, _lockHiddenAt, Date.now())) lockShow();
+    if (lockDue(lock, currentUser && currentUser.uid, _lockHiddenAt, Date.now())) lockShow();   // lockShow schedules the auto try
+    else if (lockIsShown()) lockAutoSchedule();   // cold start that began hidden, or lock still up
   });
   // Focus stays on the lock screen (a toast or sheet opened behind it cannot take it)
   document.addEventListener("focusin", function (e) {
