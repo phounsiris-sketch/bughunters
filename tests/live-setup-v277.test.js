@@ -1,7 +1,7 @@
 /* Run: node tests/live-setup-v277.test.js — v277: Live score setup (one-screen layout, tap a slot to pick the team, swap teams, scroll kept),
    Swap sides kept for the session, and "Add player" from the live score (lists, join session, guest, tournament block, rules). */
 var fs = require("fs"), vm = require("vm"), assert = require("assert");
-var store = {}, toasts = [], writes = [], guests = [], canEdit = true, tourRunning = false;
+var store = {}, toasts = [], writes = [], guests = [], canEdit = true, canConfig = true, tourRunning = false;
 var body = { scrollTop: 0 };
 var el = { innerHTML: "", offsetWidth: 1, classList: { add: function () {}, remove: function () {} }, querySelector: function (q) { return q === ".ls-body" ? body : null; } };
 var sheet = null;
@@ -12,7 +12,7 @@ var ctx = { console: console, Math: Math, JSON: JSON, Date: Date, isFinite: isFi
   getUserName: function (u) { return u; }, plainUserName: function (u) { return u ? u.displayName : "?"; }, findUser: function (id) { return users.filter(function (u) { return u.id === id; })[0] || null; },
   byNameAZ: function (l) { return l.slice().sort(); }, maxPoints: function () { return 30; },
   currentUser: { uid: "host" }, currentGroupId: "g1", lastSessions: [], currentPage: "home",
-  canEditSessionDetails: function () { return canEdit; }, tourOf: function (s) { return s.tourney || null; }, tourComplete: function () { return !tourRunning; },
+  canEditSessionDetails: function () { return canEdit; }, can: function (k) { return k === "editConfig" && canConfig; }, tourOf: function (s) { return s.tourney || null; }, tourComplete: function () { return !tourRunning; },
   sessionPlayersGate: function (s, np, go) { go(np, null); }, sessionWriteEx: function (d) { return d; }, sessionAfterPlayers: function () {},
   dbUpdateSession: function (id, d) { writes.push({ id: id, d: d }); return Promise.resolve(); },
   dbAddManualPlayer: function (d) { guests.push(d); return Promise.resolve({ id: "guest1" }); }, rebuildGroupCache: function () {},
@@ -84,6 +84,12 @@ h = run("_lsSetupHtml()"); assert.ok(h.indexOf("lsAddOpen()") > 0, "add button f
 canEdit = false; h = run("_lsSetupHtml()"); assert.ok(h.indexOf("lsAddOpen()") < 0, "hidden without permission");
 run("lsAddOpen()"); assert.strictEqual(sheet, null, "sheet does not open without permission");
 canEdit = true;
+// the New guest section needs editConfig (as in Settings); session editors without it keep the two lists
+run("lsAddOpen()"); assert.ok(sheet.innerHTML.indexOf("lsAddGuest()") > 0, "guest section with editConfig");
+canConfig = false; run("lsAddOpen()"); assert.ok(sheet.innerHTML.indexOf("lsAddGuest()") < 0 && sheet.innerHTML.indexOf("lsGuestName") < 0, "no guest section without editConfig");
+assert.ok(sheet.innerHTML.indexOf("lsAddListsPlaceholder") < 0 && sheet.innerHTML.indexOf("lsAddSearch") > 0, "search stays");
+run("lsAddGuest()"); assert.strictEqual(guests.length, 0, "guest creation refused without editConfig");
+canConfig = true; run("lsAddClose()");
 assert.ok(!/<span class="ls-chip ghost/.test(run("_lsSetupHtml()")), "ghost chip is no dead span");
 
 // 6. lists: in session (not on court) and group members (not in session), search
@@ -122,15 +128,13 @@ flush().then(function () {
   assert.deepStrictEqual(toasts, ["lsAddTourBlock", "lsAddTourBlock"]); assert.deepStrictEqual(J(run("live.a")), []);
   tourRunning = false;
 
-  // 10. firestore.rules: additive branch for manual players of a member, limited fields; the old editConfig branch is still there
+  // 10. firestore.rules is NOT changed by v277 (owner decision): same as the v276 text; session editors already update session.players through the existing session rule
   var rules = fs.readFileSync("firestore.rules", "utf8");
+  assert.ok(rules.indexOf("v277") < 0, "no v277 rules branch");
   var users = rules.slice(rules.indexOf("match /users/{uid}"), rules.indexOf("allow delete", rules.indexOf("match /users/{uid}")));
-  assert.ok(users.indexOf("canIn('editConfig', request.resource.data.get('groupId', ''))") > 0, "old branch kept");
-  assert.ok(/isMember\(request\.resource\.data\.groupId\)/.test(users) && /keys\(\)\.hasOnly\(\['displayName', 'phone', 'email', 'avatarUrl', 'groupId', 'manual', 'createdBy', 'createdAt'\]\)/.test(users), "new branch: member + field list");
-  assert.ok(/createdBy', ''\) == request\.auth\.uid/.test(users) && /!\('perms' in request\.resource\.data\)/.test(users), "creator is the writer, no perms");
-  // the fields dbAddManualPlayer writes are all in the list
-  var db = fs.readFileSync("js/db.js", "utf8"), fn = db.slice(db.indexOf("function dbAddManualPlayer"), db.indexOf("function dbDeleteManualPlayer"));
-  ["groupId", "manual", "createdBy", "createdAt"].forEach(function (k) { assert.ok(fn.indexOf(k) > 0 || k === "groupId", k); });
+  assert.ok(/canIn\('editConfig', request\.resource\.data\.get\('groupId', ''\)\)/.test(users) && users.indexOf("hasOnly(['displayName'") < 0, "manual player create still needs editConfig only");
+  var ses = rules.slice(rules.indexOf("match /sessions/{sessionId}"), rules.indexOf("allow delete", rules.indexOf("match /sessions/{sessionId}")));
+  assert.ok(/isCreator\(\)/.test(ses) && /canIn\('editSession', gidOf\(resource\.data\)\)/.test(ses), "creator or editSession may update session players");
 
   // 11. strings in EN and LA, no native dialogs
   var i18n = fs.readFileSync("js/i18n.js", "utf8"), keys = ["lsTypeShort_md", "lsTypeShort_wd", "lsTypeShort_xd", "lsTypeShort_singles", "lsTabBo3Short", "lsGameType", "lsSlotPick", "lsSwapTeams", "lsAddPlayerBtn", "lsAddSearch", "lsAddInSession", "lsAddGroup", "lsAddGuest", "lsAddDo", "lsAddNone", "lsAddTourBlock"];

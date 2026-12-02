@@ -491,6 +491,7 @@ function _lsTargetSide() {
 }
 function lsTarget(side) { _lsTarget = side === "B" ? "B" : "A"; lsRender(); }
 /** v277: someone who may edit the session may add players from here (people who did not vote, latecomers, guests) */
+function _lsCanAddGuest() { return typeof can === "function" && can("editConfig"); }   // same right as creating a manual player in Settings (rules: editConfig)
 function _lsCanAddPlayers(s) { return !!(s && s.id && typeof canEditSessionDetails === "function" && canEditSessionDetails(s)); }
 
 /** Game type and format on one row: short labels, the full name stays in aria-label */
@@ -618,8 +619,8 @@ function lsAddOpen() {
   el.innerHTML = '<div class="sheet ls-addsheet" role="dialog" aria-modal="true" aria-label="' + escapeHtml(t("lsAddPlayerBtn")) + '"><div class="sheet-grab"></div><div class="sheet-title">' + t("lsAddPlayerBtn") + '</div>' +
     '<input type="search" class="form-input ls-add-q" id="lsAddQ" autocomplete="off" placeholder="' + escapeHtml(t("lsAddSearch")) + '" aria-label="' + escapeHtml(t("lsAddSearch")) + '" oninput="lsAddFilter(this.value)">' +
     '<div class="ls-add-lists" id="lsAddLists">' + _lsAddListsHtml(s) + '</div>' +
-    '<div class="ls-add-guest"><div class="ls-add-h">' + t("lsAddGuest") + '</div><div class="ls-add-guest-row"><input class="form-input" id="lsGuestName" maxlength="40" autocomplete="off" placeholder="' + escapeHtml(t("name")) + '" aria-label="' + escapeHtml(t("lsAddGuest")) + '">' +
-    '<button type="button" class="btn-primary" onclick="lsAddGuest()">' + t("lsAddDo") + '</button></div></div>' +
+    (_lsCanAddGuest() ? '<div class="ls-add-guest"><div class="ls-add-h">' + t("lsAddGuest") + '</div><div class="ls-add-guest-row"><input class="form-input" id="lsGuestName" maxlength="40" autocomplete="off" placeholder="' + escapeHtml(t("name")) + '" aria-label="' + escapeHtml(t("lsAddGuest")) + '">' +
+    '<button type="button" class="btn-primary" onclick="lsAddGuest()">' + t("lsAddDo") + '</button></div></div>' : '') +
     '<button type="button" class="btn-secondary ls-add-close" onclick="lsAddClose()">' + t("close") + '</button></div>';
   el.onclick = function (e) { if (e.target === el) lsAddClose(); };
   document.body.appendChild(el);
@@ -671,7 +672,7 @@ function _lsJoinSession(s, uid, done) {
 /** New guest: a manual player of the group (same as Settings > Add player), then into the session and the team */
 function lsAddGuest() {
   var s = _lsSession(live && live.sid), inp = document.getElementById("lsGuestName");
-  if (!_lsCanAddPlayers(s) || !inp) return;
+  if (!_lsCanAddPlayers(s) || !_lsCanAddGuest() || !inp) return;
   var name = inp.value.trim().replace(/\s+/g, " ");
   if (!name) { showToast(t("name")); inp.focus(); return; }
   for (var i = 0; i < DB_CACHE.users.length; i++) if ((DB_CACHE.users[i].displayName || "").toLowerCase() === name.toLowerCase()) { showToast(t("playerExists")); return; }
