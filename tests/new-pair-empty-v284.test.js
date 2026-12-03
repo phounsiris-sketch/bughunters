@@ -8,10 +8,10 @@ assert.ok(/tap Suggest/.test(ctx.__tr.en.lsNewPairHint), "hint says pick or tap 
 assert.ok(ctx.__tr.la.lsSuggestBtn !== ctx.__tr.en.lsSuggestBtn);
 
 var fn = function (n) { return ls.match(new RegExp("function " + n + "[\\s\\S]*?\\n\\}\\n"))[0]; };
-var sb = { _lsTarget: "B", saved: 0, shown: 0, rendered: 0, toast: 0, t: function (k) { return k; }, showToast: function () { sb.toast++; }, lsSave: function () {}, lsRender: function () { sb.rendered++; },
+var sb = { _lsPE: null, _lsTarget: "B", saved: 0, shown: 0, rendered: 0, toast: 0, t: function (k) { return k; }, showToast: function () { sb.toast++; }, lsSave: function () {}, lsRender: function () { sb.rendered++; },
   _lsSession: function () { return { players: ["a", "b", "c", "d", "e", "f"] }; }, _lsSessionGames: function (s, la, lb) { return [{ a: la, b: lb }]; } };
 vm.createContext(sb);
-vm.runInContext(fn("lsSuggestPair") + fn("lsApplyNextPair") + fn("lsSuggestNow"), sb);
+vm.runInContext(fn("lsSuggestPair") + fn("lsApplyNextPair") + fn("_lsLine") + fn("_lsLineSaved") + fn("lsSuggestNow"), sb);
 sb.live = { type: "md", bo: 3, sw: { A: 1, B: 0 }, swapSides: 1, a: ["a", "b"], b: ["c", "d"], gid: "g1", scorer: { dev: "me" } };
 sb.lsApplyNextPair({ players: ["a", "b", "c", "d", "e", "f"] }, ["a", "b"], ["c", "d"]);
 assert.strictEqual(sb.live.a.length + sb.live.b.length, 0, "both teams empty");

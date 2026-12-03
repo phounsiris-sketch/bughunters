@@ -1,4 +1,4 @@
-/* Run: node tests/change-player-v281.test.js — v281: Change player on the live score (every game, score kept, Undo), trade at 0-0,
+/* Run: node tests/change-player-v281.test.js — v281: Change player on the live score (v286: tournament games only; normal games use the Players editor),
    tournament scope (stand-in rules kept), no destructive "Change teams", one wording, saved match keeps the final lineup + changes. */
 var fs = require("fs"), vm = require("vm"), assert = require("assert");
 var store = {}, toasts = [], els = {}, timers = [], canEdit = true, shared = 0;
@@ -35,65 +35,23 @@ var sheetH = function () { return els.lsChgSheet ? els.lsChgSheet.innerHTML : ""
 // 1. rank: fewest matches first, then A-Z (pure)
 assert.deepStrictEqual(J(run("lsChangeRank(['e','d','f','a'], ['a'], {d:2,e:1,f:1})")), ["e", "f", "d"], "fewest first, A-Z on a tie, on-court left out");
 
-// 2. count screen: each chip on court is a button with a pen hint; watch screen and game over: no buttons
+// 2. count screen: each chip on court is a button with a pen hint (v286: it opens the Players editor); watch screen and game over: no buttons
 setup(L());
 var h = run("_lsCountHtml()");
 assert.strictEqual((h.match(/class="ls-chip pick"/g) || []).length, 4, "4 player buttons");
-assert.ok(/onclick="lsChangeOpen\('a'\)"/.test(h) && /ls-chip-ed">\[pen\]/.test(h), "button opens the sheet for that player, with a pen hint");
-assert.ok(/onclick="lsChangeOpen\(\)"/.test(h) === false, "menu closed: no menu item");
-run("liveMode = 'menu'"); assert.ok(/onclick="lsChangeOpen\(\)"[\s\S]*lsChgTitle/.test(run("_lsCountHtml()")), "menu item Change player");
+assert.ok(/onclick="lsPlayersOpen\('a'\)"/.test(h) && /ls-chip-ed">\[pen\]/.test(h), "button opens the editor for that player, with a pen hint");
+assert.ok(/onclick="lsPlayersOpen\(\)"/.test(h) === false, "menu closed: no menu item");
+run("liveMode = 'menu'"); assert.ok(/onclick="lsPlayersOpen\(\)"[\s\S]*lsPlayers/.test(run("_lsCountHtml()")), "menu item Players");
 run("liveMode = 'count'");
 assert.ok(!/ls-chip pick/.test(run("live.over = 'A'; _lsCountHtml()")), "no change buttons once the game is over"); run("live.over = null");
 var wh = run("_lsWatchHtml({a:['a','b'],b:['c','d'],sa:1,sb:2,type:'md',theme:0})");
 assert.ok(!/ls-chip pick/.test(wh), "the watch screen has no change buttons");
 
-// 3. sheet: preselected out, best pick first, add row, one tap swaps with no confirm, score kept, Undo
-setup(L(), S({ players: ["a", "b", "c", "d", "e", "f"] }));
-ctx.__matches = [{ teamA: ["a", "b"], teamB: ["c", "d"] }, { teamA: ["a", "e"], teamB: ["c", "d"] }];
-run("lsChangeOpen('b')");
-var sh = sheetH();
-assert.ok(/ls-chg-chip on"[^>]*onclick="lsChangeOut\('b'\)"/.test(sh), "tapped player preselected");
-assert.ok(sh.indexOf("lsChangeIn('f')") > 0 && sh.indexOf("lsChangeIn('f')") < sh.indexOf("lsChangeIn('e')") && /ls-chg-in best"[^>]*lsChangeIn\('f'\)/.test(sh), "f (0 matches) is the best pick, at the top");
-assert.ok(sh.indexOf("lsChangeIn('a')") < 0 && sh.indexOf("lsChangeIn('c')") < 0, "only people not on court");
-assert.ok(/lsChangeAdd\(\)/.test(sh) && sh.indexOf("lsChangeAdd()") > sh.lastIndexOf("lsChangeIn("), "Add player is the last row");
-assert.ok(!/lsChgScope/.test(sh), "no scope row outside a tournament");
-var before = J(run("live"));
-run("lsChangeIn('f')");
-var l = J(run("live"));
-assert.deepStrictEqual(l.a, ["a", "f"]); assert.deepStrictEqual(l.b, ["c", "d"]);
-["sa", "sb", "serve", "hist", "sw", "gl", "bo", "saved"].forEach(function (k) { assert.deepStrictEqual(l[k], before[k], k + " kept"); });
-assert.ok(!els.lsChgSheet, "sheet closed"); assert.strictEqual(JSON.parse(store.godsmash_live_v1).a[1], "f", "saved on the phone");
-assert.ok(els.lsChgToast && els.lsChgToast._cls.show && els.lsChgToast.innerHTML.indexOf("lsChangeUndo()") > 0, "toast with Undo");
-assert.strictEqual(l.changes.length, 1); assert.strictEqual(l.changes[0].out, "b"); assert.strictEqual(l.changes[0].in, "f"); assert.strictEqual(l.changes[0].sa, 7);
-timers.splice(0).forEach(function (f) { f(); });   // the share write (250 ms) and the 6 s toast timer
-assert.ok(shared > 0, "shared for the watch screen");
-assert.ok(!els.lsChgToast._cls.show, "toast leaves after the timer");
-run("live.a = ['a','b']; live.changes = []; lsChangeOpen('b')"); run("lsChangeIn('e')"); assert.deepStrictEqual(J(run("live.a")), ["a", "e"]);
-run("lsChangeUndo()");
-assert.deepStrictEqual(J(run("live.a")), ["a", "b"], "Undo restores the lineup"); assert.strictEqual(run("live.sa"), 7, "score still kept"); assert.strictEqual(run("live.changes.length"), 0);
-run("lsChangeUndo()"); assert.deepStrictEqual(J(run("live.a")), ["a", "b"], "a second Undo does nothing");
-assert.ok(run("_lsChangeDo('b', 'a', false)") === false && run("_lsChangeDo('b', 'c', false)") === false, "cannot bring in someone already on court");
-
-// 4. trade only at 0-0, outside tournaments
-assert.ok(!/lsChangeTrade/.test((function () { run("lsChangeOpen('a')"); return sheetH(); })()), "7-5: no trade option");
-run("lsChangeClose(); live.sa = 0; live.sb = 0; live.hist = []; lsChangeOpen('a')");
-sh = sheetH();
-assert.ok(/lsChangeTrade\('c'\)/.test(sh) && /lsChangeTrade\('d'\)/.test(sh) && !/lsChangeTrade\('b'\)/.test(sh), "at 0-0: the other team's players");
-run("lsChangeTrade('c')");
-assert.deepStrictEqual(J(run("live.a")), ["c", "b"]); assert.deepStrictEqual(J(run("live.b")), ["a", "d"]);
-run("lsChangeUndo()"); assert.deepStrictEqual(J(run("live.a")), ["a", "b"]); assert.deepStrictEqual(J(run("live.b")), ["c", "d"]);
-run("live.sa = 1; lsChangeOpen('a')"); assert.ok(!/lsChangeTrade/.test(sheetH()), "after the first point: hidden"); run("lsChangeClose(); live.sa = 0");
-// singles
-setup(L({ type: "singles", a: ["a"], b: ["c"], sa: 0, sb: 0 }));
-run("lsChangeOpen('a')"); assert.ok(/lsChangeIn\('b'\)/.test(sheetH()) && !/lsChangeIn\('c'\)/.test(sheetH()), "singles: 2 on court"); run("lsChangeIn('b')"); assert.deepStrictEqual(J(run("live.a")), ["b"]);
-
-// 5. add player row: new person goes in for the tapped player (v277 sheet)
-setup(L(), S()); canEdit = true;
-run("lsChangeOpen('a'); lsChangeAdd()");
-assert.ok(els.lsAddSheet && !els.lsChgSheet, "the v277 add sheet opens");
-run("lsAddClose(); _lsAddPut('f')"); assert.deepStrictEqual(J(run("live.a")), ["f", "b"], "new person in for a");
-canEdit = false; setup(L(), S()); run("lsChangeOpen('a')"); assert.ok(!/lsChangeAdd/.test(sheetH()), "no Add row without the right to edit the session"); canEdit = true;
-run("lsAddOpen()"); run("lsAddClose()"); assert.strictEqual(run("_lsAddFor"), null, "Add player in setup still puts the player in a team");
+// 3. v286: a normal game never opens the v281 out/in sheet (the Players editor replaces it: tests/live-players-v286.test.js)
+setup(L(), S());
+run("lsPlayersOpen('b')"); assert.ok(!els.lsChgSheet, "no out/in sheet in a normal game"); assert.strictEqual(run("liveMode"), "players"); run("_lsPEClose()");
+assert.ok(!/function lsChangeTrade|function lsChangeAdd|lsChangeCanTrade/.test(fs.readFileSync("js/livescore.js", "utf8")), "the normal-game sheet code is gone");
+canEdit = true;
 
 // 6. no Change teams in Settings, no native dialogs, wording
 var ls = fs.readFileSync("js/livescore.js", "utf8"), tn = fs.readFileSync("js/tournament.js", "utf8"), i18n = fs.readFileSync("js/i18n.js", "utf8");

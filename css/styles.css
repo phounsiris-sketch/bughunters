@@ -7135,3 +7135,6 @@ body.app-locked .ls-chg-toast { z-index: 10001; }
 /* v285: Live score setup: ONE vertical gap (the container's gap, 10px) between all blocks; no per-element margins; the game card is a 44px tap target with room for tall Lao glyphs */
 .ls-setup > * { margin: 0; }
 .ls-current.sm i { flex: none; line-height: 1.4; }
+
+/* v286: Players entry first in the live menu */
+.ls-menu .ls-menu-first { background: var(--primary, #0d9488); grid-column: 1 / -1; min-height: 72px; flex-direction: row; font-size: 16px; font-weight: 700; }
