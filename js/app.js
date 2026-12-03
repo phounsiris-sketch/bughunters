@@ -110,6 +110,7 @@ function setPalette(id) {
   var light = LIGHT_PALETTES.some(function (p) { return p[0] === id; });
   if (light) currentLightPalette = id; else currentPalette = id;
   currentTheme = light ? "light" : "dark";
+  if (currentSpecial) { currentSpecial = ""; try { localStorage.setItem("special", ""); } catch (e) {} }   // v287: picking a style turns a special look off
   try { localStorage.setItem(light ? "paletteLight" : "palette", id); localStorage.setItem("theme", currentTheme); } catch (e) {}
   applyTheme();
   if (typeof renderSettings === "function") renderSettings();
@@ -519,7 +520,7 @@ function initApp() {
 
 // ── Service Worker ─────────────────────────────────────────
 
-var APP_VERSION = "v286"; // keep in step with CACHE_NAME in sw.js
+var APP_VERSION = "v287"; // keep in step with CACHE_NAME in sw.js
 
 // A new version took over (v232): reload once so the page runs the new code too, but only when nothing is being typed or open.
 // Otherwise a slim "Update ready, tap to reload" bar waits for the person. The very first install (no worker before) needs no reload.

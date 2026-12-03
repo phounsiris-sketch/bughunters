@@ -38,7 +38,7 @@ assert.ok(c.serveShuttleHtml(26).indexOf("ico-mcl") < 0, "serve shuttle is never
 c.currentDashPack = "3d"; assert.ok(/ico-3d/.test(c.icon3("users", 54, "", "friends", 24)), "3d tiles unchanged");
 // settings picker: all packs listed, 3 variants picker still 3d only
 var st = fs.readFileSync("js/settings.js", "utf8"), i18n = fs.readFileSync("js/i18n.js", "utf8"), tr = {};
-assert.ok(/DASH_PACKS\.map/.test(st) && /currentDashPack === "3d" \? '<div class="settings-label"[^;]*g3dVariant/.test(st), "picker lists every pack; variant picker only for 3d");
+assert.ok(/ICON_LOOKS\.map/.test(st) && /iconLookAnimates\(currentIconLook\)/.test(st), "v287: one picker lists every look; the Animated switch is only for 3d / glass");
 vm.runInNewContext(i18n + "\n;this.__tr = translations;", tr);
 ["dashPack_classic", "g3dVar_animated"].forEach(function (k) { ["en", "la"].forEach(function (l) { assert.ok(tr.__tr[l][k] && tr.__tr[l][k].trim(), l + "." + k); }); });
 assert.strictEqual(tr.__tr.la.dashPack_classic, tr.__tr.la.icon_classic, "LA Classic label matches the System icons card");

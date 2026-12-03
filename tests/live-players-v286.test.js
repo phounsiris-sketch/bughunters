@@ -137,5 +137,6 @@ vm.runInContext(i18n + "\n;this.__tr = translations;", ic); var en = ic.__tr.en,
   assert.ok(en[k] && la[k] && en[k] !== la[k], k + " in EN and LA"); assert.ok(!/ເກມ|ເຊດຊັນ|ເຊສຊັ່ນ/.test(la[k]), k + " LA no banned word"); assert.ok(!/\bgames?\b/i.test(en[k]), k + " EN no game word");
 });
 assert.strictEqual(en.lsPlayers, "Players"); assert.strictEqual(en.lsPlayersUpdated, "Players updated"); assert.strictEqual(en.done, "Done"); assert.strictEqual(en.lsSwap, "Swap sides");
-assert.ok(/APP_VERSION = "v286"/.test(fs.readFileSync("js/app.js", "utf8")) && /godsmash-v286/.test(fs.readFileSync("sw.js", "utf8")), "v286 bumped together");
+var vApp = /APP_VERSION = "(v\d+)"/.exec(fs.readFileSync("js/app.js", "utf8")), vSw = /godsmash-(v\d+)/.exec(fs.readFileSync("sw.js", "utf8"));
+assert.ok(vApp && vSw && vApp[1] === vSw[1], "app and service worker bumped together");
 console.log("live-players-v286 ok");

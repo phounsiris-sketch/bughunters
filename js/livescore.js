@@ -36,7 +36,16 @@ var LS_THEMES = [
 ];
 /** A special theme gives the live score its own team colours, until the player picks one by hand */
 var LS_SPECIAL_IDX = { halloween: 6, cny: 8, orbs: 11, pirate: 12, reaper: 13, doraemon: 15, valentine: 16, jujutsu: 17 };
+/* v287: without a special theme the team colours follow the app palette: [name, A from, A to, B from, B to] per dark palette and per light palette */
+var LS_PALETTE_TEAMS = {
+  navy: ["Navy", "#0d9488", "#2dd4bf", "#ea580c", "#fb923c"], mint: ["Mint", "#0d9488", "#2dd4bf", "#ea580c", "#fb923c"],
+  violet: ["Violet", "#7c4dff", "#a78bfa", "#0d9488", "#5eead4"], lilac: ["Lilac", "#7c4dff", "#a78bfa", "#0d9488", "#5eead4"],
+  court: ["Court", "#1d5fd1", "#60a5fa", "#d97706", "#fbbf24"], sky: ["Sky", "#1d5fd1", "#60a5fa", "#d97706", "#fbbf24"],
+  clean: ["Clean", "#3b74d9", "#7aa2f5", "#059669", "#34d399"], paper: ["Paper", "#3b74d9", "#7aa2f5", "#059669", "#34d399"],
+  midnight: ["Midnight", "#5b4dff", "#8b80ff", "#db2777", "#f472b6"], sunrise: ["Sunrise", "#ea580c", "#fb923c", "#0d9488", "#2dd4bf"]
+};
 var LS_START_POINTS = 21;
+try { localStorage.removeItem("godsmash_live_theme"); } catch (e) {}   // v287: the hand-picked live colour is gone, the live score follows the theme
 
 var live = null;          // the running game, or null
 var liveMode = "count";   // setup | count | settings | menu | players (v286)
@@ -102,11 +111,17 @@ function lsSave() {
   if (live) { lsShare(); _lsBoardWatchStart(); } else lsUnshare(_lsSharedSid);
 }
 function lsLoad() { try { var s = JSON.parse(localStorage.getItem(LS_KEY) || "null"); if (s && s.bo > 3) s.bo = 3; return s && s.sid ? s : null; } catch (e) { return null; } }
+/** v287: the team colours of the running app theme: a special (dark) uses its LS_THEMES set, else the pair of the current palette */
 function lsThemeIdx() {
-  var raw = null; try { raw = localStorage.getItem(LS_THEME_KEY); } catch (e) {}
-  var i = parseInt(raw, 10);
-  if (isNaN(i)) i = (typeof currentSpecial !== "undefined" && currentSpecial && currentTheme === "dark" && LS_SPECIAL_IDX[currentSpecial]) || 0;
-  return i >= 0 && i < LS_THEMES.length ? i : 0;
+  var sp = typeof currentSpecial !== "undefined" && currentSpecial && currentTheme === "dark" ? LS_SPECIAL_IDX[currentSpecial] : null;
+  return sp != null ? sp : 0;
+}
+function _lsTheme() {
+  var sp = typeof currentSpecial !== "undefined" && currentSpecial && currentTheme === "dark" ? LS_SPECIAL_IDX[currentSpecial] : null;
+  if (sp != null) return LS_THEMES[sp];
+  var light = typeof currentTheme !== "undefined" && currentTheme === "light";
+  var id = light ? (typeof currentLightPalette !== "undefined" ? currentLightPalette : "mint") : (typeof currentPalette !== "undefined" ? currentPalette : "navy");
+  return LS_PALETTE_TEAMS[id] || LS_THEMES[0];
 }
 
 /* ---------- v267: Swap sides (display only) ----------
@@ -341,7 +356,6 @@ function _lsRender(el, was) {
   else { el.innerHTML = _lsCountHtml(); lsSyncUpdate(); lsRemoteMeta(); }
 }
 
-function _lsTheme() { return LS_THEMES[lsThemeIdx()]; }
 /** What just ended: "game" (the match goes on), "match" (single game, or the deciding game: trophy) or "draw" (rematch 1–1: medal for both). null while playing. */
 function _lsEnd(st) {
   if (!st || !st.over) return null;
@@ -632,7 +646,7 @@ function lsPlayersDone() {
 }
 
 function _lsSettingsHtml() {
-  var cur = lsThemeIdx(), size = live.type === "singles" ? 1 : 2;
+  var size = live.type === "singles" ? 1 : 2;
   var games = _lsSessions();
   var html = '<div class="ls-bar"><button type="button" class="ls-back" aria-label="' + t("back") + '" onclick="liveMode=\'count\';lsRender()">' + icon("back", 22) + '</button><div><b>' + t("lsSettings") + '</b></div></div><div class="ls-body">';
   html += '<div class="card"><div class="card-title">' + icon("medal", 14) + ' ' + t("lsFormat") + '</div>' + _boSegHtml() + '</div>';
@@ -643,15 +657,12 @@ function _lsSettingsHtml() {
     }).join("") + '</div>';
   html += '<div class="card"><div class="card-title">' + icon("users", 14) + ' ' + t("lsTeamsPlaying") + '</div>' +
     ["A", "B"].map(function (side) {
-      var ids = side === "A" ? live.a : live.b, th = LS_THEMES[cur];
+      var ids = side === "A" ? live.a : live.b, th = _lsTheme();
       return '<div class="ls-team-box" style="background:linear-gradient(160deg,' + (side === "A" ? th[1] : th[3]) + ',' + (side === "A" ? th[2] : th[4]) + ')"><div class="ls-team-head"><b>' + t("lsTeam") + ' ' + side + '</b><span>' + ids.length + '/' + size + '</span></div><div class="ls-chips">' +
         ids.map(function (u) { return '<span class="ls-chip">' + avatarHtml(u, 26) + '<span>' + getUserName(u) + '</span></span>'; }).join("") + '</div></div>';
     }).join("") +
     '</div>';
-  html += '<div class="card"><div class="card-title">' + icon("sun", 14) + ' ' + t("lsTheme") + '</div><div class="ls-themes">' +
-    LS_THEMES.map(function (th, i) {
-      return '<button type="button" class="ls-theme' + (i === cur ? ' on' : '') + '" onclick="lsSetTheme(' + i + ')"><span style="background:linear-gradient(160deg,' + th[1] + ',' + th[2] + ')"></span><span style="background:linear-gradient(160deg,' + th[3] + ',' + th[4] + ')"></span><b>' + th[0] + (i === cur ? ' ' + icon("check", 14) : '') + '</b></button>';
-    }).join("") + '</div></div></div>' +
+  html += '<div class="card"><div class="form-hint" style="margin:0">' + icon("sun", 14) + ' ' + t("lsThemeFollow") + '</div></div></div>' +
     '<div class="ls-foot"><button class="btn-primary" onclick="liveMode=\'count\';lsRender()">' + icon("check", 18) + ' ' + t("done") + '</button></div>';
   return html;
 }
@@ -678,7 +689,6 @@ function lsOpenSettings() { liveMode = "settings"; lsRender(); }
 /** Anything that would throw away a score already counted asks first */
 function _lsHasScore() { return !!(live && (live.sa > 0 || live.sb > 0 || (live.gl && live.gl.length) || (live.sw && (live.sw.A || live.sw.B)))); }
 function _lsGuard(fn) { if (_lsHasScore()) askYes(t("lsLoseScoreConfirm"), fn, { danger: true, yes: t("confirm") }); else fn(); }
-function lsSetTheme(i) { try { localStorage.setItem(LS_THEME_KEY, String(i)); } catch (e) {} lsRender(); }
 function lsPickSession(id) {
   if (id === live.sid) return;
   _lsGuard(function () { var ty = live.type; lsOpenFor(id, function () { if (_lsSharedSid && _lsSharedSid !== id) lsUnshare(_lsSharedSid); live = _lsBlank(id, ty); lsSave(); liveMode = "setup"; lsRender(); }); });   // v283
@@ -1269,7 +1279,7 @@ function _lsSend() {
   var d = {
     hostId: currentUser.uid, dev: _lsDev(), groupId: currentGroupId, sid: live.sid, type: live.type, a: live.a, b: live.b,
     test: !!live.test, swap: lsSwapped("s"), bo: live.bo || 1, sw: live.sw || { A: 0, B: 0 }, gl: live.gl || [], sa: live.sa, sb: live.sb, serve: live.serve || "A", over: live.over || null, saved: live.saved || 0,
-    theme: lsThemeIdx(), startedAt: live.startedAt || Date.now(), updatedAt: Date.now(), hb: Date.now(), phase: _lsPhase()
+    theme: lsThemeIdx(), tc: _lsTheme().slice(1), startedAt: live.startedAt || Date.now(), updatedAt: Date.now(), hb: Date.now(), phase: _lsPhase()
   };
   if (!live.test) {
     if (!live.gid) live.gid = lsNewGid();
@@ -1489,7 +1499,9 @@ function _lsClean(x) {
   x.a = ids(x.a); x.b = ids(x.b); x.sw = { A: n(sw.A, 5), B: n(sw.B, 5) };
   x.gl = (Array.isArray(x.gl) ? x.gl : []).slice(0, 9).map(function (g) { g = g || {}; return { a: n(g.a), b: n(g.b) }; });
   x.serve = x.serve === "B" ? "B" : "A"; x.over = x.over === "A" || x.over === "B" ? x.over : null;
-  x.theme = n(x.theme, 99); x.test = !!x.test; x.swap = x.swap === true;
+  x.theme = n(x.theme, 99);
+  var tcs = Array.isArray(x.tc) ? x.tc.slice(0, 4).map(String) : [];   // v287: the scorer's four team colours (older phones send only theme)
+  x.tc = tcs.length === 4 && tcs.every(function (c) { return /^#[0-9a-fA-F]{6}$/.test(c); }) ? tcs : null; x.test = !!x.test; x.swap = x.swap === true;
   var sc = x.scorer && typeof x.scorer === "object" ? x.scorer : null;   // v283: session board: who counts it, and when the phone last said it is alive
   x.scorer = sc ? { uid: jsq(String(sc.uid || "")), dev: String(sc.dev || "").slice(0, 20), name: String(sc.name || "").slice(0, 60) } : null;
   var hb = x.hbAt;
@@ -1636,7 +1648,7 @@ function lsWatchStop(quiet) {
 function _lsWatchHtml() {
   var g = _watch;
   if (!g) return "";
-  var th = LS_THEMES[g.theme >= 0 && g.theme < LS_THEMES.length ? g.theme : 0];
+  var th = g.tc && g.tc.length === 4 ? [""].concat(g.tc) : LS_THEMES[g.theme >= 0 && g.theme < LS_THEMES.length ? g.theme : 0];
   var cap = maxPoints(), gp = lsGamePoint(g.sa, g.sb, cap);
   var bo = g.bo || 1, need = Math.ceil(bo / 2), sw = g.sw || { A: 0, B: 0 };
   var won = function (side) { return bo > 1 ? flipBoardHtml(side, _lsShown(g).sw, _lsShown(g).gl) : ''; };

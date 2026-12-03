@@ -295,6 +295,49 @@ function setDashPack(id) {
   _afterIconChange();
 }
 
+/* v287 one icon style: five looks, each sets the three underlying values at once. [id, iconTheme, dashPack, g3dVariant (null = not used)].
+   The "Animated icons" switch turns the g3dVariant of 3d / glass into "animated". Saved in localStorage "iconLook" and "iconAnim"
+   (the three old keys iconTheme / dashPack / g3dVariant are still written, so nothing else has to change). */
+var ICON_LOOKS = [["classic", "classic", "classic", null], ["3d", "box", "3d", "real"], ["clay", "neu", "clay", null], ["sticker", "tiles", "sticker", null], ["glass", "glass", "3d", "glossy"]];
+var currentIconLook = "3d";
+var currentIconAnim = false;
+function _iconLookRow(id) { return ICON_LOOKS.filter(function (l) { return l[0] === id; })[0] || null; }
+function iconLookAnimates(id) { var r = _iconLookRow(id); return !!(r && r[3]); }
+/** Set the three values for a look (no redraw, no save of "iconLook"): used at load and by setIconLook */
+function _applyIconLook(id, anim) {
+  var r = _iconLookRow(id);
+  if (!r) return false;
+  currentIconLook = id; currentIconAnim = !!anim;
+  currentIconTheme = r[1]; currentDashPack = r[2];
+  if (r[3]) currentG3dVariant = anim ? "animated" : r[3];
+  try {
+    localStorage.setItem("iconLook", id); localStorage.setItem("iconAnim", anim ? "1" : "0");
+    localStorage.setItem("iconTheme", currentIconTheme); localStorage.setItem("dashPack", currentDashPack);
+    if (r[3]) localStorage.setItem("g3dVariant", currentG3dVariant);
+  } catch (e) {}
+  return true;
+}
+/** Migration (no reset): a phone without "iconLook" derives it from its saved dashPack (3d + glossy = glass, else 3d), animated = the saved g3dVariant was "animated" */
+function iconLookFromSaved(pack, g3d) {
+  if (pack === "classic" || pack === "clay" || pack === "sticker") return pack;
+  return g3d === "glossy" ? "glass" : "3d";
+}
+(function () {
+  var saved = null, anim = null;
+  try { saved = localStorage.getItem("iconLook"); anim = localStorage.getItem("iconAnim"); } catch (e) {}
+  if (_iconLookRow(saved)) _applyIconLook(saved, anim === "1");
+  else _applyIconLook(iconLookFromSaved(currentDashPack, currentG3dVariant), currentG3dVariant === "animated");
+})();
+function setIconLook(id) {
+  if (!_applyIconLook(id, currentIconAnim)) return;
+  _afterIconChange();   // one redraw for all three values
+}
+function setIconAnim(on) {
+  if (!iconLookAnimates(currentIconLook)) return;
+  _applyIconLook(currentIconLook, !!on);
+  _afterIconChange();
+}
+
 /** One icon in a given style (used by the Settings preview too); falls back to the classic icon when a set lacks the name */
 function iconAs(theme, name, size, cls) {
   if (!SOLAR[name]) return "";
