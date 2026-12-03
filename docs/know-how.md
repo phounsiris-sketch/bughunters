@@ -2467,3 +2467,10 @@ Counts of changed keys by class: play-day 67, match 212, bill 2 (total 281 keys,
 - **Live screen background.** `.live-screen` is on `var(--bg)` with `color: var(--text)` (dark and light); team halves and `.ls-bar` keep white text on their gradients.
 - **New strings (EN + LA, Lao not native-reviewed):** lookStyle, lookSpecial, iconStyle (key reused from v271), iconLook_classic/_3d/_clay/_sticker/_glass, iconAnim, iconAnimHint, iconAnimOnly, lsThemeFollow. Unused since v287: sysIcons, menuIcons, g3dVariant*, dashPack_*, g3dVar_*, lsTheme, specialThemes, specialOff, appearance, lightStyle, darkStyle (kept so EN/LA key sets stay equal).
 - firestore.rules NOT changed. Tests: tests/one-look-v287.test.js (new); icons, icons-3d, g3d-variants-v252, classic-animated-v275, two-icon-sets-v272 and live-players-v286 updated (no hard-coded version).
+
+## v288: Date tile = calendar page
+
+- **Why.** Date boxes showed only weekday + day (SAT / 17), no month or year.
+- **Markup (js/ui.js).** `calPageHtml(iso, cls)` builds `<span class="CLS cal-page" role="img" aria-label="Thu 17 Dec 2026"><i class="cal-mon">Dec 2026</i><b>17</b><span>Thu</span></span>`. `dateBlockHtml(iso)` = `calPageHtml(iso, "date-block")` (session card, vote card, live game list). Home "Next game" (js/home.js) calls `calPageHtml(g.date, "home-next-date")`. Month from `monthShort` (EN 3 letters, uppercased by CSS; LA full Lao month name). Year is always shown.
+- **CSS (css/styles.css).** Boxes use `min-width` (48 / 56 / 48 mobile) so long Lao months widen the box, never clip; `overflow: hidden` for the strip corners, radius 12px. Strip `.cal-mon`: `var(--primary)` (follows palettes, light palettes and specials), white 10.5px / 800, letter-spacing .04em, nowrap, padding 2px 6px. On the Home card (already coloured) the strip is `rgba(255,255,255,.28)`.
+- No new strings, firestore.rules NOT changed. Tests: tests/date-tile-v288.test.js (new).
