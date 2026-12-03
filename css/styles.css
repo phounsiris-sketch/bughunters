@@ -7138,3 +7138,21 @@ body.app-locked .ls-chg-toast { z-index: 10001; }
 
 /* v286: Players entry first in the live menu */
 .ls-menu .ls-menu-first { background: var(--primary, #0d9488); grid-column: 1 / -1; min-height: 72px; flex-direction: row; font-size: 16px; font-weight: 700; }
+
+/* ===== v287 one look: Theme fold (styles + specials), icon style picker, live score on the app background ===== */
+/* The live screen sits on the app background in dark and light; only the team halves (their own gradients) keep white text */
+.live-screen { background: var(--bg); color: var(--text); }
+.live-screen .ls-half, .ls-bar { color: #fff; }
+.sp-pal-grid { margin-top: 8px; }
+.sp-pal .palette-swatch span { flex: 1; }
+.look-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.look-opt .is-prev { min-height: 30px; }
+.look-anim { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 10px 12px; border-radius: 14px; background: var(--chip-bg); }
+.look-anim-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.look-anim-t b { font-size: 14px; }
+.look-anim-t small { color: var(--text-secondary); font-size: 12px; }
+.look-anim.off .look-anim-t { opacity: .6; }
+.look-anim .tgl { border: 0; padding: 0; cursor: pointer; }
+.look-anim .tgl:disabled { opacity: .45; cursor: not-allowed; }
+.look-anim .tgl:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (min-width: 768px) { .look-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

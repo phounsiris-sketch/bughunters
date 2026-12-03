@@ -31,9 +31,9 @@ cases.forEach(function (c) {
   assert.strictEqual(ctx.currentDashPack, c[1], c[2]);
   assert.strictEqual(store.dashPack, c[1], "migrated value is stored: " + c[2]);
   assert.ok(!("navIcons" in store), "old navIcons key removed: " + c[2]);
-  assert.strictEqual(store.iconTheme, ic, "System icons theme untouched: " + c[2]);
+  assert.strictEqual(store.iconTheme, ctx.currentIconTheme, "v287: System icons follow the migrated look: " + c[2]);
 });
-var keep = load({ iconTheme: "glass", navIcons: "style" }); assert.strictEqual(keep.currentIconTheme, "glass", "System icons keep the saved style");
+var keep = load({ iconTheme: "glass", iconLook: "glass", dashPack: "3d", g3dVariant: "glossy" }); assert.strictEqual(keep.currentIconTheme, "glass", "System icons keep the saved look");
 assert.deepStrictEqual(JSON.stringify(keep.DASH_PACKS), JSON.stringify(["clay", "sticker", "3d", "classic"]), "packs: clay, sticker, 3d, classic (no 'same'; classic added v275)");
 ["currentNavIcons", "NAV_ICON_MODES", "navIconTheme", "setNavIcons", "_dashCtx"].forEach(function (n) { assert.strictEqual(typeof keep[n], "undefined", n + " is gone"); });
 
@@ -94,13 +94,12 @@ c2.setDashPack("bogus"); assert.strictEqual(c2.currentDashPack, "clay", "invalid
 // 6. Settings: two groups, previews, no third setting; i18n
 var st = src("settings"), i18n = src("i18n"), tr = {};
 vm.runInNewContext(i18n + "\n;this.__tr = translations;", tr);
-assert.ok(/sysIcons/.test(st) && /menuIcons/.test(st) && /id="sysIconsPreview"/.test(st) && /id="menuIconsPreview"/.test(st), "Settings shows System icons + Menu icons with previews");
-assert.ok(/setIconTheme\(/.test(st) && /setDashPack\(/.test(st) && !/setNavIcons/.test(st), "two settings, no nav bar setting");
+assert.ok(/iconStyle/.test(st) && /setIconLook\(/.test(st) && /setIconAnim\(/.test(st) && !/setNavIcons/.test(st), "v287: one Icon style picker + Animated switch, no nav bar setting");
 ["en", "la"].forEach(function (lang) {
   ["iconsGroup", "sysIcons", "sysIconsHint", "menuIcons", "menuIconsHint", "dashPack_3d", "dashPack_clay", "dashPack_sticker", "g3dVariant", "g3dVariantHint", "navDashboard", "navGames", "navRankings", "navCommunity", "navSettings"].forEach(function (k) {
     assert.ok(tr.__tr[lang][k] && String(tr.__tr[lang][k]).trim(), lang + "." + k + " present");
   });
-  ["iconStyle", "iconStyleHint", "navIcons", "navIconsHint", "navIconsPlain", "navIconsStyle", "navIconsPack", "dashPack", "dashPackHint", "dashPackSame", "dashPack3d", "dashPackClay", "dashPackSticker"].forEach(function (k) {
+  ["iconStyleHint", "navIcons", "navIconsHint", "navIconsPlain", "navIconsStyle", "navIconsPack", "dashPack", "dashPackHint", "dashPackSame", "dashPack3d", "dashPackClay", "dashPackSticker"].forEach(function (k) {
     assert.strictEqual(tr.__tr[lang][k], undefined, lang + "." + k + " removed");
   });
   Object.keys(tr.__tr[lang]).forEach(function (k) { if (/^(sysIcons|menuIcons)/.test(k)) assert.ok(!/\{|undefined/.test(tr.__tr[lang][k]), lang + "." + k + " is clean"); });

@@ -1,6 +1,6 @@
 /* Run: node tests/icons.test.js — icon styles: the chosen style applies to every icon on every page (v190) */
 var fs = require("fs"), vm = require("vm"), assert = require("assert");
-var ctx = { localStorage: { getItem: function () { return "tiles"; }, setItem: function () {} } }; vm.createContext(ctx);
+var ctx = { localStorage: { getItem: function (k) { return k === "iconLook" ? "sticker" : "tiles"; }, setItem: function () {} } }; vm.createContext(ctx);   // v287: a saved iconLook is kept; sticker = tiles system icons
 vm.runInContext(fs.readFileSync("js/icons.js", "utf8"), ctx);
 vm.runInContext(fs.readFileSync("js/icons-sets.js", "utf8"), ctx);
 vm.runInContext(fs.readFileSync("js/icons-solar-bold.js", "utf8"), ctx);
@@ -52,7 +52,7 @@ var i18n = fs.readFileSync("js/i18n.js", "utf8");
 console.log("icons OK");
 ctx.document.getElementById = function () { return {}; };   // the hidden defs already "exist" in this fake page
 // dashboard pack "3D clay": dashboard only
-assert.strictEqual(ctx.currentDashPack, "3d", "v272: 3d is the default Menu icons pack (missing key)");
+assert.strictEqual(ctx.currentDashPack, "sticker", "v287: the saved sticker look sets the Menu icons pack (the 3d default is tested in two-icon-sets-v272)");
 assert.ok(/ico-clay ico-cl6/.test(ctx.iconAs("clay", "trophy", 22)) && ctx.iconAs("clay", "trophy", 22).indexOf('filter="url(#clayF)"') > 0, "clay icon: colour class by meaning + the clay filter");
 assert.ok(ctx.iconAs("clay", "court", 22).indexOf("clayG2") > 0, "the racket is hand drawn in clay");
 ["chevron", "plus", "close"].forEach(function (n) { assert.ok(!/ico-clay/.test(ctx.iconAs("clay", n, 20)), n + " control stays plain in clay"); });

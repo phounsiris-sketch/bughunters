@@ -43,7 +43,7 @@ assert.ok(/\.g3d-pulse\s*\{\s*animation:\s*g3dPulse/.test(css), "pulse animation
 assert.ok(/prefers-reduced-motion: reduce\)\s*\{\s*\.g3d-pulse\s*\{\s*animation:\s*none/.test(css), "reduced motion turns it off");
 // settings: picker only with the 3d pack, i18n EN + LA
 var st = fs.readFileSync("js/settings.js", "utf8"), i18n = fs.readFileSync("js/i18n.js", "utf8");
-assert.ok(/currentDashPack === "3d" \? '<div class="settings-label"[^;]*g3dVariant/.test(st), "picker only when the pack is 3d");
+assert.ok(/iconLookAnimates\(currentIconLook\)/.test(st), "v287: the Animated switch only works for the 3d / glass looks");
 ["g3dVariant", "g3dVariantHint", "g3dVar_real", "g3dVar_clay", "g3dVar_glossy", "g3dVar_animated"].forEach(function (k) { assert.strictEqual((i18n.match(new RegExp("\\b" + k + ":", "g")) || []).length, 2, k + " in EN and LA"); });
 assert.ok(/"live", 44/.test(fs.readFileSync("js/home.js", "utf8")), "Create row Live uses the live drawing");
 console.log("g3d-variants OK");

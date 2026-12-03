@@ -48,6 +48,6 @@ vm.runInContext("_svg3d('court', 20); _svg3d('game', 20);", c); assert.strictEqu
 assert.ok(html.length < 48000, "SVG data stays small (" + html.length + " bytes)");
 // settings picker lists the pack with a preview and a name in both languages
 var st = fs.readFileSync("js/settings.js", "utf8"), i18n = fs.readFileSync("js/i18n.js", "utf8");
-assert.ok(/DASH_PACKS\.map/.test(st), "picker lists every pack");
+assert.ok(/ICON_LOOKS\.map/.test(st), "picker lists every look");
 assert.strictEqual((i18n.match(/dashPack_3d:/g) || []).length, 2, "dashPack_3d in EN and LA");
 console.log("icons-3d OK");

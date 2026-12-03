@@ -267,47 +267,46 @@ function _renderSettingsPage() {
   html += '<div class="card"><div class="card-title">' + icon("globe", 14) + ' ' + t("language") + '</div>';
   html += _seg([["en", "English"], ["la", "ລາວ"]], currentLang, "setLanguage");
   html += '</div>';
+  // v287: ONE Theme fold: Dark/Light, the 5 styles of the mode, then the 8 special animated looks (dark mode only). A style tap turns a special off (setPalette).
   var ap = '';
-  ap += '<div class="settings-label" style="margin-bottom:8px">' + t("theme") + '</div>';
   ap += _seg([["dark", icon("moon", 14) + " " + t("themeDark")], ["light", icon("sun", 14) + " " + t("themeLight")]], currentTheme, "setThemeMode");
   var light = currentTheme === 'light';
-  ap += '<div class="settings-label" style="margin:14px 0 0">' + t(light ? "lightStyle" : "darkStyle") + '</div>';
+  var spOn = !light && currentSpecial;
+  ap += '<div class="settings-label" style="margin:14px 0 0">' + t("lookStyle") + '</div>';
   ap += '<div class="palette-grid">';
   (light ? LIGHT_PALETTES : PALETTES).forEach(function (p) {
-    var on = (light ? currentLightPalette : currentPalette) === p[0];
+    var on = !spOn && (light ? currentLightPalette : currentPalette) === p[0];
     ap += '<button class="palette-opt' + (on ? ' active' : '') + '" onclick="setPalette(\'' + p[0] + '\')"' + (on ? ' aria-pressed="true"' : '') + '>' +
       '<span class="palette-swatch">' + p[2].map(function (c) { return '<span style="background:' + c + '"></span>'; }).join('') +
       (on ? '<i class="palette-check">' + icon("check", 11) + '</i>' : '') + '</span>' +
       '<span class="palette-name">' + t(p[1]) + '</span></button>';
   });
   ap += '</div>';
-  html += _fold('app', 'dashboard', t('appearance'), (light ? t('themeLight') : t('themeDark')), ap);
-  // Special (gimmick) themes: separate from the styles above, dark mode only
-  var spH = '<div class="form-hint">' + t("specialThemesHint") + '</div><div class="sp-grid">';
+  ap += '<div class="settings-label" style="margin:14px 0 0">' + t("lookSpecial") + '</div><div class="form-hint">' + t("specialThemesHint") + '</div><div class="palette-grid sp-pal-grid">';
   SPECIALS.forEach(function (sp) {
-    var on = currentSpecial === sp[0];
-    spH += '<button type="button" class="sp-opt' + (on ? ' active' : '') + '" onclick="setSpecial(\'' + sp[0] + '\')"' + (on ? ' aria-pressed="true"' : '') + '>' +
-      '<span class="sp-swatch">' + sp[2].map(function (c) { return '<span style="background:' + c + '"></span>'; }).join('') + '</span>' +
-      '<b>' + t(sp[1]) + '</b><small>' + t(sp[1] + "Sub") + '</small></button>';
+    var on = !!spOn && currentSpecial === sp[0];
+    ap += '<button type="button" class="palette-opt sp-pal' + (on ? ' active' : '') + '" onclick="setSpecial(\'' + sp[0] + '\')"' + (on ? ' aria-pressed="true"' : '') + '>' +
+      '<span class="palette-swatch">' + sp[2].map(function (c) { return '<span style="background:' + c + '"></span>'; }).join('') +
+      (on ? '<i class="palette-check">' + icon("check", 11) + '</i>' : '') + '</span>' +
+      '<span class="palette-name">' + t(sp[1]) + '</span></button>';
   });
-  spH += '</div>' + (currentSpecial ? '<button type="button" class="btn-secondary sp-off" onclick="setSpecial(\'\')">' + t("specialOff") + '</button>' : '');
-  var spCur = SPECIALS.filter(function (x) { return x[0] === currentSpecial; })[0];
-  html += _fold('special', 'medal', t("specialThemes"), spCur ? t(spCur[1]) : t("specialOff"), spH);
-  // v272: exactly two icon settings. System icons = the Solar icons everywhere (lists, cards, buttons, inside pages); Menu icons = the pack for the bottom bar, the 5 page titles and the Home shortcuts
-  var _opt = function (on, click, prev, label) {
-    return '<button type="button" class="is-opt' + (on ? ' active' : '') + '" onclick="' + click + '"' + (on ? ' aria-pressed="true"' : '') + '><span class="is-prev">' + prev + '</span><b>' + label + '</b></button>';
+  ap += '</div>';
+  var spCur = spOn ? SPECIALS.filter(function (x) { return x[0] === currentSpecial; })[0] : null;
+  var palCur = (light ? LIGHT_PALETTES : PALETTES).filter(function (p) { return p[0] === (light ? currentLightPalette : currentPalette); })[0];
+  html += _fold('app', 'dashboard', t('theme'), spCur ? t(spCur[1]) : (palCur ? t(palCur[1]) : ''), ap);
+  // v287: ONE icon style (5 looks, each sets System icons + Menu icons + 3D variant) and one Animated switch for 3d / glass
+  var lookPrev = function (r) {
+    return '<span class="is-prev">' + ["dashboard", "sessions", "ranking", "globe", "settings"].map(function (n) { return menuIconFit(n, 24, "", r[2]); }).join("") + '</span>' +
+      '<span class="is-prev">' + ["trophy", "users"].map(function (n) { return iconAs(r[1], n, 18); }).join("") + '</span>';
   };
-  var sysPrev = function (id, px) { return ["trophy", "bill", "users", "court", "settings"].map(function (n) { return iconAs(id, n, px); }).join(""); };
-  var menuPrev = function (pack, px) { return ["dashboard", "sessions", "ranking", "globe", "settings"].map(function (n) { return menuIconFit(n, px, "", pack); }).join(""); };
-  html += _fold('icons', 'dashboard', t("iconsGroup"), t("icon_" + currentIconTheme) + " · " + t("dashPack_" + currentDashPack),
-    '<div class="settings-label" style="margin:4px 0 4px">' + t("sysIcons") + '</div><div class="form-hint">' + t("sysIconsHint") + '</div>' +
-    '<div class="ic-preview" id="sysIconsPreview" aria-hidden="true">' + sysPrev(currentIconTheme, 20) + '</div><div class="is-grid">' +
-    ICON_THEMES.map(function (id) { return _opt(currentIconTheme === id, "setIconTheme(\'" + id + "\')", ["trophy", "bill", "users", "court"].map(function (n) { return iconAs(id, n, 18); }).join(""), t("icon_" + id)); }).join("") + '</div>' +
-    '<div class="settings-label" style="margin:16px 0 4px">' + t("menuIcons") + '</div><div class="form-hint">' + t("menuIconsHint") + '</div>' +
-    '<div class="ic-preview" id="menuIconsPreview" aria-hidden="true">' + menuPrev(currentDashPack, 30) + '</div><div class="is-grid nav-var">' +
-    DASH_PACKS.map(function (id) { return _opt(currentDashPack === id, "setDashPack(\'" + id + "\')", menuPrev(id, 24), t("dashPack_" + id)); }).join("") + '</div>' +
-    (currentDashPack === "3d" ? '<div class="settings-label" style="margin:16px 0 4px">' + t("g3dVariant") + '</div><div class="form-hint">' + t("g3dVariantHint") + '</div>' +
-      '<div class="is-grid g3d-var">' + G3D_VARIANTS.map(function (v) { return _opt(currentG3dVariant === v, "setG3dVariant(\'" + v + "\')", _svg3d("friends", 40, "", v) + _svg3d("live", 40, "", v), t("g3dVar_" + v)); }).join("") + '</div>' : ''));
+  var canAnim = iconLookAnimates(currentIconLook);
+  html += _fold('icons', 'dashboard', t("iconStyle"), t("iconLook_" + currentIconLook),
+    '<div class="is-grid look-grid">' + ICON_LOOKS.map(function (r) {
+      var on = currentIconLook === r[0];
+      return '<button type="button" class="is-opt look-opt' + (on ? ' active' : '') + '" onclick="setIconLook(\'' + r[0] + '\')"' + (on ? ' aria-pressed="true"' : '') + '>' + lookPrev(r) + '<b>' + t("iconLook_" + r[0]) + '</b></button>';
+    }).join("") + '</div>' +
+    '<div class="look-anim' + (canAnim ? '' : ' off') + '"><span class="look-anim-t"><b>' + t("iconAnim") + '</b><small>' + t(canAnim ? "iconAnimHint" : "iconAnimOnly") + '</small></span>' +
+    '<button type="button" class="tgl' + (canAnim && currentIconAnim ? ' on' : '') + '" role="switch" aria-checked="' + (canAnim && currentIconAnim) + '" aria-label="' + t("iconAnim") + '"' + (canAnim ? '' : ' disabled') + ' onclick="setIconAnim(' + (currentIconAnim ? 'false' : 'true') + ')"><i></i></button></div>');
 
   // 3. Notifications & data — notifications sit next to Recently deleted
   html += _settingsSection("secNotifData");
