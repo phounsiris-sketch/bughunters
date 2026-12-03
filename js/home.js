@@ -210,7 +210,7 @@ function _homeNextCard() {
     ? '<span class="home-live-tag"><i class="live-dot"></i>' + t("momLive") + (g.win && g.win.timed ? ' \u00B7 <span id="homeElapsed" data-start="' + g.win.start + '">' + _elapsedText(Date.now() - g.win.start) + '</span>' : '') + '</span>'
     : '<span class="home-next-tag">' + icon(g.kind === "poll" ? "vote" : "court", 14) + ' ' + (g.kind === "poll" ? t("homeVote") : t("homeGame")) + '</span>';
   var inner = '<div class="home-next-top"><div class="hs-title">' + icon("sessions", 16) + ' ' + t(live ? "momPlayingNow" : "homeNextGame") + '</div>' + tag + '</div>' +
-    '<div class="home-next-body"><div class="home-next-date"><span>' + weekdayShort(d.getDay()) + '</span><b>' + d.getDate() + '</b></div>' +
+    '<div class="home-next-body">' + calPageHtml(g.date, "home-next-date") + '' +
     '<div class="home-next-info"><div>' + icon("clock", 18) + ' ' + escapeHtml(g.time || "–") + '</div><div>' + icon("pin", 18) + ' ' + escapeHtml(g.court || "–") + '</div></div></div>';
   if (g.kind === "poll") {
     var inN = _pollAnswerUids(g.np, 0).length, all = Object.keys(g.np.responses).length;

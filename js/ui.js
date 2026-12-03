@@ -57,12 +57,15 @@ function trackerHtml(step) {
   return html + '</div>';
 }
 
-/** SAT / 17 date block. */
-function dateBlockHtml(iso) {
+/** v288 calendar page: "Dec 2026" strip, big day, small weekday. cls = box class (date-block / home-next-date). */
+function calPageHtml(iso, cls) {
   var d = new Date(iso + "T00:00:00");
   if (isNaN(d.getTime())) return "";
-  return '<span class="date-block"><span>' + weekdayShort(d.getDay()) + '</span><b>' + d.getDate() + '</b></span>';
+  var wd = weekdayShort(d.getDay());
+  return '<span class="' + cls + ' cal-page" role="img" aria-label="' + wd + " " + fmtDate(iso) + '">' +
+    '<i class="cal-mon">' + monthShort(d.getMonth()) + " " + d.getFullYear() + '</i><b>' + d.getDate() + '</b><span>' + wd + '</span></span>';
 }
+function dateBlockHtml(iso) { return calPageHtml(iso, "date-block"); }
 
 /** Icon + value, e.g. people 6/8. */
 function iconStatHtml(iconName, value, cls) {

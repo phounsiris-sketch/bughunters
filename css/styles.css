@@ -4698,7 +4698,7 @@ body.zone-public .app-header { background: linear-gradient(135deg, #7c3aed, #db2
 .home-next-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .home-next-tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .22); font-size: 12px; font-weight: 700; text-transform: uppercase; }
 .home-next-body { display: flex; align-items: center; gap: 12px; }
-.home-next-date { width: 56px; text-align: center; background: rgba(255, 255, 255, .2); border-radius: 12px; padding: 6px 0; display: flex; flex-direction: column; }
+.home-next-date { min-width: 56px; text-align: center; background: rgba(255, 255, 255, .2); border-radius: 12px; padding: 0 0 6px; display: flex; flex-direction: column; overflow: hidden; }
 .home-next-date span { font-size: 12px; font-weight: 700; text-transform: uppercase; }
 .home-next-date b { font-size: 26px; line-height: 1; }
 .home-next-info { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
@@ -4756,9 +4756,17 @@ body.zone-public .app-header { background: linear-gradient(135deg, #7c3aed, #db2
 .trk-line { flex: 1; height: 2px; margin-top: 12px; background: var(--border); }
 .trk-line.done { background: var(--primary); }
 
-.date-block { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 48px; padding: 6px 0; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); line-height: 1; }
+.date-block { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 48px; padding: 0 0 6px; overflow: hidden; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); line-height: 1; }
 .date-block span { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
 .date-block b { font-size: 20px; margin-top: 2px; }
+/* v288 calendar page: accent strip with month + year on top of day and weekday */
+.cal-page { align-items: stretch; flex: none; }
+.cal-page .cal-mon { display: block; font-style: normal; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; padding: 2px 6px; background: var(--primary); color: #fff; text-align: center; }
+.date-block.cal-page { align-items: stretch; text-align: center; }
+.cal-page b { display: block; line-height: 1; }
+.home-next-date.cal-page .cal-mon { background: rgba(255, 255, 255, .28); }
+.home-next-date.cal-page b { margin-top: 4px; }
+.home-next-date.cal-page span { margin-top: 3px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
 .home-next-vote { margin-top: 12px; }
 .home-next .vote-bar { background: rgba(255, 255, 255, .25); }
 .home-next .vote-bar .in { background: #fff; } .home-next .vote-bar .out { background: rgba(255, 255, 255, .45); }
@@ -5092,7 +5100,7 @@ body.live-on { overflow: hidden; }
 .home-create { padding: 10px 12px; margin-bottom: 10px; }
 .home-next { padding: 12px 14px; margin-bottom: 8px; }
 .home-next-top { margin-bottom: 8px; }
-.home-next-date { width: 48px; padding: 4px 0; }
+.home-next-date { min-width: 48px; padding: 0 0 4px; }
 .home-next-date b { font-size: 22px; }
 .home-next-vote { margin-top: 8px; }
 .home-next-people { margin: 8px 0 10px; }
