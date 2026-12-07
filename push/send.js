@@ -6,6 +6,7 @@ const admin = require("firebase-admin");
 const { Filter } = require("firebase-admin/firestore");
 const { runOnce } = require("./runner");
 const { pushLogDoc } = require("./pushlog");
+const { splitTokens, webMulticast, nativeMessage, isDeadCode } = require("./payload");
 
 const APP_URL = process.env.APP_URL || "https://phounsiris-sketch.github.io/bughunters/";
 /* v250: runner.js does the two-phase run (a few small queries first, the full
@@ -58,7 +59,7 @@ function adminStore(db) {
 
 /** Sends the messages through FCM; forgets devices that uninstalled / revoked permission */
 function makeDeliver(db) {
-  return async function deliver(messages, tokens) {
+  return async function deliver(messages, tokens, meta) {
     let sent = 0, failed = 0;
     const dead = {}; // uid -> [bad tokens]
     const logs = []; // v274: one log doc per push sent to a user (written below, in batches, no reads)
@@ -66,23 +67,30 @@ function makeDeliver(db) {
     for (const m of messages) {
       const list = tokens[m.uid] || [];
       if (!list.length) continue;
-      const res = await admin.messaging().sendEachForMulticast({
-        tokens: list,
-        notification: { title: m.title, body: m.body },
-        // Same tag = the new banner replaces the previous one for that poll
-        data: { tag: m.tag || m.link },
-        webpush: { fcmOptions: { link: m.link }, notification: { tag: m.tag || m.link } }
-      });
-      logs.push({ uid: m.uid, doc: pushLogDoc(m, { successCount: res.successCount, failureCount: res.failureCount,
-        firstError: (res.responses.find((r) => !r.success) || {}).error && res.responses.find((r) => !r.success).error.code }, admin.firestore.FieldValue.serverTimestamp(), expireAt) });
-      res.responses.forEach((r, i) => {
-        if (r.success) sent++;
+      // v289: web tokens (and old tokens with no platform) take the unchanged multicast; android/ios tokens one send each
+      const { web, native } = splitTokens(list, (meta || {})[m.uid]);
+      const results = []; // { token, ok, code }
+      if (web.length) {
+        const res = await admin.messaging().sendEachForMulticast(webMulticast(web, m));
+        res.responses.forEach((r, i) => results.push({ token: web[i], ok: r.success, code: r.error && r.error.code }));
+      }
+      if (native.length) {
+        try {
+          const res = await admin.messaging().sendEach(native.map((n) => nativeMessage(n.token, n.platform, m)));
+          res.responses.forEach((r, i) => results.push({ token: native[i].token, ok: r.success, code: r.error && r.error.code }));
+        } catch (e) { // a native failure must never stop the web sends of the next users
+          console.log("  (native send failed: " + e.message + ")");
+          native.forEach((n) => results.push({ token: n.token, ok: false, code: e.code || "native-error" }));
+        }
+      }
+      const bad = results.find((r) => !r.ok);
+      logs.push({ uid: m.uid, doc: pushLogDoc(m, { successCount: results.filter((r) => r.ok).length, failureCount: results.filter((r) => !r.ok).length,
+        firstError: bad && bad.code }, admin.firestore.FieldValue.serverTimestamp(), expireAt) });
+      results.forEach((r) => {
+        if (r.ok) sent++;
         else {
           failed++;
-          const code = r.error && r.error.code;
-          if (code === "messaging/registration-token-not-registered" || code === "messaging/invalid-registration-token") {
-            (dead[m.uid] = dead[m.uid] || []).push(list[i]);
-          }
+          if (isDeadCode(r.code)) (dead[m.uid] = dead[m.uid] || []).push(r.token);
         }
       });
     }
@@ -124,22 +132,31 @@ async function sendTest(db) {
     if (!list.length) continue;
     devices += list.length;
     const la = doc.data().lang === "la";
-    const res = await admin.messaging().sendEachForMulticast({
-      tokens: list,
-      notification: {
-        title: la ? "🧪 ທົດສອບການແຈ້ງເຕືອນ" : "🧪 Test notification",
-        body: la ? "ຖ້າເຫັນຂໍ້ຄວາມນີ້, ການແຈ້ງເຕືອນໃຊ້ງານໄດ້ແລ້ວ 🎉" : "If you can see this, push notifications work 🎉"
-      },
-      webpush: { fcmOptions: { link: APP_URL } }
-    });
+    const m = {
+      title: la ? "🧪 ທົດສອບການແຈ້ງເຕືອນ" : "🧪 Test notification",
+      body: la ? "ຖ້າເຫັນຂໍ້ຄວາມນີ້, ການແຈ້ງເຕືອນໃຊ້ງານໄດ້ແລ້ວ 🎉" : "If you can see this, push notifications work 🎉",
+      link: APP_URL
+    };
+    const { web, native } = splitTokens(list, doc.data().tokens);
+    const ordered = web.concat(native.map((n) => n.token));
+    const responses = [];
+    if (web.length) {
+      const r = await admin.messaging().sendEachForMulticast({ tokens: web, notification: { title: m.title, body: m.body }, webpush: { fcmOptions: { link: APP_URL } } });
+      responses.push(...r.responses);
+    }
+    if (native.length) {
+      const r = await admin.messaging().sendEach(native.map((n) => nativeMessage(n.token, n.platform, m)));
+      responses.push(...r.responses);
+    }
+    const res = { responses, successCount: responses.filter((r) => r.success).length };
     sent += res.successCount;
     const dead = {};
     res.responses.forEach((r, i) => {
       if (r.success) return;
       const code = r.error && r.error.code;
       console.log(`  ✗ ${names[doc.id]}: ${code}`);
-      if (code === "messaging/registration-token-not-registered" || code === "messaging/invalid-registration-token") {
-        dead["tokens." + list[i]] = admin.firestore.FieldValue.delete();
+      if (isDeadCode(code)) {
+        dead["tokens." + ordered[i]] = admin.firestore.FieldValue.delete();
       }
     });
     if (Object.keys(dead).length) {

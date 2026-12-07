@@ -52,10 +52,10 @@ async function loadData(store, now) {
   [open, recent].forEach((l) => l.forEach((d) => (byId[d.id] = withId(d))));
   const userMap = {}; users.forEach((d) => (userMap[d.id] = d.data));
   const groupMap = {}; groups.forEach((d) => (groupMap[d.id] = d.data));
-  const tk = {}, langs = {};
-  tokens.forEach((d) => { tk[d.id] = Object.keys(d.data.tokens || {}); langs[d.id] = d.data.lang; });
+  const tk = {}, langs = {}, platforms = {}; // platforms: uid -> { token: entry } (same docs, no extra reads)
+  tokens.forEach((d) => { tk[d.id] = Object.keys(d.data.tokens || {}); platforms[d.id] = d.data.tokens || {}; langs[d.id] = d.data.lang; });
   return {
-    users: userMap, polls: Object.values(byId), sessions: sessions.map(withId), tokens: tk, langs, reads,
+    users: userMap, polls: Object.values(byId), sessions: sessions.map(withId), tokens: tk, platforms, langs, reads,
     members: members.length ? members.map((d) => d.data) : null, // null before the move to groups
     groups: groupMap, openGames: games.map(withId), invites: invites.map(withId)
   };
@@ -250,7 +250,7 @@ async function runOnce(store, now, opts) {
     if (m.voteAnnounce) { const v = m.voteAnnounce; (voteSent[v.pollId] = voteSent[v.pollId] || {})[v.voter] = v.a; }
   });
   const messages = all.filter((m) => !m.voteAnnounce);
-  const res = opts.deliver ? await opts.deliver(messages, data.tokens) : { sent: 0, failed: 0 };
+  const res = opts.deliver ? await opts.deliver(messages, data.tokens, data.platforms) : { sent: 0, failed: 0 };
 
   const removed = await purge();
   const w = watchInfo({ sessions: data.sessions, groups: data.groups }, localDay(now - WATCH_RECENT_DAYS * 86400e3));
