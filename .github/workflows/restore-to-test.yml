@@ -1,0 +1,70 @@
+name: Restore backup to TEST project
+
+# Safe rehearsal: restores the latest successful weekly backup into the TEST
+# Firebase project (secret FIREBASE_SERVICE_ACCOUNT_TEST), then compares
+# document counts per collection: backup vs test vs live. Live is only read
+# with count(). Fails if backup != test for any collection.
+# Triggered by a push to the restore-to-test branch (a workflow that exists only
+# on a branch cannot be dispatched from the UI) or manually once on a default branch.
+on:
+  push:
+    branches: [restore-to-test]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: restore-to-test
+  cancel-in-progress: false
+
+jobs:
+  restore-to-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check secrets (fail fast)
+        env:
+          T: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TEST }}
+          L: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          P: ${{ secrets.BACKUP_PASSWORD }}
+        run: |
+          [ -n "$T" ] || { echo "::error::Repository secret FIREBASE_SERVICE_ACCOUNT_TEST is not set. Add it (Settings > Secrets and variables > Actions), then use Re-run jobs."; exit 1; }
+          [ -n "$L" ] || { echo "::error::FIREBASE_SERVICE_ACCOUNT is not set."; exit 1; }
+          [ -n "$P" ] || { echo "::error::BACKUP_PASSWORD is not set."; exit 1; }
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: push/package-lock.json
+      - run: npm ci
+        working-directory: push
+      - name: Find latest successful backup run and download its artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          run_id=$(gh api "repos/$REPO/actions/workflows/backup.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id')
+          [ -n "$run_id" ] && [ "$run_id" != "null" ] || { echo "::error::No successful backup.yml run found."; exit 1; }
+          echo "Using backup run $run_id"
+          gh run download "$run_id" --repo "$REPO" -n godsmash-backup -D push/dl
+      - name: Decrypt and gunzip
+        working-directory: push
+        env:
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: |
+          f=$(ls dl/*.enc | head -1)
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKUP_PASSWORD -in "$f" -out backup.json.gz
+          gunzip -f backup.json.gz
+      - name: Restore into TEST and compare counts
+        working-directory: push
+        env:
+          FIREBASE_SERVICE_ACCOUNT_TEST: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TEST }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node restore-to-test.js
+      - name: Delete decrypted backup
+        if: always()
+        working-directory: push
+        run: rm -rf backup.json backup.json.gz dl
