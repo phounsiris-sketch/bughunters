@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - uses: subosito/flutter-action@v2
         with:
@@ -47,7 +47,8 @@ jobs:
           rc=$?
           cat "$RUNNER_TEMP/out.txt"
           if [ $rc -ne 0 ]; then
-            msg=$(tail -c 3500 "$RUNNER_TEMP/out.txt" | sed -e 's/%/%25/g' -e ':a;N;$!ba;s/\r//g;s/\n/%0A/g')
+            { grep -m1 -A14 'What went wrong' "$RUNNER_TEMP/out.txt" | cut -c1-400; tail -c 1200 "$RUNNER_TEMP/out.txt"; } > "$RUNNER_TEMP/tail.txt"
+            msg=$(cat "$RUNNER_TEMP/tail.txt" | sed -e 's/%/%25/g' -e ':a;N;$!ba;s/\r//g;s/\n/%0A/g')
             echo "::error title=$1 failed::$msg"
           fi
           exit $rc
