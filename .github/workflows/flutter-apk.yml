@@ -1,0 +1,75 @@
+name: Flutter APK
+
+on:
+  push:
+    branches: [flutter-app]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Versions
+        id: ver
+        run: |
+          V=$(grep -o 'APP_VERSION = "v[0-9]*"' js/app.js | grep -o 'v[0-9]*')
+          [ -n "$V" ] || { echo "APP_VERSION not found in js/app.js"; exit 1; }
+          STAMP=$(TZ=Asia/Vientiane date +%Y%m%d-%H%M)
+          NAME="godsmash-flutter-${V}-${STAMP}-${GITHUB_SHA::7}"
+          echo "app=$V" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$((2000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+          flutter --version
+
+      - name: Generate Android + iOS folders
+        working-directory: flutter_app
+        run: |
+          flutter create --platforms=android,ios --org app.godsmash --project-name godsmash .
+          rm -f test/widget_test.dart
+          python3 tool/patch_platform.py
+
+      - name: Packages
+        working-directory: flutter_app
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: flutter_app
+        run: flutter analyze
+
+      - name: Test
+        working-directory: flutter_app
+        run: flutter test
+
+      - name: Build release APK (debug signing, no keystore yet)
+        working-directory: flutter_app
+        run: |
+          flutter build apk --release \
+            --build-name="${{ steps.ver.outputs.app }}-flutter" \
+            --build-number="${{ steps.ver.outputs.code }}"
+
+      - name: Rename APK
+        run: |
+          cp flutter_app/build/app/outputs/flutter-apk/app-release.apk "${{ steps.ver.outputs.name }}.apk"
+          ls -l "${{ steps.ver.outputs.name }}.apk"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ steps.ver.outputs.name }}
+          path: ${{ steps.ver.outputs.name }}.apk
+          retention-days: 14
