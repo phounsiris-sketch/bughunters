@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-/// One simple clean theme (light + dark follows the phone). The web themes
-/// come in a later phase.
+import 'core/theme/app_palettes.dart';
+
+/// One simple clean theme (light + dark follows the phone). The web colour tokens (10 palettes, 8 specials) live in
+/// core/theme and are attached as a ThemeExtension, so `AppTokens.of(context)` works everywhere; the picker is P1.
 class AppTheme {
   AppTheme._();
 
@@ -15,6 +17,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
+      extensions: [b == Brightness.dark ? AppPalettes.navy : AppPalettes.mint],
       appBarTheme: AppBarTheme(
         centerTitle: false,
         backgroundColor: scheme.surface,

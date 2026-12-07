@@ -1,0 +1,5519 @@
+{
+ "source": "js/sessions.js",
+ "version": "v288",
+ "cases": [
+  {
+   "name": "plain court (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 200000,
+    "shuttleTotal": 0,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 50000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 50000
+     },
+     "b": {
+      "court": 50000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 50000
+     },
+     "c": {
+      "court": 50000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 50000
+     },
+     "d": {
+      "court": 50000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 50000
+     }
+    },
+    "paid": {
+     "a": 200000,
+     "b": 0,
+     "c": 0,
+     "d": 0
+    },
+    "transfers": [
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 50000,
+      "exact": 50000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 50000
+       }
+      ],
+      "minus": [],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 50000,
+      "exact": 50000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 50000
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 50000,
+      "exact": 50000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 50000
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     }
+    ],
+    "totals": {
+     "court": 200000,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 0,
+     "grand": 200000,
+     "gross": 200000,
+     "discount": 0
+    },
+    "received": {
+     "a": 150000
+    }
+   },
+   "rounding": [],
+   "grand": 200000,
+   "breakdowns": [
+    "🏟️ 50,000",
+    "🏟️ 50,000",
+    "🏟️ 50,000"
+   ],
+   "open": [
+    "c__a",
+    "d__a"
+   ]
+  },
+  {
+   "name": "court+shuttle+dinner, different payers (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 240000,
+    "shuttleTotal": 95000,
+    "otherCosts": [],
+    "dinner": {
+     "totalBill": 311000,
+     "paidBy": "c",
+     "diners": [
+      "a",
+      "c",
+      "d"
+     ]
+    },
+    "settled": {},
+    "courtPayer": "a",
+    "shuttlePayer": "b"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 60000,
+      "shuttle": 23750,
+      "other": 0,
+      "dinner": 103666.66666666667,
+      "total": 187416.6666666667
+     },
+     "b": {
+      "court": 60000,
+      "shuttle": 23750,
+      "other": 0,
+      "dinner": 0,
+      "total": 83750
+     },
+     "c": {
+      "court": 60000,
+      "shuttle": 23750,
+      "other": 0,
+      "dinner": 103666.66666666667,
+      "total": 187416.6666666667
+     },
+     "d": {
+      "court": 60000,
+      "shuttle": 23750,
+      "other": 0,
+      "dinner": 103666.66666666667,
+      "total": 187416.6666666667
+     }
+    },
+    "paid": {
+     "a": 240000,
+     "b": 95000,
+     "c": 311000,
+     "d": 0
+    },
+    "transfers": [
+     {
+      "from": "d",
+      "to": "c",
+      "amount": 104000,
+      "exact": 103666.66666666667,
+      "items": [
+       {
+        "kind": "dinner",
+        "label": "",
+        "amount": 103666.66666666667
+       }
+      ],
+      "minus": [],
+      "key": "d__c"
+     },
+     {
+      "from": "a",
+      "to": "c",
+      "amount": 44000,
+      "exact": 43666.66666666667,
+      "items": [
+       {
+        "kind": "dinner",
+        "label": "",
+        "amount": 103666.66666666667
+       }
+      ],
+      "minus": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 60000
+       }
+      ],
+      "key": "a__c"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 60000,
+      "exact": 60000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 60000
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     },
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 36000,
+      "exact": 36250,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 60000
+       }
+      ],
+      "minus": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 23750
+       }
+      ],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "b",
+      "amount": 24000,
+      "exact": 23750,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 23750
+       }
+      ],
+      "minus": [],
+      "key": "c__b"
+     },
+     {
+      "from": "d",
+      "to": "b",
+      "amount": 24000,
+      "exact": 23750,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 23750
+       }
+      ],
+      "minus": [],
+      "key": "d__b"
+     }
+    ],
+    "totals": {
+     "court": 240000,
+     "shuttle": 95000,
+     "other": 0,
+     "dinner": 311000,
+     "grand": 646000,
+     "gross": 646000,
+     "discount": 0
+    },
+    "received": {
+     "a": 96000,
+     "c": 148000,
+     "b": 48000
+    }
+   },
+   "rounding": [
+    {
+     "uid": "b",
+     "diff": 750
+    },
+    {
+     "uid": "a",
+     "diff": -583
+    },
+    {
+     "uid": "d",
+     "diff": -583
+    },
+    {
+     "uid": "c",
+     "diff": 417
+    }
+   ],
+   "grand": 646000,
+   "breakdowns": [
+    "🍽️ 103,667",
+    "🍽️ 103,667 − 🏟️ 60,000",
+    "🏟️ 60,000",
+    "🏟️ 60,000 − 🪶 23,750",
+    "🪶 23,750",
+    "🪶 23,750"
+   ],
+   "open": [
+    "a__c",
+    "d__a",
+    "b__a",
+    "c__b",
+    "d__b"
+   ]
+  },
+  {
+   "name": "15% discount, uneven (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 333333,
+    "shuttleTotal": 77777,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a",
+    "shuttlePayer": "b",
+    "discount": {
+     "type": "percent",
+     "value": 15
+    }
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 70833.16114847608,
+      "shuttle": 16527.588851523924,
+      "other": 0,
+      "dinner": 0,
+      "total": 87360.75
+     },
+     "b": {
+      "court": 70833.16114847608,
+      "shuttle": 16527.588851523924,
+      "other": 0,
+      "dinner": 0,
+      "total": 87360.75
+     },
+     "c": {
+      "court": 70833.16114847608,
+      "shuttle": 16527.588851523924,
+      "other": 0,
+      "dinner": 0,
+      "total": 87360.75
+     },
+     "d": {
+      "court": 70833.16114847608,
+      "shuttle": 16527.588851523924,
+      "other": 0,
+      "dinner": 0,
+      "total": 87360.75
+     }
+    },
+    "paid": {
+     "a": 283332.6445939043,
+     "b": 66110.3554060957,
+     "c": 0,
+     "d": 0
+    },
+    "transfers": [
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 71000,
+      "exact": 70833.16114847608,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 70833.16114847608
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 71000,
+      "exact": 70833.16114847608,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 70833.16114847608
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     },
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 54000,
+      "exact": 54305.57229695216,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 70833.16114847608
+       }
+      ],
+      "minus": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 16527.588851523924
+       }
+      ],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "b",
+      "amount": 17000,
+      "exact": 16527.588851523924,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 16527.588851523924
+       }
+      ],
+      "minus": [],
+      "key": "c__b"
+     },
+     {
+      "from": "d",
+      "to": "b",
+      "amount": 17000,
+      "exact": 16527.588851523924,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 16527.588851523924
+       }
+      ],
+      "minus": [],
+      "key": "d__b"
+     }
+    ],
+    "totals": {
+     "court": 283332.6445939043,
+     "shuttle": 66110.3554060957,
+     "other": 0,
+     "dinner": 0,
+     "grand": 349443,
+     "gross": 411110,
+     "discount": 61667
+    },
+    "received": {
+     "a": 196000,
+     "b": 34000
+    }
+   },
+   "rounding": [
+    {
+     "uid": "b",
+     "diff": 1250
+    },
+    {
+     "uid": "c",
+     "diff": -639
+    },
+    {
+     "uid": "d",
+     "diff": -639
+    },
+    {
+     "uid": "a",
+     "diff": 28
+    }
+   ],
+   "grand": 349443,
+   "breakdowns": [
+    "🏟️ 70,833",
+    "🏟️ 70,833",
+    "🏟️ 70,833 − 🪶 16,528",
+    "🪶 16,528",
+    "🪶 16,528"
+   ],
+   "open": [
+    "d__a",
+    "b__a",
+    "c__b",
+    "d__b"
+   ]
+  },
+  {
+   "name": "discount bigger than the bill (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 100000,
+    "shuttleTotal": 0,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a",
+    "discount": {
+     "type": "amount",
+     "value": 500000
+    }
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "b": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "c": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "d": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     }
+    },
+    "paid": {
+     "a": 0,
+     "b": 0,
+     "c": 0,
+     "d": 0
+    },
+    "transfers": [],
+    "totals": {
+     "court": 0,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 0,
+     "grand": 0,
+     "gross": 100000,
+     "discount": 100000
+    },
+    "received": {}
+   },
+   "rounding": [],
+   "grand": 0,
+   "breakdowns": [],
+   "open": []
+  },
+  {
+   "name": "discount on zero (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 0,
+    "shuttleTotal": 0,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "discount": {
+     "type": "percent",
+     "value": 20
+    }
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "b": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "c": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "d": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     }
+    },
+    "paid": {
+     "a": 0,
+     "b": 0,
+     "c": 0,
+     "d": 0
+    },
+    "transfers": [],
+    "totals": {
+     "court": 0,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 0,
+     "grand": 0,
+     "gross": 0,
+     "discount": 0
+    },
+    "received": {}
+   },
+   "rounding": [],
+   "grand": 0,
+   "breakdowns": [],
+   "open": []
+  },
+  {
+   "name": "payer not playing (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 300000,
+    "shuttleTotal": 0,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "ghost"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 75000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 75000
+     },
+     "b": {
+      "court": 75000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 75000
+     },
+     "c": {
+      "court": 75000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 75000
+     },
+     "d": {
+      "court": 75000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 75000
+     },
+     "ghost": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     }
+    },
+    "paid": {
+     "a": 0,
+     "b": 0,
+     "c": 0,
+     "d": 0,
+     "ghost": 300000
+    },
+    "transfers": [
+     {
+      "from": "a",
+      "to": "ghost",
+      "amount": 75000,
+      "exact": 75000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 75000
+       }
+      ],
+      "minus": [],
+      "key": "a__ghost"
+     },
+     {
+      "from": "b",
+      "to": "ghost",
+      "amount": 75000,
+      "exact": 75000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 75000
+       }
+      ],
+      "minus": [],
+      "key": "b__ghost"
+     },
+     {
+      "from": "c",
+      "to": "ghost",
+      "amount": 75000,
+      "exact": 75000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 75000
+       }
+      ],
+      "minus": [],
+      "key": "c__ghost"
+     },
+     {
+      "from": "d",
+      "to": "ghost",
+      "amount": 75000,
+      "exact": 75000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 75000
+       }
+      ],
+      "minus": [],
+      "key": "d__ghost"
+     }
+    ],
+    "totals": {
+     "court": 300000,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 0,
+     "grand": 300000,
+     "gross": 300000,
+     "discount": 0
+    },
+    "received": {
+     "ghost": 300000
+    }
+   },
+   "rounding": [],
+   "grand": 300000,
+   "breakdowns": [
+    "🏟️ 75,000",
+    "🏟️ 75,000",
+    "🏟️ 75,000",
+    "🏟️ 75,000"
+   ],
+   "open": [
+    "b__ghost",
+    "c__ghost",
+    "d__ghost"
+   ]
+  },
+  {
+   "name": "other cost for a non-player (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 100000,
+    "shuttleTotal": 0,
+    "otherCosts": [
+     {
+      "desc": "water",
+      "amount": 40000,
+      "paidBy": "b",
+      "forUid": "f"
+     }
+    ],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "b": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "c": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "d": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "f": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 40000,
+      "dinner": 0,
+      "total": 40000
+     }
+    },
+    "paid": {
+     "a": 100000,
+     "b": 40000,
+     "c": 0,
+     "d": 0,
+     "f": 0
+    },
+    "transfers": [
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     },
+     {
+      "from": "f",
+      "to": "b",
+      "amount": 40000,
+      "exact": 40000,
+      "items": [
+       {
+        "kind": "other",
+        "label": "water",
+        "amount": 40000
+       }
+      ],
+      "minus": [],
+      "key": "f__b"
+     }
+    ],
+    "totals": {
+     "court": 100000,
+     "shuttle": 0,
+     "other": 40000,
+     "dinner": 0,
+     "grand": 140000,
+     "gross": 140000,
+     "discount": 0
+    },
+    "received": {
+     "a": 75000,
+     "b": 40000
+    }
+   },
+   "rounding": [],
+   "grand": 140000,
+   "breakdowns": [
+    "🏟️ 25,000",
+    "🏟️ 25,000",
+    "🏟️ 25,000",
+    "🥤 water 40,000"
+   ],
+   "open": [
+    "c__a",
+    "d__a",
+    "f__b"
+   ]
+  },
+  {
+   "name": "diner not in players (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 100000,
+    "shuttleTotal": 0,
+    "otherCosts": [],
+    "dinner": {
+     "totalBill": 200000,
+     "paidBy": "a",
+     "diners": [
+      "a",
+      "e"
+     ]
+    },
+    "settled": {},
+    "courtPayer": "a"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 100000,
+      "total": 125000
+     },
+     "b": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "c": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "d": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "e": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 100000,
+      "total": 100000
+     }
+    },
+    "paid": {
+     "a": 300000,
+     "b": 0,
+     "c": 0,
+     "d": 0,
+     "e": 0
+    },
+    "transfers": [
+     {
+      "from": "e",
+      "to": "a",
+      "amount": 100000,
+      "exact": 100000,
+      "items": [
+       {
+        "kind": "dinner",
+        "label": "",
+        "amount": 100000
+       }
+      ],
+      "minus": [],
+      "key": "e__a"
+     },
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     }
+    ],
+    "totals": {
+     "court": 100000,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 200000,
+     "grand": 300000,
+     "gross": 300000,
+     "discount": 0
+    },
+    "received": {
+     "a": 175000
+    }
+   },
+   "rounding": [],
+   "grand": 300000,
+   "breakdowns": [
+    "🍽️ 100,000",
+    "🏟️ 25,000",
+    "🏟️ 25,000",
+    "🏟️ 25,000"
+   ],
+   "open": [
+    "b__a",
+    "c__a",
+    "d__a"
+   ]
+  },
+  {
+   "name": "two-way netting (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b"
+    ],
+    "courtCost": 200000,
+    "shuttleTotal": 190000,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a",
+    "shuttlePayer": "b"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 100000,
+      "shuttle": 95000,
+      "other": 0,
+      "dinner": 0,
+      "total": 195000
+     },
+     "b": {
+      "court": 100000,
+      "shuttle": 95000,
+      "other": 0,
+      "dinner": 0,
+      "total": 195000
+     }
+    },
+    "paid": {
+     "a": 200000,
+     "b": 190000
+    },
+    "transfers": [
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 5000,
+      "exact": 5000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 100000
+       }
+      ],
+      "minus": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 95000
+       }
+      ],
+      "key": "b__a"
+     }
+    ],
+    "totals": {
+     "court": 200000,
+     "shuttle": 190000,
+     "other": 0,
+     "dinner": 0,
+     "grand": 390000,
+     "gross": 390000,
+     "discount": 0
+    },
+    "received": {
+     "a": 5000
+    }
+   },
+   "rounding": [],
+   "grand": 390000,
+   "breakdowns": [
+    "🏟️ 100,000 − 🪶 95,000"
+   ],
+   "open": []
+  },
+  {
+   "name": "7 players, thirds (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "ghost"
+    ],
+    "courtCost": 100001,
+    "shuttleTotal": 99999,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a",
+    "shuttlePayer": "b"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 14285.857142857143,
+      "shuttle": 14285.57142857143,
+      "other": 0,
+      "dinner": 0,
+      "total": 28571.428571428572
+     },
+     "b": {
+      "court": 14285.857142857143,
+      "shuttle": 14285.57142857143,
+      "other": 0,
+      "dinner": 0,
+      "total": 28571.428571428572
+     },
+     "c": {
+      "court": 14285.857142857143,
+      "shuttle": 14285.57142857143,
+      "other": 0,
+      "dinner": 0,
+      "total": 28571.428571428572
+     },
+     "d": {
+      "court": 14285.857142857143,
+      "shuttle": 14285.57142857143,
+      "other": 0,
+      "dinner": 0,
+      "total": 28571.428571428572
+     },
+     "e": {
+      "court": 14285.857142857143,
+      "shuttle": 14285.57142857143,
+      "other": 0,
+      "dinner": 0,
+      "total": 28571.428571428572
+     },
+     "f": {
+      "court": 14285.857142857143,
+      "shuttle": 14285.57142857143,
+      "other": 0,
+      "dinner": 0,
+      "total": 28571.428571428572
+     },
+     "ghost": {
+      "court": 14285.857142857143,
+      "shuttle": 14285.57142857143,
+      "other": 0,
+      "dinner": 0,
+      "total": 28571.428571428572
+     }
+    },
+    "paid": {
+     "a": 100001,
+     "b": 99999,
+     "c": 0,
+     "d": 0,
+     "e": 0,
+     "f": 0,
+     "ghost": 0
+    },
+    "transfers": [
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 14000,
+      "exact": 14285.857142857143,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 14285.857142857143
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 14000,
+      "exact": 14285.857142857143,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 14285.857142857143
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     },
+     {
+      "from": "e",
+      "to": "a",
+      "amount": 14000,
+      "exact": 14285.857142857143,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 14285.857142857143
+       }
+      ],
+      "minus": [],
+      "key": "e__a"
+     },
+     {
+      "from": "f",
+      "to": "a",
+      "amount": 14000,
+      "exact": 14285.857142857143,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 14285.857142857143
+       }
+      ],
+      "minus": [],
+      "key": "f__a"
+     },
+     {
+      "from": "ghost",
+      "to": "a",
+      "amount": 14000,
+      "exact": 14285.857142857143,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 14285.857142857143
+       }
+      ],
+      "minus": [],
+      "key": "ghost__a"
+     },
+     {
+      "from": "c",
+      "to": "b",
+      "amount": 14000,
+      "exact": 14285.57142857143,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 14285.57142857143
+       }
+      ],
+      "minus": [],
+      "key": "c__b"
+     },
+     {
+      "from": "d",
+      "to": "b",
+      "amount": 14000,
+      "exact": 14285.57142857143,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 14285.57142857143
+       }
+      ],
+      "minus": [],
+      "key": "d__b"
+     },
+     {
+      "from": "e",
+      "to": "b",
+      "amount": 14000,
+      "exact": 14285.57142857143,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 14285.57142857143
+       }
+      ],
+      "minus": [],
+      "key": "e__b"
+     },
+     {
+      "from": "f",
+      "to": "b",
+      "amount": 14000,
+      "exact": 14285.57142857143,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 14285.57142857143
+       }
+      ],
+      "minus": [],
+      "key": "f__b"
+     },
+     {
+      "from": "ghost",
+      "to": "b",
+      "amount": 14000,
+      "exact": 14285.57142857143,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 14285.57142857143
+       }
+      ],
+      "minus": [],
+      "key": "ghost__b"
+     }
+    ],
+    "totals": {
+     "court": 100001,
+     "shuttle": 99999,
+     "other": 0,
+     "dinner": 0,
+     "grand": 200000,
+     "gross": 200000,
+     "discount": 0
+    },
+    "received": {
+     "a": 70000,
+     "b": 70000
+    }
+   },
+   "rounding": [
+    {
+     "uid": "a",
+     "diff": -1430
+    },
+    {
+     "uid": "b",
+     "diff": -1428
+    },
+    {
+     "uid": "c",
+     "diff": 571
+    },
+    {
+     "uid": "d",
+     "diff": 571
+    },
+    {
+     "uid": "e",
+     "diff": 571
+    },
+    {
+     "uid": "f",
+     "diff": 571
+    },
+    {
+     "uid": "ghost",
+     "diff": 571
+    }
+   ],
+   "grand": 200000,
+   "breakdowns": [
+    "🏟️ 14,286",
+    "🏟️ 14,286",
+    "🏟️ 14,286",
+    "🏟️ 14,286",
+    "🏟️ 14,286",
+    "🪶 14,286",
+    "🪶 14,286",
+    "🪶 14,286",
+    "🪶 14,286",
+    "🪶 14,286"
+   ],
+   "open": [
+    "d__a",
+    "e__a",
+    "f__a",
+    "ghost__a",
+    "c__b",
+    "d__b",
+    "e__b",
+    "f__b",
+    "ghost__b"
+   ]
+  },
+  {
+   "name": "drink for one, bought by that one (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 100000,
+    "shuttleTotal": 0,
+    "otherCosts": [
+     {
+      "desc": "drink",
+      "amount": 25000,
+      "paidBy": "b",
+      "forUid": "b"
+     }
+    ],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "b": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 25000,
+      "dinner": 0,
+      "total": 50000
+     },
+     "c": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "d": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     }
+    },
+    "paid": {
+     "a": 100000,
+     "b": 25000,
+     "c": 0,
+     "d": 0
+    },
+    "transfers": [
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     }
+    ],
+    "totals": {
+     "court": 100000,
+     "shuttle": 0,
+     "other": 25000,
+     "dinner": 0,
+     "grand": 125000,
+     "gross": 125000,
+     "discount": 0
+    },
+    "received": {
+     "a": 75000
+    }
+   },
+   "rounding": [],
+   "grand": 125000,
+   "breakdowns": [
+    "🏟️ 25,000",
+    "🏟️ 25,000",
+    "🏟️ 25,000"
+   ],
+   "open": [
+    "c__a",
+    "d__a"
+   ]
+  },
+  {
+   "name": "dinner without diners is left out (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 100000,
+    "shuttleTotal": 0,
+    "otherCosts": [],
+    "dinner": {
+     "totalBill": 200000,
+     "paidBy": "a",
+     "diners": []
+    },
+    "settled": {},
+    "courtPayer": "a"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "b": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "c": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "d": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     }
+    },
+    "paid": {
+     "a": 100000,
+     "b": 0,
+     "c": 0,
+     "d": 0
+    },
+    "transfers": [
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     }
+    ],
+    "totals": {
+     "court": 100000,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 0,
+     "grand": 100000,
+     "gross": 100000,
+     "discount": 0
+    },
+    "received": {
+     "a": 75000
+    }
+   },
+   "rounding": [],
+   "grand": 100000,
+   "breakdowns": [
+    "🏟️ 25,000",
+    "🏟️ 25,000",
+    "🏟️ 25,000"
+   ],
+   "open": [
+    "c__a",
+    "d__a"
+   ]
+  },
+  {
+   "name": "no players (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [],
+    "courtCost": 100000,
+    "shuttleTotal": 0,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a"
+   },
+   "ledger": {
+    "shares": {},
+    "paid": {},
+    "transfers": [],
+    "totals": {
+     "court": 0,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 0,
+     "grand": 0,
+     "gross": 100000,
+     "discount": 0
+    },
+    "received": {}
+   },
+   "rounding": [],
+   "grand": 0,
+   "breakdowns": [],
+   "open": []
+  },
+  {
+   "name": "percent discount over 100 is capped (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 90000,
+    "shuttleTotal": 30000,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a",
+    "shuttlePayer": "b",
+    "discount": {
+     "type": "percent",
+     "value": 140
+    }
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "b": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "c": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "d": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     }
+    },
+    "paid": {
+     "a": 0,
+     "b": 0,
+     "c": 0,
+     "d": 0
+    },
+    "transfers": [],
+    "totals": {
+     "court": 0,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 0,
+     "grand": 0,
+     "gross": 120000,
+     "discount": 120000
+    },
+    "received": {}
+   },
+   "rounding": [],
+   "grand": 0,
+   "breakdowns": [],
+   "open": []
+  },
+  {
+   "name": "two other costs same label merge in the breakdown (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 120000,
+    "shuttleTotal": 0,
+    "otherCosts": [
+     {
+      "desc": "water",
+      "amount": 20000,
+      "paidBy": "b",
+      "forUid": null
+     },
+     {
+      "desc": "water",
+      "amount": 10000,
+      "paidBy": "b",
+      "forUid": null
+     },
+     {
+      "desc": "tape",
+      "amount": 15000,
+      "paidBy": "c",
+      "forUid": "d"
+     }
+    ],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 30000,
+      "shuttle": 0,
+      "other": 7500,
+      "dinner": 0,
+      "total": 37500
+     },
+     "b": {
+      "court": 30000,
+      "shuttle": 0,
+      "other": 7500,
+      "dinner": 0,
+      "total": 37500
+     },
+     "c": {
+      "court": 30000,
+      "shuttle": 0,
+      "other": 7500,
+      "dinner": 0,
+      "total": 37500
+     },
+     "d": {
+      "court": 30000,
+      "shuttle": 0,
+      "other": 22500,
+      "dinner": 0,
+      "total": 52500
+     }
+    },
+    "paid": {
+     "a": 120000,
+     "b": 30000,
+     "c": 15000,
+     "d": 0
+    },
+    "transfers": [
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 30000,
+      "exact": 30000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 30000
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 30000,
+      "exact": 30000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 30000
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     },
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 23000,
+      "exact": 22500,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 30000
+       }
+      ],
+      "minus": [
+       {
+        "kind": "other",
+        "label": "water",
+        "amount": 5000
+       },
+       {
+        "kind": "other",
+        "label": "water",
+        "amount": 2500
+       }
+      ],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "b",
+      "amount": 8000,
+      "exact": 7500,
+      "items": [
+       {
+        "kind": "other",
+        "label": "water",
+        "amount": 5000
+       },
+       {
+        "kind": "other",
+        "label": "water",
+        "amount": 2500
+       }
+      ],
+      "minus": [],
+      "key": "c__b"
+     },
+     {
+      "from": "d",
+      "to": "b",
+      "amount": 8000,
+      "exact": 7500,
+      "items": [
+       {
+        "kind": "other",
+        "label": "water",
+        "amount": 5000
+       },
+       {
+        "kind": "other",
+        "label": "water",
+        "amount": 2500
+       }
+      ],
+      "minus": [],
+      "key": "d__b"
+     },
+     {
+      "from": "d",
+      "to": "c",
+      "amount": 15000,
+      "exact": 15000,
+      "items": [
+       {
+        "kind": "other",
+        "label": "tape",
+        "amount": 15000
+       }
+      ],
+      "minus": [],
+      "key": "d__c"
+     }
+    ],
+    "totals": {
+     "court": 120000,
+     "shuttle": 0,
+     "other": 45000,
+     "dinner": 0,
+     "grand": 165000,
+     "gross": 165000,
+     "discount": 0
+    },
+    "received": {
+     "a": 83000,
+     "b": 16000,
+     "c": 15000
+    }
+   },
+   "rounding": [
+    {
+     "uid": "a",
+     "diff": 500
+    },
+    {
+     "uid": "b",
+     "diff": 500
+    },
+    {
+     "uid": "c",
+     "diff": -500
+    },
+    {
+     "uid": "d",
+     "diff": -500
+    }
+   ],
+   "grand": 165000,
+   "breakdowns": [
+    "🏟️ 30,000",
+    "🏟️ 30,000",
+    "🏟️ 30,000 − 🥤 water 7,500",
+    "🥤 water 7,500",
+    "🥤 water 7,500",
+    "🥤 tape 15,000"
+   ],
+   "open": [
+    "d__a",
+    "b__a",
+    "c__b",
+    "d__b",
+    "d__c"
+   ]
+  },
+  {
+   "name": "tied receivers sort by localeCompare (az before Bz) (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "x",
+     "y",
+     "Bz",
+     "az"
+    ],
+    "courtCost": 0,
+    "shuttleTotal": 0,
+    "otherCosts": [
+     {
+      "desc": "a",
+      "amount": 40000,
+      "paidBy": "Bz",
+      "forUid": null
+     },
+     {
+      "desc": "b",
+      "amount": 40000,
+      "paidBy": "az",
+      "forUid": null
+     }
+    ],
+    "dinner": null,
+    "settled": {}
+   },
+   "ledger": {
+    "shares": {
+     "x": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 20000,
+      "dinner": 0,
+      "total": 20000
+     },
+     "y": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 20000,
+      "dinner": 0,
+      "total": 20000
+     },
+     "Bz": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 20000,
+      "dinner": 0,
+      "total": 20000
+     },
+     "az": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 20000,
+      "dinner": 0,
+      "total": 20000
+     }
+    },
+    "paid": {
+     "x": 0,
+     "y": 0,
+     "Bz": 40000,
+     "az": 40000
+    },
+    "transfers": [
+     {
+      "from": "x",
+      "to": "az",
+      "amount": 10000,
+      "exact": 10000,
+      "items": [
+       {
+        "kind": "other",
+        "label": "b",
+        "amount": 10000
+       }
+      ],
+      "minus": [],
+      "key": "x__az"
+     },
+     {
+      "from": "y",
+      "to": "az",
+      "amount": 10000,
+      "exact": 10000,
+      "items": [
+       {
+        "kind": "other",
+        "label": "b",
+        "amount": 10000
+       }
+      ],
+      "minus": [],
+      "key": "y__az"
+     },
+     {
+      "from": "x",
+      "to": "Bz",
+      "amount": 10000,
+      "exact": 10000,
+      "items": [
+       {
+        "kind": "other",
+        "label": "a",
+        "amount": 10000
+       }
+      ],
+      "minus": [],
+      "key": "x__Bz"
+     },
+     {
+      "from": "y",
+      "to": "Bz",
+      "amount": 10000,
+      "exact": 10000,
+      "items": [
+       {
+        "kind": "other",
+        "label": "a",
+        "amount": 10000
+       }
+      ],
+      "minus": [],
+      "key": "y__Bz"
+     }
+    ],
+    "totals": {
+     "court": 0,
+     "shuttle": 0,
+     "other": 80000,
+     "dinner": 0,
+     "grand": 80000,
+     "gross": 80000,
+     "discount": 0
+    },
+    "received": {
+     "Bz": 20000,
+     "az": 20000
+    }
+   },
+   "rounding": [],
+   "grand": 80000,
+   "breakdowns": [
+    "🥤 b 10,000",
+    "🥤 b 10,000",
+    "🥤 a 10,000",
+    "🥤 a 10,000"
+   ],
+   "open": [
+    "y__az",
+    "x__Bz",
+    "y__Bz"
+   ]
+  },
+  {
+   "name": "mixed-case ids sort like localeCompare (roundTo 1000)",
+   "roundTo": 1000,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "uB1",
+     "ua2",
+     "Uc3",
+     "ud4",
+     "u_e5"
+    ],
+    "courtCost": 250000,
+    "shuttleTotal": 61000,
+    "otherCosts": [
+     {
+      "desc": "x",
+      "amount": 33000,
+      "paidBy": "ua2",
+      "forUid": null
+     }
+    ],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "ud4",
+    "shuttlePayer": "Uc3"
+   },
+   "ledger": {
+    "shares": {
+     "uB1": {
+      "court": 50000,
+      "shuttle": 12200,
+      "other": 6600,
+      "dinner": 0,
+      "total": 68800
+     },
+     "ua2": {
+      "court": 50000,
+      "shuttle": 12200,
+      "other": 6600,
+      "dinner": 0,
+      "total": 68800
+     },
+     "Uc3": {
+      "court": 50000,
+      "shuttle": 12200,
+      "other": 6600,
+      "dinner": 0,
+      "total": 68800
+     },
+     "ud4": {
+      "court": 50000,
+      "shuttle": 12200,
+      "other": 6600,
+      "dinner": 0,
+      "total": 68800
+     },
+     "u_e5": {
+      "court": 50000,
+      "shuttle": 12200,
+      "other": 6600,
+      "dinner": 0,
+      "total": 68800
+     }
+    },
+    "paid": {
+     "uB1": 0,
+     "ua2": 33000,
+     "Uc3": 61000,
+     "ud4": 250000,
+     "u_e5": 0
+    },
+    "transfers": [
+     {
+      "from": "uB1",
+      "to": "ud4",
+      "amount": 50000,
+      "exact": 50000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 50000
+       }
+      ],
+      "minus": [],
+      "key": "uB1__ud4"
+     },
+     {
+      "from": "u_e5",
+      "to": "ud4",
+      "amount": 50000,
+      "exact": 50000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 50000
+       }
+      ],
+      "minus": [],
+      "key": "u_e5__ud4"
+     },
+     {
+      "from": "ua2",
+      "to": "ud4",
+      "amount": 43000,
+      "exact": 43400,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 50000
+       }
+      ],
+      "minus": [
+       {
+        "kind": "other",
+        "label": "x",
+        "amount": 6600
+       }
+      ],
+      "key": "ua2__ud4"
+     },
+     {
+      "from": "Uc3",
+      "to": "ud4",
+      "amount": 38000,
+      "exact": 37800,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 50000
+       }
+      ],
+      "minus": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 12200
+       }
+      ],
+      "key": "Uc3__ud4"
+     },
+     {
+      "from": "uB1",
+      "to": "Uc3",
+      "amount": 12000,
+      "exact": 12200,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 12200
+       }
+      ],
+      "minus": [],
+      "key": "uB1__Uc3"
+     },
+     {
+      "from": "u_e5",
+      "to": "Uc3",
+      "amount": 12000,
+      "exact": 12200,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 12200
+       }
+      ],
+      "minus": [],
+      "key": "u_e5__Uc3"
+     },
+     {
+      "from": "ua2",
+      "to": "Uc3",
+      "amount": 6000,
+      "exact": 5600,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 12200
+       }
+      ],
+      "minus": [
+       {
+        "kind": "other",
+        "label": "x",
+        "amount": 6600
+       }
+      ],
+      "key": "ua2__Uc3"
+     },
+     {
+      "from": "uB1",
+      "to": "ua2",
+      "amount": 7000,
+      "exact": 6600,
+      "items": [
+       {
+        "kind": "other",
+        "label": "x",
+        "amount": 6600
+       }
+      ],
+      "minus": [],
+      "key": "uB1__ua2"
+     },
+     {
+      "from": "u_e5",
+      "to": "ua2",
+      "amount": 7000,
+      "exact": 6600,
+      "items": [
+       {
+        "kind": "other",
+        "label": "x",
+        "amount": 6600
+       }
+      ],
+      "minus": [],
+      "key": "u_e5__ua2"
+     }
+    ],
+    "totals": {
+     "court": 250000,
+     "shuttle": 61000,
+     "other": 33000,
+     "dinner": 0,
+     "grand": 344000,
+     "gross": 344000,
+     "discount": 0
+    },
+    "received": {
+     "ud4": 181000,
+     "Uc3": 30000,
+     "ua2": 14000
+    }
+   },
+   "rounding": [
+    {
+     "uid": "ua2",
+     "diff": 800
+    },
+    {
+     "uid": "uB1",
+     "diff": -200
+    },
+    {
+     "uid": "Uc3",
+     "diff": -200
+    },
+    {
+     "uid": "ud4",
+     "diff": -200
+    },
+    {
+     "uid": "u_e5",
+     "diff": -200
+    }
+   ],
+   "grand": 344000,
+   "breakdowns": [
+    "🏟️ 50,000",
+    "🏟️ 50,000",
+    "🏟️ 50,000 − 🥤 x 6,600",
+    "🏟️ 50,000 − 🪶 12,200",
+    "🪶 12,200",
+    "🪶 12,200",
+    "🪶 12,200 − 🥤 x 6,600",
+    "🥤 x 6,600",
+    "🥤 x 6,600"
+   ],
+   "open": [
+    "u_e5__ud4",
+    "ua2__ud4",
+    "Uc3__ud4",
+    "uB1__Uc3",
+    "u_e5__Uc3",
+    "ua2__Uc3",
+    "uB1__ua2",
+    "u_e5__ua2"
+   ]
+  },
+  {
+   "name": "plain court (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 200000,
+    "shuttleTotal": 0,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 50000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 50000
+     },
+     "b": {
+      "court": 50000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 50000
+     },
+     "c": {
+      "court": 50000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 50000
+     },
+     "d": {
+      "court": 50000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 50000
+     }
+    },
+    "paid": {
+     "a": 200000,
+     "b": 0,
+     "c": 0,
+     "d": 0
+    },
+    "transfers": [
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 50000,
+      "exact": 50000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 50000
+       }
+      ],
+      "minus": [],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 50000,
+      "exact": 50000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 50000
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 50000,
+      "exact": 50000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 50000
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     }
+    ],
+    "totals": {
+     "court": 200000,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 0,
+     "grand": 200000,
+     "gross": 200000,
+     "discount": 0
+    },
+    "received": {
+     "a": 150000
+    }
+   },
+   "rounding": [],
+   "grand": 200000,
+   "breakdowns": [
+    "🏟️ 50,000",
+    "🏟️ 50,000",
+    "🏟️ 50,000"
+   ],
+   "open": [
+    "c__a",
+    "d__a"
+   ]
+  },
+  {
+   "name": "court+shuttle+dinner, different payers (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 240000,
+    "shuttleTotal": 95000,
+    "otherCosts": [],
+    "dinner": {
+     "totalBill": 311000,
+     "paidBy": "c",
+     "diners": [
+      "a",
+      "c",
+      "d"
+     ]
+    },
+    "settled": {},
+    "courtPayer": "a",
+    "shuttlePayer": "b"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 60000,
+      "shuttle": 23750,
+      "other": 0,
+      "dinner": 103666.66666666667,
+      "total": 187416.6666666667
+     },
+     "b": {
+      "court": 60000,
+      "shuttle": 23750,
+      "other": 0,
+      "dinner": 0,
+      "total": 83750
+     },
+     "c": {
+      "court": 60000,
+      "shuttle": 23750,
+      "other": 0,
+      "dinner": 103666.66666666667,
+      "total": 187416.6666666667
+     },
+     "d": {
+      "court": 60000,
+      "shuttle": 23750,
+      "other": 0,
+      "dinner": 103666.66666666667,
+      "total": 187416.6666666667
+     }
+    },
+    "paid": {
+     "a": 240000,
+     "b": 95000,
+     "c": 311000,
+     "d": 0
+    },
+    "transfers": [
+     {
+      "from": "d",
+      "to": "c",
+      "amount": 103667,
+      "exact": 103666.66666666667,
+      "items": [
+       {
+        "kind": "dinner",
+        "label": "",
+        "amount": 103666.66666666667
+       }
+      ],
+      "minus": [],
+      "key": "d__c"
+     },
+     {
+      "from": "a",
+      "to": "c",
+      "amount": 43667,
+      "exact": 43666.66666666667,
+      "items": [
+       {
+        "kind": "dinner",
+        "label": "",
+        "amount": 103666.66666666667
+       }
+      ],
+      "minus": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 60000
+       }
+      ],
+      "key": "a__c"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 60000,
+      "exact": 60000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 60000
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     },
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 36250,
+      "exact": 36250,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 60000
+       }
+      ],
+      "minus": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 23750
+       }
+      ],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "b",
+      "amount": 23750,
+      "exact": 23750,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 23750
+       }
+      ],
+      "minus": [],
+      "key": "c__b"
+     },
+     {
+      "from": "d",
+      "to": "b",
+      "amount": 23750,
+      "exact": 23750,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 23750
+       }
+      ],
+      "minus": [],
+      "key": "d__b"
+     }
+    ],
+    "totals": {
+     "court": 240000,
+     "shuttle": 95000,
+     "other": 0,
+     "dinner": 311000,
+     "grand": 646000,
+     "gross": 646000,
+     "discount": 0
+    },
+    "received": {
+     "a": 96250,
+     "c": 147334,
+     "b": 47500
+    }
+   },
+   "rounding": [
+    {
+     "uid": "c",
+     "diff": 1
+    }
+   ],
+   "grand": 646000,
+   "breakdowns": [
+    "🍽️ 103,667",
+    "🍽️ 103,667 − 🏟️ 60,000",
+    "🏟️ 60,000",
+    "🏟️ 60,000 − 🪶 23,750",
+    "🪶 23,750",
+    "🪶 23,750"
+   ],
+   "open": [
+    "a__c",
+    "d__a",
+    "b__a",
+    "c__b",
+    "d__b"
+   ]
+  },
+  {
+   "name": "15% discount, uneven (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 333333,
+    "shuttleTotal": 77777,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a",
+    "shuttlePayer": "b",
+    "discount": {
+     "type": "percent",
+     "value": 15
+    }
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 70833.16114847608,
+      "shuttle": 16527.588851523924,
+      "other": 0,
+      "dinner": 0,
+      "total": 87360.75
+     },
+     "b": {
+      "court": 70833.16114847608,
+      "shuttle": 16527.588851523924,
+      "other": 0,
+      "dinner": 0,
+      "total": 87360.75
+     },
+     "c": {
+      "court": 70833.16114847608,
+      "shuttle": 16527.588851523924,
+      "other": 0,
+      "dinner": 0,
+      "total": 87360.75
+     },
+     "d": {
+      "court": 70833.16114847608,
+      "shuttle": 16527.588851523924,
+      "other": 0,
+      "dinner": 0,
+      "total": 87360.75
+     }
+    },
+    "paid": {
+     "a": 283332.6445939043,
+     "b": 66110.3554060957,
+     "c": 0,
+     "d": 0
+    },
+    "transfers": [
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 70833,
+      "exact": 70833.16114847608,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 70833.16114847608
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 70833,
+      "exact": 70833.16114847608,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 70833.16114847608
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     },
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 54306,
+      "exact": 54305.57229695216,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 70833.16114847608
+       }
+      ],
+      "minus": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 16527.588851523924
+       }
+      ],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "b",
+      "amount": 16528,
+      "exact": 16527.588851523924,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 16527.588851523924
+       }
+      ],
+      "minus": [],
+      "key": "c__b"
+     },
+     {
+      "from": "d",
+      "to": "b",
+      "amount": 16528,
+      "exact": 16527.588851523924,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 16527.588851523924
+       }
+      ],
+      "minus": [],
+      "key": "d__b"
+     }
+    ],
+    "totals": {
+     "court": 283332.6445939043,
+     "shuttle": 66110.3554060957,
+     "other": 0,
+     "dinner": 0,
+     "grand": 349443,
+     "gross": 411110,
+     "discount": 61667
+    },
+    "received": {
+     "a": 195972,
+     "b": 33056
+    }
+   },
+   "rounding": [],
+   "grand": 349443,
+   "breakdowns": [
+    "🏟️ 70,833",
+    "🏟️ 70,833",
+    "🏟️ 70,833 − 🪶 16,528",
+    "🪶 16,528",
+    "🪶 16,528"
+   ],
+   "open": [
+    "d__a",
+    "b__a",
+    "c__b",
+    "d__b"
+   ]
+  },
+  {
+   "name": "discount bigger than the bill (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 100000,
+    "shuttleTotal": 0,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a",
+    "discount": {
+     "type": "amount",
+     "value": 500000
+    }
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "b": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "c": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "d": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     }
+    },
+    "paid": {
+     "a": 0,
+     "b": 0,
+     "c": 0,
+     "d": 0
+    },
+    "transfers": [],
+    "totals": {
+     "court": 0,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 0,
+     "grand": 0,
+     "gross": 100000,
+     "discount": 100000
+    },
+    "received": {}
+   },
+   "rounding": [],
+   "grand": 0,
+   "breakdowns": [],
+   "open": []
+  },
+  {
+   "name": "discount on zero (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 0,
+    "shuttleTotal": 0,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "discount": {
+     "type": "percent",
+     "value": 20
+    }
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "b": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "c": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "d": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     }
+    },
+    "paid": {
+     "a": 0,
+     "b": 0,
+     "c": 0,
+     "d": 0
+    },
+    "transfers": [],
+    "totals": {
+     "court": 0,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 0,
+     "grand": 0,
+     "gross": 0,
+     "discount": 0
+    },
+    "received": {}
+   },
+   "rounding": [],
+   "grand": 0,
+   "breakdowns": [],
+   "open": []
+  },
+  {
+   "name": "payer not playing (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 300000,
+    "shuttleTotal": 0,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "ghost"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 75000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 75000
+     },
+     "b": {
+      "court": 75000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 75000
+     },
+     "c": {
+      "court": 75000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 75000
+     },
+     "d": {
+      "court": 75000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 75000
+     },
+     "ghost": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     }
+    },
+    "paid": {
+     "a": 0,
+     "b": 0,
+     "c": 0,
+     "d": 0,
+     "ghost": 300000
+    },
+    "transfers": [
+     {
+      "from": "a",
+      "to": "ghost",
+      "amount": 75000,
+      "exact": 75000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 75000
+       }
+      ],
+      "minus": [],
+      "key": "a__ghost"
+     },
+     {
+      "from": "b",
+      "to": "ghost",
+      "amount": 75000,
+      "exact": 75000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 75000
+       }
+      ],
+      "minus": [],
+      "key": "b__ghost"
+     },
+     {
+      "from": "c",
+      "to": "ghost",
+      "amount": 75000,
+      "exact": 75000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 75000
+       }
+      ],
+      "minus": [],
+      "key": "c__ghost"
+     },
+     {
+      "from": "d",
+      "to": "ghost",
+      "amount": 75000,
+      "exact": 75000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 75000
+       }
+      ],
+      "minus": [],
+      "key": "d__ghost"
+     }
+    ],
+    "totals": {
+     "court": 300000,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 0,
+     "grand": 300000,
+     "gross": 300000,
+     "discount": 0
+    },
+    "received": {
+     "ghost": 300000
+    }
+   },
+   "rounding": [],
+   "grand": 300000,
+   "breakdowns": [
+    "🏟️ 75,000",
+    "🏟️ 75,000",
+    "🏟️ 75,000",
+    "🏟️ 75,000"
+   ],
+   "open": [
+    "b__ghost",
+    "c__ghost",
+    "d__ghost"
+   ]
+  },
+  {
+   "name": "other cost for a non-player (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 100000,
+    "shuttleTotal": 0,
+    "otherCosts": [
+     {
+      "desc": "water",
+      "amount": 40000,
+      "paidBy": "b",
+      "forUid": "f"
+     }
+    ],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "b": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "c": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "d": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "f": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 40000,
+      "dinner": 0,
+      "total": 40000
+     }
+    },
+    "paid": {
+     "a": 100000,
+     "b": 40000,
+     "c": 0,
+     "d": 0,
+     "f": 0
+    },
+    "transfers": [
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     },
+     {
+      "from": "f",
+      "to": "b",
+      "amount": 40000,
+      "exact": 40000,
+      "items": [
+       {
+        "kind": "other",
+        "label": "water",
+        "amount": 40000
+       }
+      ],
+      "minus": [],
+      "key": "f__b"
+     }
+    ],
+    "totals": {
+     "court": 100000,
+     "shuttle": 0,
+     "other": 40000,
+     "dinner": 0,
+     "grand": 140000,
+     "gross": 140000,
+     "discount": 0
+    },
+    "received": {
+     "a": 75000,
+     "b": 40000
+    }
+   },
+   "rounding": [],
+   "grand": 140000,
+   "breakdowns": [
+    "🏟️ 25,000",
+    "🏟️ 25,000",
+    "🏟️ 25,000",
+    "🥤 water 40,000"
+   ],
+   "open": [
+    "c__a",
+    "d__a",
+    "f__b"
+   ]
+  },
+  {
+   "name": "diner not in players (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 100000,
+    "shuttleTotal": 0,
+    "otherCosts": [],
+    "dinner": {
+     "totalBill": 200000,
+     "paidBy": "a",
+     "diners": [
+      "a",
+      "e"
+     ]
+    },
+    "settled": {},
+    "courtPayer": "a"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 100000,
+      "total": 125000
+     },
+     "b": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "c": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "d": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "e": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 100000,
+      "total": 100000
+     }
+    },
+    "paid": {
+     "a": 300000,
+     "b": 0,
+     "c": 0,
+     "d": 0,
+     "e": 0
+    },
+    "transfers": [
+     {
+      "from": "e",
+      "to": "a",
+      "amount": 100000,
+      "exact": 100000,
+      "items": [
+       {
+        "kind": "dinner",
+        "label": "",
+        "amount": 100000
+       }
+      ],
+      "minus": [],
+      "key": "e__a"
+     },
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     }
+    ],
+    "totals": {
+     "court": 100000,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 200000,
+     "grand": 300000,
+     "gross": 300000,
+     "discount": 0
+    },
+    "received": {
+     "a": 175000
+    }
+   },
+   "rounding": [],
+   "grand": 300000,
+   "breakdowns": [
+    "🍽️ 100,000",
+    "🏟️ 25,000",
+    "🏟️ 25,000",
+    "🏟️ 25,000"
+   ],
+   "open": [
+    "b__a",
+    "c__a",
+    "d__a"
+   ]
+  },
+  {
+   "name": "two-way netting (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b"
+    ],
+    "courtCost": 200000,
+    "shuttleTotal": 190000,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a",
+    "shuttlePayer": "b"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 100000,
+      "shuttle": 95000,
+      "other": 0,
+      "dinner": 0,
+      "total": 195000
+     },
+     "b": {
+      "court": 100000,
+      "shuttle": 95000,
+      "other": 0,
+      "dinner": 0,
+      "total": 195000
+     }
+    },
+    "paid": {
+     "a": 200000,
+     "b": 190000
+    },
+    "transfers": [
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 5000,
+      "exact": 5000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 100000
+       }
+      ],
+      "minus": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 95000
+       }
+      ],
+      "key": "b__a"
+     }
+    ],
+    "totals": {
+     "court": 200000,
+     "shuttle": 190000,
+     "other": 0,
+     "dinner": 0,
+     "grand": 390000,
+     "gross": 390000,
+     "discount": 0
+    },
+    "received": {
+     "a": 5000
+    }
+   },
+   "rounding": [],
+   "grand": 390000,
+   "breakdowns": [
+    "🏟️ 100,000 − 🪶 95,000"
+   ],
+   "open": []
+  },
+  {
+   "name": "7 players, thirds (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "ghost"
+    ],
+    "courtCost": 100001,
+    "shuttleTotal": 99999,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a",
+    "shuttlePayer": "b"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 14285.857142857143,
+      "shuttle": 14285.57142857143,
+      "other": 0,
+      "dinner": 0,
+      "total": 28571.428571428572
+     },
+     "b": {
+      "court": 14285.857142857143,
+      "shuttle": 14285.57142857143,
+      "other": 0,
+      "dinner": 0,
+      "total": 28571.428571428572
+     },
+     "c": {
+      "court": 14285.857142857143,
+      "shuttle": 14285.57142857143,
+      "other": 0,
+      "dinner": 0,
+      "total": 28571.428571428572
+     },
+     "d": {
+      "court": 14285.857142857143,
+      "shuttle": 14285.57142857143,
+      "other": 0,
+      "dinner": 0,
+      "total": 28571.428571428572
+     },
+     "e": {
+      "court": 14285.857142857143,
+      "shuttle": 14285.57142857143,
+      "other": 0,
+      "dinner": 0,
+      "total": 28571.428571428572
+     },
+     "f": {
+      "court": 14285.857142857143,
+      "shuttle": 14285.57142857143,
+      "other": 0,
+      "dinner": 0,
+      "total": 28571.428571428572
+     },
+     "ghost": {
+      "court": 14285.857142857143,
+      "shuttle": 14285.57142857143,
+      "other": 0,
+      "dinner": 0,
+      "total": 28571.428571428572
+     }
+    },
+    "paid": {
+     "a": 100001,
+     "b": 99999,
+     "c": 0,
+     "d": 0,
+     "e": 0,
+     "f": 0,
+     "ghost": 0
+    },
+    "transfers": [
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 14286,
+      "exact": 14285.857142857143,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 14285.857142857143
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 14286,
+      "exact": 14285.857142857143,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 14285.857142857143
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     },
+     {
+      "from": "e",
+      "to": "a",
+      "amount": 14286,
+      "exact": 14285.857142857143,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 14285.857142857143
+       }
+      ],
+      "minus": [],
+      "key": "e__a"
+     },
+     {
+      "from": "f",
+      "to": "a",
+      "amount": 14286,
+      "exact": 14285.857142857143,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 14285.857142857143
+       }
+      ],
+      "minus": [],
+      "key": "f__a"
+     },
+     {
+      "from": "ghost",
+      "to": "a",
+      "amount": 14286,
+      "exact": 14285.857142857143,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 14285.857142857143
+       }
+      ],
+      "minus": [],
+      "key": "ghost__a"
+     },
+     {
+      "from": "c",
+      "to": "b",
+      "amount": 14286,
+      "exact": 14285.57142857143,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 14285.57142857143
+       }
+      ],
+      "minus": [],
+      "key": "c__b"
+     },
+     {
+      "from": "d",
+      "to": "b",
+      "amount": 14286,
+      "exact": 14285.57142857143,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 14285.57142857143
+       }
+      ],
+      "minus": [],
+      "key": "d__b"
+     },
+     {
+      "from": "e",
+      "to": "b",
+      "amount": 14286,
+      "exact": 14285.57142857143,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 14285.57142857143
+       }
+      ],
+      "minus": [],
+      "key": "e__b"
+     },
+     {
+      "from": "f",
+      "to": "b",
+      "amount": 14286,
+      "exact": 14285.57142857143,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 14285.57142857143
+       }
+      ],
+      "minus": [],
+      "key": "f__b"
+     },
+     {
+      "from": "ghost",
+      "to": "b",
+      "amount": 14286,
+      "exact": 14285.57142857143,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 14285.57142857143
+       }
+      ],
+      "minus": [],
+      "key": "ghost__b"
+     }
+    ],
+    "totals": {
+     "court": 100001,
+     "shuttle": 99999,
+     "other": 0,
+     "dinner": 0,
+     "grand": 200000,
+     "gross": 200000,
+     "discount": 0
+    },
+    "received": {
+     "a": 71430,
+     "b": 71430
+    }
+   },
+   "rounding": [
+    {
+     "uid": "b",
+     "diff": 2
+    },
+    {
+     "uid": "c",
+     "diff": -1
+    },
+    {
+     "uid": "d",
+     "diff": -1
+    },
+    {
+     "uid": "e",
+     "diff": -1
+    },
+    {
+     "uid": "f",
+     "diff": -1
+    },
+    {
+     "uid": "ghost",
+     "diff": -1
+    }
+   ],
+   "grand": 200000,
+   "breakdowns": [
+    "🏟️ 14,286",
+    "🏟️ 14,286",
+    "🏟️ 14,286",
+    "🏟️ 14,286",
+    "🏟️ 14,286",
+    "🪶 14,286",
+    "🪶 14,286",
+    "🪶 14,286",
+    "🪶 14,286",
+    "🪶 14,286"
+   ],
+   "open": [
+    "d__a",
+    "e__a",
+    "f__a",
+    "ghost__a",
+    "c__b",
+    "d__b",
+    "e__b",
+    "f__b",
+    "ghost__b"
+   ]
+  },
+  {
+   "name": "drink for one, bought by that one (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 100000,
+    "shuttleTotal": 0,
+    "otherCosts": [
+     {
+      "desc": "drink",
+      "amount": 25000,
+      "paidBy": "b",
+      "forUid": "b"
+     }
+    ],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "b": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 25000,
+      "dinner": 0,
+      "total": 50000
+     },
+     "c": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "d": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     }
+    },
+    "paid": {
+     "a": 100000,
+     "b": 25000,
+     "c": 0,
+     "d": 0
+    },
+    "transfers": [
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     }
+    ],
+    "totals": {
+     "court": 100000,
+     "shuttle": 0,
+     "other": 25000,
+     "dinner": 0,
+     "grand": 125000,
+     "gross": 125000,
+     "discount": 0
+    },
+    "received": {
+     "a": 75000
+    }
+   },
+   "rounding": [],
+   "grand": 125000,
+   "breakdowns": [
+    "🏟️ 25,000",
+    "🏟️ 25,000",
+    "🏟️ 25,000"
+   ],
+   "open": [
+    "c__a",
+    "d__a"
+   ]
+  },
+  {
+   "name": "dinner without diners is left out (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 100000,
+    "shuttleTotal": 0,
+    "otherCosts": [],
+    "dinner": {
+     "totalBill": 200000,
+     "paidBy": "a",
+     "diners": []
+    },
+    "settled": {},
+    "courtPayer": "a"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "b": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "c": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     },
+     "d": {
+      "court": 25000,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 25000
+     }
+    },
+    "paid": {
+     "a": 100000,
+     "b": 0,
+     "c": 0,
+     "d": 0
+    },
+    "transfers": [
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 25000,
+      "exact": 25000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 25000
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     }
+    ],
+    "totals": {
+     "court": 100000,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 0,
+     "grand": 100000,
+     "gross": 100000,
+     "discount": 0
+    },
+    "received": {
+     "a": 75000
+    }
+   },
+   "rounding": [],
+   "grand": 100000,
+   "breakdowns": [
+    "🏟️ 25,000",
+    "🏟️ 25,000",
+    "🏟️ 25,000"
+   ],
+   "open": [
+    "c__a",
+    "d__a"
+   ]
+  },
+  {
+   "name": "no players (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [],
+    "courtCost": 100000,
+    "shuttleTotal": 0,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a"
+   },
+   "ledger": {
+    "shares": {},
+    "paid": {},
+    "transfers": [],
+    "totals": {
+     "court": 0,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 0,
+     "grand": 0,
+     "gross": 100000,
+     "discount": 0
+    },
+    "received": {}
+   },
+   "rounding": [],
+   "grand": 0,
+   "breakdowns": [],
+   "open": []
+  },
+  {
+   "name": "percent discount over 100 is capped (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 90000,
+    "shuttleTotal": 30000,
+    "otherCosts": [],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a",
+    "shuttlePayer": "b",
+    "discount": {
+     "type": "percent",
+     "value": 140
+    }
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "b": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "c": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     },
+     "d": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 0,
+      "dinner": 0,
+      "total": 0
+     }
+    },
+    "paid": {
+     "a": 0,
+     "b": 0,
+     "c": 0,
+     "d": 0
+    },
+    "transfers": [],
+    "totals": {
+     "court": 0,
+     "shuttle": 0,
+     "other": 0,
+     "dinner": 0,
+     "grand": 0,
+     "gross": 120000,
+     "discount": 120000
+    },
+    "received": {}
+   },
+   "rounding": [],
+   "grand": 0,
+   "breakdowns": [],
+   "open": []
+  },
+  {
+   "name": "two other costs same label merge in the breakdown (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "courtCost": 120000,
+    "shuttleTotal": 0,
+    "otherCosts": [
+     {
+      "desc": "water",
+      "amount": 20000,
+      "paidBy": "b",
+      "forUid": null
+     },
+     {
+      "desc": "water",
+      "amount": 10000,
+      "paidBy": "b",
+      "forUid": null
+     },
+     {
+      "desc": "tape",
+      "amount": 15000,
+      "paidBy": "c",
+      "forUid": "d"
+     }
+    ],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "a"
+   },
+   "ledger": {
+    "shares": {
+     "a": {
+      "court": 30000,
+      "shuttle": 0,
+      "other": 7500,
+      "dinner": 0,
+      "total": 37500
+     },
+     "b": {
+      "court": 30000,
+      "shuttle": 0,
+      "other": 7500,
+      "dinner": 0,
+      "total": 37500
+     },
+     "c": {
+      "court": 30000,
+      "shuttle": 0,
+      "other": 7500,
+      "dinner": 0,
+      "total": 37500
+     },
+     "d": {
+      "court": 30000,
+      "shuttle": 0,
+      "other": 22500,
+      "dinner": 0,
+      "total": 52500
+     }
+    },
+    "paid": {
+     "a": 120000,
+     "b": 30000,
+     "c": 15000,
+     "d": 0
+    },
+    "transfers": [
+     {
+      "from": "c",
+      "to": "a",
+      "amount": 30000,
+      "exact": 30000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 30000
+       }
+      ],
+      "minus": [],
+      "key": "c__a"
+     },
+     {
+      "from": "d",
+      "to": "a",
+      "amount": 30000,
+      "exact": 30000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 30000
+       }
+      ],
+      "minus": [],
+      "key": "d__a"
+     },
+     {
+      "from": "b",
+      "to": "a",
+      "amount": 22500,
+      "exact": 22500,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 30000
+       }
+      ],
+      "minus": [
+       {
+        "kind": "other",
+        "label": "water",
+        "amount": 5000
+       },
+       {
+        "kind": "other",
+        "label": "water",
+        "amount": 2500
+       }
+      ],
+      "key": "b__a"
+     },
+     {
+      "from": "c",
+      "to": "b",
+      "amount": 7500,
+      "exact": 7500,
+      "items": [
+       {
+        "kind": "other",
+        "label": "water",
+        "amount": 5000
+       },
+       {
+        "kind": "other",
+        "label": "water",
+        "amount": 2500
+       }
+      ],
+      "minus": [],
+      "key": "c__b"
+     },
+     {
+      "from": "d",
+      "to": "b",
+      "amount": 7500,
+      "exact": 7500,
+      "items": [
+       {
+        "kind": "other",
+        "label": "water",
+        "amount": 5000
+       },
+       {
+        "kind": "other",
+        "label": "water",
+        "amount": 2500
+       }
+      ],
+      "minus": [],
+      "key": "d__b"
+     },
+     {
+      "from": "d",
+      "to": "c",
+      "amount": 15000,
+      "exact": 15000,
+      "items": [
+       {
+        "kind": "other",
+        "label": "tape",
+        "amount": 15000
+       }
+      ],
+      "minus": [],
+      "key": "d__c"
+     }
+    ],
+    "totals": {
+     "court": 120000,
+     "shuttle": 0,
+     "other": 45000,
+     "dinner": 0,
+     "grand": 165000,
+     "gross": 165000,
+     "discount": 0
+    },
+    "received": {
+     "a": 82500,
+     "b": 15000,
+     "c": 15000
+    }
+   },
+   "rounding": [],
+   "grand": 165000,
+   "breakdowns": [
+    "🏟️ 30,000",
+    "🏟️ 30,000",
+    "🏟️ 30,000 − 🥤 water 7,500",
+    "🥤 water 7,500",
+    "🥤 water 7,500",
+    "🥤 tape 15,000"
+   ],
+   "open": [
+    "d__a",
+    "b__a",
+    "c__b",
+    "d__b",
+    "d__c"
+   ]
+  },
+  {
+   "name": "tied receivers sort by localeCompare (az before Bz) (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "x",
+     "y",
+     "Bz",
+     "az"
+    ],
+    "courtCost": 0,
+    "shuttleTotal": 0,
+    "otherCosts": [
+     {
+      "desc": "a",
+      "amount": 40000,
+      "paidBy": "Bz",
+      "forUid": null
+     },
+     {
+      "desc": "b",
+      "amount": 40000,
+      "paidBy": "az",
+      "forUid": null
+     }
+    ],
+    "dinner": null,
+    "settled": {}
+   },
+   "ledger": {
+    "shares": {
+     "x": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 20000,
+      "dinner": 0,
+      "total": 20000
+     },
+     "y": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 20000,
+      "dinner": 0,
+      "total": 20000
+     },
+     "Bz": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 20000,
+      "dinner": 0,
+      "total": 20000
+     },
+     "az": {
+      "court": 0,
+      "shuttle": 0,
+      "other": 20000,
+      "dinner": 0,
+      "total": 20000
+     }
+    },
+    "paid": {
+     "x": 0,
+     "y": 0,
+     "Bz": 40000,
+     "az": 40000
+    },
+    "transfers": [
+     {
+      "from": "x",
+      "to": "az",
+      "amount": 10000,
+      "exact": 10000,
+      "items": [
+       {
+        "kind": "other",
+        "label": "b",
+        "amount": 10000
+       }
+      ],
+      "minus": [],
+      "key": "x__az"
+     },
+     {
+      "from": "y",
+      "to": "az",
+      "amount": 10000,
+      "exact": 10000,
+      "items": [
+       {
+        "kind": "other",
+        "label": "b",
+        "amount": 10000
+       }
+      ],
+      "minus": [],
+      "key": "y__az"
+     },
+     {
+      "from": "x",
+      "to": "Bz",
+      "amount": 10000,
+      "exact": 10000,
+      "items": [
+       {
+        "kind": "other",
+        "label": "a",
+        "amount": 10000
+       }
+      ],
+      "minus": [],
+      "key": "x__Bz"
+     },
+     {
+      "from": "y",
+      "to": "Bz",
+      "amount": 10000,
+      "exact": 10000,
+      "items": [
+       {
+        "kind": "other",
+        "label": "a",
+        "amount": 10000
+       }
+      ],
+      "minus": [],
+      "key": "y__Bz"
+     }
+    ],
+    "totals": {
+     "court": 0,
+     "shuttle": 0,
+     "other": 80000,
+     "dinner": 0,
+     "grand": 80000,
+     "gross": 80000,
+     "discount": 0
+    },
+    "received": {
+     "Bz": 20000,
+     "az": 20000
+    }
+   },
+   "rounding": [],
+   "grand": 80000,
+   "breakdowns": [
+    "🥤 b 10,000",
+    "🥤 b 10,000",
+    "🥤 a 10,000",
+    "🥤 a 10,000"
+   ],
+   "open": [
+    "y__az",
+    "x__Bz",
+    "y__Bz"
+   ]
+  },
+  {
+   "name": "mixed-case ids sort like localeCompare (roundTo 1)",
+   "roundTo": 1,
+   "session": {
+    "id": "s",
+    "date": "2026-10-01",
+    "time": "17:00",
+    "duration": 2,
+    "calculated": true,
+    "groupId": "g",
+    "players": [
+     "uB1",
+     "ua2",
+     "Uc3",
+     "ud4",
+     "u_e5"
+    ],
+    "courtCost": 250000,
+    "shuttleTotal": 61000,
+    "otherCosts": [
+     {
+      "desc": "x",
+      "amount": 33000,
+      "paidBy": "ua2",
+      "forUid": null
+     }
+    ],
+    "dinner": null,
+    "settled": {},
+    "courtPayer": "ud4",
+    "shuttlePayer": "Uc3"
+   },
+   "ledger": {
+    "shares": {
+     "uB1": {
+      "court": 50000,
+      "shuttle": 12200,
+      "other": 6600,
+      "dinner": 0,
+      "total": 68800
+     },
+     "ua2": {
+      "court": 50000,
+      "shuttle": 12200,
+      "other": 6600,
+      "dinner": 0,
+      "total": 68800
+     },
+     "Uc3": {
+      "court": 50000,
+      "shuttle": 12200,
+      "other": 6600,
+      "dinner": 0,
+      "total": 68800
+     },
+     "ud4": {
+      "court": 50000,
+      "shuttle": 12200,
+      "other": 6600,
+      "dinner": 0,
+      "total": 68800
+     },
+     "u_e5": {
+      "court": 50000,
+      "shuttle": 12200,
+      "other": 6600,
+      "dinner": 0,
+      "total": 68800
+     }
+    },
+    "paid": {
+     "uB1": 0,
+     "ua2": 33000,
+     "Uc3": 61000,
+     "ud4": 250000,
+     "u_e5": 0
+    },
+    "transfers": [
+     {
+      "from": "uB1",
+      "to": "ud4",
+      "amount": 50000,
+      "exact": 50000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 50000
+       }
+      ],
+      "minus": [],
+      "key": "uB1__ud4"
+     },
+     {
+      "from": "u_e5",
+      "to": "ud4",
+      "amount": 50000,
+      "exact": 50000,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 50000
+       }
+      ],
+      "minus": [],
+      "key": "u_e5__ud4"
+     },
+     {
+      "from": "ua2",
+      "to": "ud4",
+      "amount": 43400,
+      "exact": 43400,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 50000
+       }
+      ],
+      "minus": [
+       {
+        "kind": "other",
+        "label": "x",
+        "amount": 6600
+       }
+      ],
+      "key": "ua2__ud4"
+     },
+     {
+      "from": "Uc3",
+      "to": "ud4",
+      "amount": 37800,
+      "exact": 37800,
+      "items": [
+       {
+        "kind": "court",
+        "label": "",
+        "amount": 50000
+       }
+      ],
+      "minus": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 12200
+       }
+      ],
+      "key": "Uc3__ud4"
+     },
+     {
+      "from": "uB1",
+      "to": "Uc3",
+      "amount": 12200,
+      "exact": 12200,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 12200
+       }
+      ],
+      "minus": [],
+      "key": "uB1__Uc3"
+     },
+     {
+      "from": "u_e5",
+      "to": "Uc3",
+      "amount": 12200,
+      "exact": 12200,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 12200
+       }
+      ],
+      "minus": [],
+      "key": "u_e5__Uc3"
+     },
+     {
+      "from": "ua2",
+      "to": "Uc3",
+      "amount": 5600,
+      "exact": 5600,
+      "items": [
+       {
+        "kind": "shuttle",
+        "label": "",
+        "amount": 12200
+       }
+      ],
+      "minus": [
+       {
+        "kind": "other",
+        "label": "x",
+        "amount": 6600
+       }
+      ],
+      "key": "ua2__Uc3"
+     },
+     {
+      "from": "uB1",
+      "to": "ua2",
+      "amount": 6600,
+      "exact": 6600,
+      "items": [
+       {
+        "kind": "other",
+        "label": "x",
+        "amount": 6600
+       }
+      ],
+      "minus": [],
+      "key": "uB1__ua2"
+     },
+     {
+      "from": "u_e5",
+      "to": "ua2",
+      "amount": 6600,
+      "exact": 6600,
+      "items": [
+       {
+        "kind": "other",
+        "label": "x",
+        "amount": 6600
+       }
+      ],
+      "minus": [],
+      "key": "u_e5__ua2"
+     }
+    ],
+    "totals": {
+     "court": 250000,
+     "shuttle": 61000,
+     "other": 33000,
+     "dinner": 0,
+     "grand": 344000,
+     "gross": 344000,
+     "discount": 0
+    },
+    "received": {
+     "ud4": 181200,
+     "Uc3": 30000,
+     "ua2": 13200
+    }
+   },
+   "rounding": [],
+   "grand": 344000,
+   "breakdowns": [
+    "🏟️ 50,000",
+    "🏟️ 50,000",
+    "🏟️ 50,000 − 🥤 x 6,600",
+    "🏟️ 50,000 − 🪶 12,200",
+    "🪶 12,200",
+    "🪶 12,200",
+    "🪶 12,200 − 🥤 x 6,600",
+    "🥤 x 6,600",
+    "🥤 x 6,600"
+   ],
+   "open": [
+    "u_e5__ud4",
+    "ua2__ud4",
+    "Uc3__ud4",
+    "uB1__Uc3",
+    "u_e5__Uc3",
+    "ua2__Uc3",
+    "uB1__ua2",
+    "u_e5__ua2"
+   ]
+  }
+ ],
+ "courtCost": [
+  {
+   "input": {
+    "court": {
+     "price": 100000,
+     "priceBands": []
+    },
+    "time": "17:00",
+    "duration": 2
+   },
+   "result": {
+    "cost": 200000,
+    "parts": null
+   }
+  },
+  {
+   "input": {
+    "court": {
+     "price": 100000,
+     "priceBands": [
+      {
+       "from": "18:00",
+       "to": "21:00",
+       "price": 150000
+      }
+     ]
+    },
+    "time": "17:00",
+    "duration": 2
+   },
+   "result": {
+    "cost": 250000,
+    "parts": [
+     {
+      "from": "17:00",
+      "to": "18:00",
+      "hours": 1,
+      "rate": 100000
+     },
+     {
+      "from": "18:00",
+      "to": "19:00",
+      "hours": 1,
+      "rate": 150000
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "court": {
+     "price": 100000,
+     "priceBands": [
+      {
+       "from": "18:00",
+       "to": "21:00",
+       "price": 150000
+      },
+      {
+       "from": "21:00",
+       "to": "23:00",
+       "price": 120000
+      }
+     ]
+    },
+    "time": "17:30",
+    "duration": 3.5
+   },
+   "result": {
+    "cost": 500000,
+    "parts": [
+     {
+      "from": "17:30",
+      "to": "18:00",
+      "hours": 0.5,
+      "rate": 100000
+     },
+     {
+      "from": "18:00",
+      "to": "21:00",
+      "hours": 3,
+      "rate": 150000
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "court": {
+     "price": 80000,
+     "priceBands": [
+      {
+       "from": "22:00",
+       "to": "02:00",
+       "price": 200000
+      }
+     ]
+    },
+    "time": "21:00",
+    "duration": 3
+   },
+   "result": {
+    "cost": 480000,
+    "parts": [
+     {
+      "from": "21:00",
+      "to": "22:00",
+      "hours": 1,
+      "rate": 80000
+     },
+     {
+      "from": "22:00",
+      "to": "00:00",
+      "hours": 2,
+      "rate": 200000
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "court": {
+     "price": 80000,
+     "priceBands": [
+      {
+       "from": "06:00",
+       "to": "09:00",
+       "price": 50000
+      }
+     ]
+    },
+    "time": "",
+    "duration": 2
+   },
+   "result": {
+    "cost": 160000,
+    "parts": null
+   }
+  },
+  {
+   "input": {
+    "court": {
+     "price": 80000,
+     "priceBands": [
+      {
+       "from": "06:00",
+       "to": "09:00",
+       "price": 50000
+      }
+     ]
+    },
+    "time": "07:00",
+    "duration": 0
+   },
+   "result": {
+    "cost": 0,
+    "parts": null
+   }
+  },
+  {
+   "input": {
+    "court": null,
+    "time": "07:00",
+    "duration": 2
+   },
+   "result": {
+    "cost": 0,
+    "parts": null
+   }
+  }
+ ],
+ "discount": [
+  {
+   "discount": {
+    "type": "amount",
+    "value": 5000
+   },
+   "gross": 20000,
+   "result": 5000
+  },
+  {
+   "discount": {
+    "type": "percent",
+    "value": 10
+   },
+   "gross": 99999,
+   "result": 10000
+  },
+  {
+   "discount": {
+    "type": "percent",
+    "value": 250
+   },
+   "gross": 1000,
+   "result": 1000
+  },
+  {
+   "discount": null,
+   "gross": 500,
+   "result": 0
+  },
+  {
+   "discount": {
+    "type": "amount",
+    "value": -5
+   },
+   "gross": 100,
+   "result": 0
+  },
+  {
+   "discount": {
+    "type": "amount",
+    "value": 1000
+   },
+   "gross": 0,
+   "result": 0
+  }
+ ]
+}

@@ -1,0 +1,6448 @@
+{
+ "source": "js/stats-core.js",
+ "version": "v288",
+ "cases": [
+  {
+   "name": "stats-core.test data",
+   "today": "2026-10-18",
+   "matches": [
+    {
+     "id": "2025-03-01_mejohn_0",
+     "date": "2025-03-01",
+     "teamA": [
+      "me",
+      "john"
+     ],
+     "teamB": [
+      "al",
+      "bo"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2025-03-02_mejohn_1",
+     "date": "2025-03-02",
+     "teamA": [
+      "me",
+      "john"
+     ],
+     "teamB": [
+      "al",
+      "bo"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2025-03-03_mejohn_2",
+     "date": "2025-03-03",
+     "teamA": [
+      "me",
+      "john"
+     ],
+     "teamB": [
+      "al",
+      "bo"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-09-10_miketon_0",
+     "date": "2026-09-10",
+     "teamA": [
+      "mike",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "cy"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-09-11_miketon_1",
+     "date": "2026-09-11",
+     "teamA": [
+      "mike",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "cy"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-09-12_miketon_2",
+     "date": "2026-09-12",
+     "teamA": [
+      "mike",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "cy"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-09-13_miketon_3",
+     "date": "2026-09-13",
+     "teamA": [
+      "mike",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "cy"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-09-14_miketon_4",
+     "date": "2026-09-14",
+     "teamA": [
+      "mike",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "cy"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-09-15_miketon_5",
+     "date": "2026-09-15",
+     "teamA": [
+      "mike",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "cy"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-09-16_miketon_6",
+     "date": "2026-09-16",
+     "teamA": [
+      "mike",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "cy"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-09-17_miketon_7",
+     "date": "2026-09-17",
+     "teamA": [
+      "mike",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "cy"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-10-01_meton_0",
+     "date": "2026-10-01",
+     "teamA": [
+      "me",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "bo"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-10-02_meton_1",
+     "date": "2026-10-02",
+     "teamA": [
+      "me",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "bo"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-10-03_meton_2",
+     "date": "2026-10-03",
+     "teamA": [
+      "me",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "bo"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-10-04_meton_3",
+     "date": "2026-10-04",
+     "teamA": [
+      "me",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "bo"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-10-05_meton_4",
+     "date": "2026-10-05",
+     "teamA": [
+      "me",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "bo"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-10-06_meton_5",
+     "date": "2026-10-06",
+     "teamA": [
+      "me",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "bo"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-10-07_meton_6",
+     "date": "2026-10-07",
+     "teamA": [
+      "me",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "bo"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-10-08_meton_7",
+     "date": "2026-10-08",
+     "teamA": [
+      "me",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "bo"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-10-09_meton_8",
+     "date": "2026-10-09",
+     "teamA": [
+      "me",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "bo"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "2026-10-10_meton_0",
+     "date": "2026-10-10",
+     "teamA": [
+      "me",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "bo"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 10,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "2026-10-11_meton_1",
+     "date": "2026-10-11",
+     "teamA": [
+      "me",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "bo"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 10,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "2026-10-12_meton_2",
+     "date": "2026-10-12",
+     "teamA": [
+      "me",
+      "ton"
+     ],
+     "teamB": [
+      "al",
+      "bo"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 10,
+       "b": 21
+      }
+     ]
+    }
+   ],
+   "perPlayer": {
+    "me": {
+     "all": {
+      "played": 15,
+      "decided": 15,
+      "wins": 12,
+      "losses": 3,
+      "winRate": 80,
+      "streakNow": -3,
+      "streakBest": 12,
+      "pts": 99,
+      "rank": 2,
+      "best": {
+       "uid": "ton",
+       "n": 12,
+       "w": 9,
+       "l": 3,
+       "rate": 0.75
+      },
+      "worst": null,
+      "partners": [
+       {
+        "uid": "john",
+        "n": 3,
+        "w": 3,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "ton",
+        "n": 12,
+        "w": 9,
+        "l": 3,
+        "rate": 0.75
+       }
+      ]
+     },
+     "month": {
+      "played": 12,
+      "decided": 12,
+      "wins": 9,
+      "losses": 3,
+      "winRate": 75,
+      "streakNow": -3,
+      "streakBest": 9,
+      "pts": 66,
+      "rank": 2,
+      "best": {
+       "uid": "ton",
+       "n": 12,
+       "w": 9,
+       "l": 3,
+       "rate": 0.75
+      },
+      "worst": null,
+      "partners": [
+       {
+        "uid": "ton",
+        "n": 12,
+        "w": 9,
+        "l": 3,
+        "rate": 0.75
+       }
+      ]
+     },
+     "3m": {
+      "played": 12,
+      "decided": 12,
+      "wins": 9,
+      "losses": 3,
+      "winRate": 75,
+      "streakNow": -3,
+      "streakBest": 9,
+      "pts": 66,
+      "rank": 2,
+      "best": {
+       "uid": "ton",
+       "n": 12,
+       "w": 9,
+       "l": 3,
+       "rate": 0.75
+      },
+      "worst": null,
+      "partners": [
+       {
+        "uid": "ton",
+        "n": 12,
+        "w": 9,
+        "l": 3,
+        "rate": 0.75
+       }
+      ]
+     },
+     "6m": {
+      "played": 12,
+      "decided": 12,
+      "wins": 9,
+      "losses": 3,
+      "winRate": 75,
+      "streakNow": -3,
+      "streakBest": 9,
+      "pts": 66,
+      "rank": 2,
+      "best": {
+       "uid": "ton",
+       "n": 12,
+       "w": 9,
+       "l": 3,
+       "rate": 0.75
+      },
+      "worst": null,
+      "partners": [
+       {
+        "uid": "ton",
+        "n": 12,
+        "w": 9,
+        "l": 3,
+        "rate": 0.75
+       }
+      ]
+     },
+     "1y": {
+      "played": 12,
+      "decided": 12,
+      "wins": 9,
+      "losses": 3,
+      "winRate": 75,
+      "streakNow": -3,
+      "streakBest": 9,
+      "pts": 66,
+      "rank": 2,
+      "best": {
+       "uid": "ton",
+       "n": 12,
+       "w": 9,
+       "l": 3,
+       "rate": 0.75
+      },
+      "worst": null,
+      "partners": [
+       {
+        "uid": "ton",
+        "n": 12,
+        "w": 9,
+        "l": 3,
+        "rate": 0.75
+       }
+      ]
+     },
+     "trend": {
+      "vals": [
+       1500,
+       1521.8666666666666,
+       1540.9953197827276,
+       1557.795420446314,
+       1568.4740814214538,
+       1578.1918808156324,
+       1587.0903575171174,
+       1595.2847036333194,
+       1602.8692737297295,
+       1609.9219204816768,
+       1616.5073712299384,
+       1622.6798505834631,
+       1628.4851209954097,
+       1590.2287439897939,
+       1554.4518680178974,
+       1521.710939161725
+      ],
+      "peak": 1628,
+      "end": 1522,
+      "start": 1500
+     }
+    },
+    "ton": {
+     "all": {
+      "played": 20,
+      "decided": 20,
+      "wins": 17,
+      "losses": 3,
+      "winRate": 85,
+      "streakNow": -3,
+      "streakBest": 17,
+      "pts": 154,
+      "rank": 1,
+      "best": {
+       "uid": "mike",
+       "n": 8,
+       "w": 8,
+       "l": 0,
+       "rate": 1
+      },
+      "worst": null,
+      "partners": [
+       {
+        "uid": "mike",
+        "n": 8,
+        "w": 8,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "me",
+        "n": 12,
+        "w": 9,
+        "l": 3,
+        "rate": 0.75
+       }
+      ]
+     },
+     "month": {
+      "played": 12,
+      "decided": 12,
+      "wins": 9,
+      "losses": 3,
+      "winRate": 75,
+      "streakNow": -3,
+      "streakBest": 9,
+      "pts": 66,
+      "rank": 1,
+      "best": {
+       "uid": "me",
+       "n": 12,
+       "w": 9,
+       "l": 3,
+       "rate": 0.75
+      },
+      "worst": null,
+      "partners": [
+       {
+        "uid": "me",
+        "n": 12,
+        "w": 9,
+        "l": 3,
+        "rate": 0.75
+       }
+      ]
+     },
+     "3m": {
+      "played": 20,
+      "decided": 20,
+      "wins": 17,
+      "losses": 3,
+      "winRate": 85,
+      "streakNow": -3,
+      "streakBest": 17,
+      "pts": 154,
+      "rank": 1,
+      "best": {
+       "uid": "mike",
+       "n": 8,
+       "w": 8,
+       "l": 0,
+       "rate": 1
+      },
+      "worst": null,
+      "partners": [
+       {
+        "uid": "mike",
+        "n": 8,
+        "w": 8,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "me",
+        "n": 12,
+        "w": 9,
+        "l": 3,
+        "rate": 0.75
+       }
+      ]
+     },
+     "6m": {
+      "played": 20,
+      "decided": 20,
+      "wins": 17,
+      "losses": 3,
+      "winRate": 85,
+      "streakNow": -3,
+      "streakBest": 17,
+      "pts": 154,
+      "rank": 1,
+      "best": {
+       "uid": "mike",
+       "n": 8,
+       "w": 8,
+       "l": 0,
+       "rate": 1
+      },
+      "worst": null,
+      "partners": [
+       {
+        "uid": "mike",
+        "n": 8,
+        "w": 8,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "me",
+        "n": 12,
+        "w": 9,
+        "l": 3,
+        "rate": 0.75
+       }
+      ]
+     },
+     "1y": {
+      "played": 20,
+      "decided": 20,
+      "wins": 17,
+      "losses": 3,
+      "winRate": 85,
+      "streakNow": -3,
+      "streakBest": 17,
+      "pts": 154,
+      "rank": 1,
+      "best": {
+       "uid": "mike",
+       "n": 8,
+       "w": 8,
+       "l": 0,
+       "rate": 1
+      },
+      "worst": null,
+      "partners": [
+       {
+        "uid": "mike",
+        "n": 8,
+        "w": 8,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "me",
+        "n": 12,
+        "w": 9,
+        "l": 3,
+        "rate": 0.75
+       }
+      ]
+     },
+     "trend": {
+      "vals": [
+       1500,
+       1520.052104491067,
+       1537.6321863201235,
+       1553.1327681109578,
+       1566.8972959161422,
+       1579.212662028543,
+       1590.3132508291883,
+       1600.3889118539532,
+       1609.5932925064033,
+       1620.271953481543,
+       1629.9897528757217,
+       1638.8882295772066,
+       1647.0825756934087,
+       1654.6671457898187,
+       1661.719792541766,
+       1668.3052432900276,
+       1674.4777226435524,
+       1680.282993055499,
+       1642.0266160498832,
+       1606.2497400779866,
+       1573.5088112218143
+      ],
+      "peak": 1680,
+      "end": 1574,
+      "start": 1500
+     }
+    },
+    "john": {
+     "all": {
+      "played": 3,
+      "decided": 3,
+      "wins": 3,
+      "losses": 0,
+      "winRate": 100,
+      "streakNow": 3,
+      "streakBest": 3,
+      "pts": 33,
+      "rank": 6,
+      "best": null,
+      "worst": null,
+      "partners": [
+       {
+        "uid": "me",
+        "n": 3,
+        "w": 3,
+        "l": 0,
+        "rate": 1
+       }
+      ]
+     },
+     "month": {
+      "played": 0,
+      "decided": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "streakNow": 0,
+      "streakBest": 0,
+      "pts": 0,
+      "rank": 0,
+      "best": null,
+      "worst": null,
+      "partners": []
+     },
+     "3m": {
+      "played": 0,
+      "decided": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "streakNow": 0,
+      "streakBest": 0,
+      "pts": 0,
+      "rank": 0,
+      "best": null,
+      "worst": null,
+      "partners": []
+     },
+     "6m": {
+      "played": 0,
+      "decided": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "streakNow": 0,
+      "streakBest": 0,
+      "pts": 0,
+      "rank": 0,
+      "best": null,
+      "worst": null,
+      "partners": []
+     },
+     "1y": {
+      "played": 0,
+      "decided": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "streakNow": 0,
+      "streakBest": 0,
+      "pts": 0,
+      "rank": 0,
+      "best": null,
+      "worst": null,
+      "partners": []
+     },
+     "trend": {
+      "vals": [
+       1500,
+       1521.8666666666666,
+       1540.9953197827276,
+       1557.795420446314
+      ],
+      "peak": 1558,
+      "end": 1558,
+      "start": 1500
+     }
+    },
+    "mike": {
+     "all": {
+      "played": 8,
+      "decided": 8,
+      "wins": 8,
+      "losses": 0,
+      "winRate": 100,
+      "streakNow": 8,
+      "streakBest": 8,
+      "pts": 88,
+      "rank": 5,
+      "best": {
+       "uid": "ton",
+       "n": 8,
+       "w": 8,
+       "l": 0,
+       "rate": 1
+      },
+      "worst": null,
+      "partners": [
+       {
+        "uid": "ton",
+        "n": 8,
+        "w": 8,
+        "l": 0,
+        "rate": 1
+       }
+      ]
+     },
+     "month": {
+      "played": 0,
+      "decided": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "streakNow": 0,
+      "streakBest": 0,
+      "pts": 0,
+      "rank": 0,
+      "best": null,
+      "worst": null,
+      "partners": []
+     },
+     "3m": {
+      "played": 8,
+      "decided": 8,
+      "wins": 8,
+      "losses": 0,
+      "winRate": 100,
+      "streakNow": 8,
+      "streakBest": 8,
+      "pts": 88,
+      "rank": 5,
+      "best": {
+       "uid": "ton",
+       "n": 8,
+       "w": 8,
+       "l": 0,
+       "rate": 1
+      },
+      "worst": null,
+      "partners": [
+       {
+        "uid": "ton",
+        "n": 8,
+        "w": 8,
+        "l": 0,
+        "rate": 1
+       }
+      ]
+     },
+     "6m": {
+      "played": 8,
+      "decided": 8,
+      "wins": 8,
+      "losses": 0,
+      "winRate": 100,
+      "streakNow": 8,
+      "streakBest": 8,
+      "pts": 88,
+      "rank": 5,
+      "best": {
+       "uid": "ton",
+       "n": 8,
+       "w": 8,
+       "l": 0,
+       "rate": 1
+      },
+      "worst": null,
+      "partners": [
+       {
+        "uid": "ton",
+        "n": 8,
+        "w": 8,
+        "l": 0,
+        "rate": 1
+       }
+      ]
+     },
+     "1y": {
+      "played": 8,
+      "decided": 8,
+      "wins": 8,
+      "losses": 0,
+      "winRate": 100,
+      "streakNow": 8,
+      "streakBest": 8,
+      "pts": 88,
+      "rank": 5,
+      "best": {
+       "uid": "ton",
+       "n": 8,
+       "w": 8,
+       "l": 0,
+       "rate": 1
+      },
+      "worst": null,
+      "partners": [
+       {
+        "uid": "ton",
+        "n": 8,
+        "w": 8,
+        "l": 0,
+        "rate": 1
+       }
+      ]
+     },
+     "trend": {
+      "vals": [
+       1500,
+       1520.052104491067,
+       1537.6321863201235,
+       1553.1327681109578,
+       1566.8972959161422,
+       1579.212662028543,
+       1590.3132508291883,
+       1600.3889118539532,
+       1609.5932925064033
+      ],
+      "peak": 1610,
+      "end": 1610,
+      "start": 1500
+     }
+    },
+    "al": {
+     "all": {
+      "played": 23,
+      "decided": 23,
+      "wins": 3,
+      "losses": 20,
+      "winRate": 13,
+      "streakNow": 3,
+      "streakBest": 3,
+      "pts": -187,
+      "rank": 4,
+      "best": null,
+      "worst": {
+       "uid": "cy",
+       "n": 8,
+       "w": 0,
+       "l": 8,
+       "rate": 0
+      },
+      "partners": [
+       {
+        "uid": "bo",
+        "n": 15,
+        "w": 3,
+        "l": 12,
+        "rate": 0.2
+       },
+       {
+        "uid": "cy",
+        "n": 8,
+        "w": 0,
+        "l": 8,
+        "rate": 0
+       }
+      ]
+     },
+     "month": {
+      "played": 12,
+      "decided": 12,
+      "wins": 3,
+      "losses": 9,
+      "winRate": 25,
+      "streakNow": 3,
+      "streakBest": 3,
+      "pts": -66,
+      "rank": 4,
+      "best": null,
+      "worst": null,
+      "partners": [
+       {
+        "uid": "bo",
+        "n": 12,
+        "w": 3,
+        "l": 9,
+        "rate": 0.25
+       }
+      ]
+     },
+     "3m": {
+      "played": 20,
+      "decided": 20,
+      "wins": 3,
+      "losses": 17,
+      "winRate": 15,
+      "streakNow": 3,
+      "streakBest": 3,
+      "pts": -154,
+      "rank": 4,
+      "best": null,
+      "worst": {
+       "uid": "cy",
+       "n": 8,
+       "w": 0,
+       "l": 8,
+       "rate": 0
+      },
+      "partners": [
+       {
+        "uid": "cy",
+        "n": 8,
+        "w": 0,
+        "l": 8,
+        "rate": 0
+       },
+       {
+        "uid": "bo",
+        "n": 12,
+        "w": 3,
+        "l": 9,
+        "rate": 0.25
+       }
+      ]
+     },
+     "6m": {
+      "played": 20,
+      "decided": 20,
+      "wins": 3,
+      "losses": 17,
+      "winRate": 15,
+      "streakNow": 3,
+      "streakBest": 3,
+      "pts": -154,
+      "rank": 4,
+      "best": null,
+      "worst": {
+       "uid": "cy",
+       "n": 8,
+       "w": 0,
+       "l": 8,
+       "rate": 0
+      },
+      "partners": [
+       {
+        "uid": "cy",
+        "n": 8,
+        "w": 0,
+        "l": 8,
+        "rate": 0
+       },
+       {
+        "uid": "bo",
+        "n": 12,
+        "w": 3,
+        "l": 9,
+        "rate": 0.25
+       }
+      ]
+     },
+     "1y": {
+      "played": 20,
+      "decided": 20,
+      "wins": 3,
+      "losses": 17,
+      "winRate": 15,
+      "streakNow": 3,
+      "streakBest": 3,
+      "pts": -154,
+      "rank": 4,
+      "best": null,
+      "worst": {
+       "uid": "cy",
+       "n": 8,
+       "w": 0,
+       "l": 8,
+       "rate": 0
+      },
+      "partners": [
+       {
+        "uid": "cy",
+        "n": 8,
+        "w": 0,
+        "l": 8,
+        "rate": 0
+       },
+       {
+        "uid": "bo",
+        "n": 12,
+        "w": 3,
+        "l": 9,
+        "rate": 0.25
+       }
+      ]
+     },
+     "trend": {
+      "vals": [
+       1500,
+       1478.1333333333334,
+       1459.0046802172724,
+       1442.204579553686,
+       1422.152475062619,
+       1404.5723932335625,
+       1389.0718114427282,
+       1375.3072836375438,
+       1362.991917525143,
+       1351.8913287244977,
+       1341.8156676997328,
+       1332.6112870472828,
+       1321.932626072143,
+       1312.2148266779643,
+       1303.3163499764794,
+       1295.1220038602773,
+       1287.5374337638673,
+       1280.48478701192,
+       1273.8993362636584,
+       1267.7268569101336,
+       1261.921586498187,
+       1300.1779635038029,
+       1335.9548394756994,
+       1368.6957683318717
+      ],
+      "peak": 1500,
+      "end": 1369,
+      "start": 1500
+     }
+    },
+    "zed": {
+     "all": {
+      "played": 0,
+      "decided": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "streakNow": 0,
+      "streakBest": 0,
+      "pts": 0,
+      "rank": 0,
+      "best": null,
+      "worst": null,
+      "partners": []
+     },
+     "month": {
+      "played": 0,
+      "decided": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "streakNow": 0,
+      "streakBest": 0,
+      "pts": 0,
+      "rank": 0,
+      "best": null,
+      "worst": null,
+      "partners": []
+     },
+     "3m": {
+      "played": 0,
+      "decided": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "streakNow": 0,
+      "streakBest": 0,
+      "pts": 0,
+      "rank": 0,
+      "best": null,
+      "worst": null,
+      "partners": []
+     },
+     "6m": {
+      "played": 0,
+      "decided": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "streakNow": 0,
+      "streakBest": 0,
+      "pts": 0,
+      "rank": 0,
+      "best": null,
+      "worst": null,
+      "partners": []
+     },
+     "1y": {
+      "played": 0,
+      "decided": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "streakNow": 0,
+      "streakBest": 0,
+      "pts": 0,
+      "rank": 0,
+      "best": null,
+      "worst": null,
+      "partners": []
+     },
+     "trend": null
+    }
+   },
+   "ranked": {
+    "all": [
+     "ton",
+     "me",
+     "bo",
+     "al",
+     "mike",
+     "john",
+     "cy"
+    ],
+    "month": [
+     "ton",
+     "me",
+     "bo",
+     "al"
+    ],
+    "3m": [
+     "ton",
+     "me",
+     "bo",
+     "al",
+     "mike",
+     "cy"
+    ]
+   }
+  },
+  {
+   "name": "seeded mix 90 matches",
+   "today": "2026-10-18",
+   "matches": [
+    {
+     "id": "m0",
+     "date": "2026-07-01",
+     "teamA": [
+      "p1"
+     ],
+     "teamB": [
+      "p6"
+     ],
+     "minutes": 10,
+     "games": [
+      {
+       "a": 21,
+       "b": 3
+      }
+     ]
+    },
+    {
+     "id": "m1",
+     "date": "2026-07-02",
+     "teamA": [
+      "p6",
+      "p4"
+     ],
+     "teamB": [
+      "p1",
+      "p7"
+     ],
+     "minutes": 10,
+     "games": [
+      {
+       "a": 24,
+       "b": 1
+      },
+      {
+       "a": 4,
+       "b": 21
+      },
+      {
+       "a": 7,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "date": "2026-07-03",
+     "teamA": [
+      "p3",
+      "p4"
+     ],
+     "teamB": [
+      "p0",
+      "p5"
+     ],
+     "minutes": 10,
+     "games": [
+      {
+       "a": 21,
+       "b": 0
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "date": "2026-07-04",
+     "teamA": [
+      "p6",
+      "p7"
+     ],
+     "teamB": [
+      "p1",
+      "p2"
+     ],
+     "minutes": 30,
+     "games": [
+      {
+       "a": 21,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "date": "2026-07-05",
+     "teamA": [
+      "p0",
+      "p6"
+     ],
+     "teamB": [
+      "p5",
+      "p2"
+     ],
+     "minutes": 33,
+     "games": [
+      {
+       "a": 21,
+       "b": 7
+      },
+      {
+       "a": 3,
+       "b": 21
+      },
+      {
+       "a": 21,
+       "b": 3
+      }
+     ]
+    },
+    {
+     "id": "m5",
+     "date": "2026-07-06",
+     "teamA": [
+      "p7",
+      "p6"
+     ],
+     "teamB": [
+      "p2",
+      "p0"
+     ],
+     "minutes": 17,
+     "games": [
+      {
+       "a": 11,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m6",
+     "date": "2026-07-07",
+     "teamA": [
+      "p3"
+     ],
+     "teamB": [
+      "p5"
+     ],
+     "minutes": 10,
+     "games": [
+      {
+       "a": 11,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m7",
+     "date": "2026-07-08",
+     "teamA": [
+      "p4",
+      "p2"
+     ],
+     "teamB": [
+      "p1",
+      "p5"
+     ],
+     "minutes": 11,
+     "games": [
+      {
+       "a": 21,
+       "b": 11
+      }
+     ]
+    },
+    {
+     "id": "m8",
+     "date": "2026-07-09",
+     "teamA": [
+      "p6",
+      "p5"
+     ],
+     "teamB": [
+      "p3",
+      "p7"
+     ],
+     "minutes": 27,
+     "games": [
+      {
+       "a": 5,
+       "b": 25
+      }
+     ]
+    },
+    {
+     "id": "m9",
+     "date": "2026-07-10",
+     "teamA": [
+      "p5",
+      "p0"
+     ],
+     "teamB": [
+      "p2",
+      "p1"
+     ],
+     "minutes": 17,
+     "games": [
+      {
+       "a": 8,
+       "b": 21
+      },
+      {
+       "a": 6,
+       "b": 21
+      },
+      {
+       "a": 4,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m10",
+     "date": "2026-07-11",
+     "teamA": [
+      "p1",
+      "p2"
+     ],
+     "teamB": [
+      "p0",
+      "p5"
+     ],
+     "minutes": 25,
+     "games": [
+      {
+       "a": 7,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m11",
+     "date": "2026-07-12",
+     "teamA": [
+      "p4",
+      "p1"
+     ],
+     "teamB": [
+      "p6",
+      "p7"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 7,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m12",
+     "date": "2026-07-13",
+     "teamA": [
+      "p6",
+      "p5"
+     ],
+     "teamB": [
+      "p7",
+      "p0"
+     ],
+     "minutes": 25,
+     "games": [
+      {
+       "a": 21,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m13",
+     "date": "2026-07-14",
+     "teamA": [
+      "p5",
+      "p3"
+     ],
+     "teamB": [
+      "p0",
+      "p4"
+     ],
+     "minutes": 31,
+     "games": [
+      {
+       "a": 9,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m14",
+     "date": "2026-07-15",
+     "teamA": [
+      "p4"
+     ],
+     "teamB": [
+      "p0"
+     ],
+     "minutes": 25,
+     "games": [
+      {
+       "a": 21,
+       "b": 3
+      }
+     ]
+    },
+    {
+     "id": "m15",
+     "date": "2026-07-16",
+     "teamA": [
+      "p6"
+     ],
+     "teamB": [
+      "p3"
+     ],
+     "minutes": 25,
+     "games": [
+      {
+       "a": 7,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m16",
+     "date": "2026-07-17",
+     "teamA": [
+      "p3",
+      "p0"
+     ],
+     "teamB": [
+      "p6",
+      "p7"
+     ],
+     "minutes": 34,
+     "games": [
+      {
+       "a": 21,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m17",
+     "date": "2026-07-18",
+     "teamA": [
+      "p4",
+      "p7"
+     ],
+     "teamB": [
+      "p6",
+      "p5"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 0
+      }
+     ]
+    },
+    {
+     "id": "m18",
+     "date": "2026-07-19",
+     "teamA": [
+      "p6",
+      "p2"
+     ],
+     "teamB": [
+      "p1",
+      "p7"
+     ],
+     "minutes": 15,
+     "games": [
+      {
+       "a": 21,
+       "b": 9
+      }
+     ]
+    },
+    {
+     "id": "m19",
+     "date": "2026-07-20",
+     "teamA": [
+      "p5",
+      "p4"
+     ],
+     "teamB": [
+      "p2",
+      "p6"
+     ],
+     "minutes": 15,
+     "games": [
+      {
+       "a": 21,
+       "b": 10
+      },
+      {
+       "a": 21,
+       "b": 3
+      },
+      {
+       "a": 3,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m20",
+     "date": "2026-07-21",
+     "teamA": [
+      "p3",
+      "p4"
+     ],
+     "teamB": [
+      "p6",
+      "p1"
+     ],
+     "minutes": 15,
+     "games": [
+      {
+       "a": 5,
+       "b": 21
+      },
+      {
+       "a": 3,
+       "b": 21
+      },
+      {
+       "a": 21,
+       "b": 2
+      }
+     ]
+    },
+    {
+     "id": "m21",
+     "date": "2026-07-22",
+     "teamA": [
+      "p0"
+     ],
+     "teamB": [
+      "p7"
+     ],
+     "minutes": 32,
+     "games": [
+      {
+       "a": 0,
+       "b": 24
+      }
+     ]
+    },
+    {
+     "id": "m22",
+     "date": "2026-07-23",
+     "teamA": [
+      "p7",
+      "p4"
+     ],
+     "teamB": [
+      "p0",
+      "p5"
+     ],
+     "minutes": 11,
+     "games": [
+      {
+       "a": 7,
+       "b": 21
+      },
+      {
+       "a": 3,
+       "b": 21
+      },
+      {
+       "a": 9,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m23",
+     "date": "2026-08-01",
+     "teamA": [
+      "p7",
+      "p2"
+     ],
+     "teamB": [
+      "p4",
+      "p3"
+     ],
+     "minutes": 14,
+     "games": [
+      {
+       "a": 21,
+       "b": 7
+      }
+     ]
+    },
+    {
+     "id": "m24",
+     "date": "2026-08-02",
+     "teamA": [
+      "p2"
+     ],
+     "teamB": [
+      "p3"
+     ],
+     "minutes": 28,
+     "games": [
+      {
+       "a": 1,
+       "b": 21
+      },
+      {
+       "a": 21,
+       "b": 0
+      },
+      {
+       "a": 1,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m25",
+     "date": "2026-08-03",
+     "teamA": [
+      "p2",
+      "p3"
+     ],
+     "teamB": [
+      "p1",
+      "p5"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 10,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m26",
+     "date": "2026-08-04",
+     "teamA": [
+      "p4",
+      "p3"
+     ],
+     "teamB": [
+      "p6",
+      "p0"
+     ],
+     "minutes": 17,
+     "games": [
+      {
+       "a": 3,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m27",
+     "date": "2026-08-05",
+     "teamA": [
+      "p5",
+      "p3"
+     ],
+     "teamB": [
+      "p2",
+      "p7"
+     ],
+     "minutes": 26,
+     "games": [
+      {
+       "a": 21,
+       "b": 1
+      }
+     ]
+    },
+    {
+     "id": "m28",
+     "date": "2026-08-06",
+     "teamA": [
+      "p5",
+      "p1"
+     ],
+     "teamB": [
+      "p3",
+      "p2"
+     ],
+     "minutes": 18,
+     "games": [
+      {
+       "a": 6,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m29",
+     "date": "2026-08-07",
+     "teamA": [
+      "p6",
+      "p0"
+     ],
+     "teamB": [
+      "p7",
+      "p3"
+     ],
+     "minutes": 30,
+     "games": [
+      {
+       "a": 3,
+       "b": 22
+      },
+      {
+       "a": 2,
+       "b": 21
+      },
+      {
+       "a": 21,
+       "b": 7
+      }
+     ]
+    },
+    {
+     "id": "m30",
+     "date": "2026-08-08",
+     "teamA": [
+      "p4",
+      "p6"
+     ],
+     "teamB": [
+      "p7",
+      "p0"
+     ],
+     "minutes": 17,
+     "games": [
+      {
+       "a": 0,
+       "b": 21
+      },
+      {
+       "a": 21,
+       "b": 7
+      },
+      {
+       "a": 4,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m31",
+     "date": "2026-08-09",
+     "teamA": [
+      "p0",
+      "p2"
+     ],
+     "teamB": [
+      "p6",
+      "p7"
+     ],
+     "minutes": 33,
+     "games": [
+      {
+       "a": 9,
+       "b": 21
+      },
+      {
+       "a": 10,
+       "b": 21
+      },
+      {
+       "a": 21,
+       "b": 8
+      }
+     ]
+    },
+    {
+     "id": "m32",
+     "date": "2026-08-10",
+     "teamA": [
+      "p3",
+      "p6"
+     ],
+     "teamB": [
+      "p1",
+      "p0"
+     ],
+     "minutes": 25,
+     "games": [
+      {
+       "a": 0,
+       "b": 21
+      },
+      {
+       "a": 21,
+       "b": 5
+      },
+      {
+       "a": 23,
+       "b": 0
+      }
+     ]
+    },
+    {
+     "id": "m33",
+     "date": "2026-08-11",
+     "teamA": [
+      "p4",
+      "p0"
+     ],
+     "teamB": [
+      "p3",
+      "p7"
+     ],
+     "minutes": 24,
+     "games": [
+      {
+       "a": 6,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m34",
+     "date": "2026-08-12",
+     "teamA": [
+      "p3"
+     ],
+     "teamB": [
+      "p0"
+     ],
+     "minutes": 11,
+     "games": [
+      {
+       "a": 21,
+       "b": 0
+      }
+     ]
+    },
+    {
+     "id": "m35",
+     "date": "2026-08-13",
+     "teamA": [
+      "p2",
+      "p1"
+     ],
+     "teamB": [
+      "p0",
+      "p3"
+     ],
+     "minutes": 32,
+     "games": [
+      {
+       "a": 21,
+       "b": 1
+      },
+      {
+       "a": 21,
+       "b": 7
+      },
+      {
+       "a": 7,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m36",
+     "date": "2026-08-14",
+     "teamA": [
+      "p0",
+      "p4"
+     ],
+     "teamB": [
+      "p2",
+      "p6"
+     ],
+     "minutes": 33,
+     "games": [
+      {
+       "a": 9,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m37",
+     "date": "2026-08-15",
+     "teamA": [
+      "p3",
+      "p2"
+     ],
+     "teamB": [
+      "p6",
+      "p7"
+     ],
+     "minutes": 25,
+     "games": [
+      {
+       "a": 21,
+       "b": 5
+      }
+     ]
+    },
+    {
+     "id": "m38",
+     "date": "2026-08-16",
+     "teamA": [
+      "p3",
+      "p0"
+     ],
+     "teamB": [
+      "p1",
+      "p6"
+     ],
+     "minutes": 22,
+     "games": [
+      {
+       "a": 21,
+       "b": 9
+      }
+     ]
+    },
+    {
+     "id": "m39",
+     "date": "2026-08-17",
+     "teamA": [
+      "p7"
+     ],
+     "teamB": [
+      "p6"
+     ],
+     "minutes": 17,
+     "games": [
+      {
+       "a": 10,
+       "b": 23
+      }
+     ]
+    },
+    {
+     "id": "m40",
+     "date": "2026-08-18",
+     "teamA": [
+      "p2",
+      "p0"
+     ],
+     "teamB": [
+      "p6",
+      "p1"
+     ],
+     "minutes": 26,
+     "games": [
+      {
+       "a": 21,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m41",
+     "date": "2026-08-19",
+     "teamA": [
+      "p2",
+      "p5"
+     ],
+     "teamB": [
+      "p1",
+      "p3"
+     ],
+     "minutes": 25,
+     "games": [
+      {
+       "a": 0,
+       "b": 21
+      },
+      {
+       "a": 11,
+       "b": 21
+      },
+      {
+       "a": 21,
+       "b": 0
+      }
+     ]
+    },
+    {
+     "id": "m42",
+     "date": "2026-08-20",
+     "teamA": [
+      "p1",
+      "p2"
+     ],
+     "teamB": [
+      "p5",
+      "p6"
+     ],
+     "minutes": 10,
+     "games": [
+      {
+       "a": 6,
+       "b": 23
+      }
+     ]
+    },
+    {
+     "id": "m43",
+     "date": "2026-08-21",
+     "teamA": [
+      "p5",
+      "p4"
+     ],
+     "teamB": [
+      "p1",
+      "p3"
+     ],
+     "minutes": 27,
+     "games": [
+      {
+       "a": 21,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m44",
+     "date": "2026-08-22",
+     "teamA": [
+      "p0",
+      "p1"
+     ],
+     "teamB": [
+      "p2",
+      "p4"
+     ],
+     "minutes": 30,
+     "games": [
+      {
+       "a": 23,
+       "b": 7
+      }
+     ]
+    },
+    {
+     "id": "m45",
+     "date": "2026-08-23",
+     "teamA": [
+      "p3",
+      "p2"
+     ],
+     "teamB": [
+      "p4",
+      "p5"
+     ],
+     "minutes": 23,
+     "games": [
+      {
+       "a": 5,
+       "b": 21
+      },
+      {
+       "a": 25,
+       "b": 1
+      },
+      {
+       "a": 21,
+       "b": 11
+      }
+     ]
+    },
+    {
+     "id": "m46",
+     "date": "2026-09-01",
+     "teamA": [
+      "p6",
+      "p3"
+     ],
+     "teamB": [
+      "p0",
+      "p2"
+     ],
+     "minutes": 26,
+     "games": [
+      {
+       "a": 1,
+       "b": 21
+      },
+      {
+       "a": 23,
+       "b": 9
+      },
+      {
+       "a": 11,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m47",
+     "date": "2026-09-02",
+     "teamA": [
+      "p4",
+      "p7"
+     ],
+     "teamB": [
+      "p0",
+      "p6"
+     ],
+     "minutes": 13,
+     "games": [
+      {
+       "a": 3,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m48",
+     "date": "2026-09-03",
+     "teamA": [
+      "p3",
+      "p1"
+     ],
+     "teamB": [
+      "p4",
+      "p2"
+     ],
+     "minutes": 34,
+     "games": [
+      {
+       "a": 9,
+       "b": 21
+      },
+      {
+       "a": 21,
+       "b": 9
+      },
+      {
+       "a": 2,
+       "b": 25
+      }
+     ]
+    },
+    {
+     "id": "m49",
+     "date": "2026-09-04",
+     "teamA": [
+      "p1",
+      "p2"
+     ],
+     "teamB": [
+      "p0",
+      "p6"
+     ],
+     "minutes": 21,
+     "games": [
+      {
+       "a": 21,
+       "b": 11
+      }
+     ]
+    },
+    {
+     "id": "m50",
+     "date": "2026-09-05",
+     "teamA": [
+      "p4",
+      "p1"
+     ],
+     "teamB": [
+      "p5",
+      "p3"
+     ],
+     "minutes": 34,
+     "games": [
+      {
+       "a": 9,
+       "b": 22
+      }
+     ]
+    },
+    {
+     "id": "m51",
+     "date": "2026-09-06",
+     "teamA": [
+      "p6",
+      "p0"
+     ],
+     "teamB": [
+      "p5",
+      "p7"
+     ],
+     "minutes": 28,
+     "games": [
+      {
+       "a": 24,
+       "b": 6
+      }
+     ]
+    },
+    {
+     "id": "m52",
+     "date": "2026-09-07",
+     "teamA": [
+      "p5",
+      "p1"
+     ],
+     "teamB": [
+      "p7",
+      "p2"
+     ],
+     "minutes": 14,
+     "games": [
+      {
+       "a": 24,
+       "b": 5
+      }
+     ]
+    },
+    {
+     "id": "m53",
+     "date": "2026-09-08",
+     "teamA": [
+      "p3",
+      "p2"
+     ],
+     "teamB": [
+      "p1",
+      "p7"
+     ],
+     "minutes": 22,
+     "games": [
+      {
+       "a": 21,
+       "b": 1
+      }
+     ]
+    },
+    {
+     "id": "m54",
+     "date": "2026-09-09",
+     "teamA": [
+      "p1",
+      "p3"
+     ],
+     "teamB": [
+      "p7",
+      "p0"
+     ],
+     "minutes": 30,
+     "games": [
+      {
+       "a": 9,
+       "b": 21
+      },
+      {
+       "a": 21,
+       "b": 0
+      },
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "m55",
+     "date": "2026-09-10",
+     "teamA": [
+      "p4",
+      "p3"
+     ],
+     "teamB": [
+      "p6",
+      "p0"
+     ],
+     "minutes": 32,
+     "games": [
+      {
+       "a": 11,
+       "b": 22
+      }
+     ]
+    },
+    {
+     "id": "m56",
+     "date": "2026-09-11",
+     "teamA": [
+      "p5",
+      "p0"
+     ],
+     "teamB": [
+      "p1",
+      "p3"
+     ],
+     "minutes": 25,
+     "games": [
+      {
+       "a": null,
+       "b": null
+      }
+     ]
+    },
+    {
+     "id": "m57",
+     "date": "2026-09-12",
+     "teamA": [
+      "p1"
+     ],
+     "teamB": [
+      "p2"
+     ],
+     "minutes": 23,
+     "games": [
+      {
+       "a": 21,
+       "b": 9
+      }
+     ]
+    },
+    {
+     "id": "m58",
+     "date": "2026-09-13",
+     "teamA": [
+      "p2",
+      "p7"
+     ],
+     "teamB": [
+      "p6",
+      "p3"
+     ],
+     "minutes": 25,
+     "games": [
+      {
+       "a": 6,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m59",
+     "date": "2026-09-14",
+     "teamA": [
+      "p2"
+     ],
+     "teamB": [
+      "p0"
+     ],
+     "minutes": 26,
+     "games": [
+      {
+       "a": 9,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m60",
+     "date": "2026-09-15",
+     "teamA": [
+      "p1",
+      "p2"
+     ],
+     "teamB": [
+      "p4",
+      "p5"
+     ],
+     "minutes": 22,
+     "games": [
+      {
+       "a": null,
+       "b": null
+      }
+     ]
+    },
+    {
+     "id": "m61",
+     "date": "2026-09-16",
+     "teamA": [
+      "p0",
+      "p1"
+     ],
+     "teamB": [
+      "p5",
+      "p7"
+     ],
+     "minutes": 10,
+     "games": [
+      {
+       "a": 21,
+       "b": 3
+      }
+     ]
+    },
+    {
+     "id": "m62",
+     "date": "2026-09-17",
+     "teamA": [
+      "p4"
+     ],
+     "teamB": [
+      "p0"
+     ],
+     "minutes": 25,
+     "games": [
+      {
+       "a": 6,
+       "b": 21
+      },
+      {
+       "a": 21,
+       "b": 10
+      },
+      {
+       "a": 21,
+       "b": 5
+      }
+     ]
+    },
+    {
+     "id": "m63",
+     "date": "2026-09-18",
+     "teamA": [
+      "p6",
+      "p1"
+     ],
+     "teamB": [
+      "p3",
+      "p2"
+     ],
+     "minutes": 25,
+     "games": [
+      {
+       "a": 7,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m64",
+     "date": "2026-09-19",
+     "teamA": [
+      "p1",
+      "p5"
+     ],
+     "teamB": [
+      "p3",
+      "p0"
+     ],
+     "minutes": 21,
+     "games": [
+      {
+       "a": 21,
+       "b": 0
+      },
+      {
+       "a": 11,
+       "b": 21
+      },
+      {
+       "a": 21,
+       "b": 0
+      }
+     ]
+    },
+    {
+     "id": "m65",
+     "date": "2026-09-20",
+     "teamA": [
+      "p6",
+      "p1"
+     ],
+     "teamB": [
+      "p5",
+      "p2"
+     ],
+     "minutes": 15,
+     "games": [
+      {
+       "a": null,
+       "b": null
+      }
+     ]
+    },
+    {
+     "id": "m66",
+     "date": "2026-09-21",
+     "teamA": [
+      "p2",
+      "p5"
+     ],
+     "teamB": [
+      "p6",
+      "p3"
+     ],
+     "minutes": 12,
+     "games": [
+      {
+       "a": 1,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m67",
+     "date": "2026-09-22",
+     "teamA": [
+      "p3"
+     ],
+     "teamB": [
+      "p4"
+     ],
+     "minutes": 31,
+     "games": [
+      {
+       "a": 21,
+       "b": 2
+      }
+     ]
+    },
+    {
+     "id": "m68",
+     "date": "2026-09-23",
+     "teamA": [
+      "p4",
+      "p5"
+     ],
+     "teamB": [
+      "p6",
+      "p1"
+     ],
+     "minutes": 27,
+     "games": [
+      {
+       "a": 23,
+       "b": 6
+      }
+     ]
+    },
+    {
+     "id": "m69",
+     "date": "2026-10-01",
+     "teamA": [
+      "p3",
+      "p2"
+     ],
+     "teamB": [
+      "p1",
+      "p0"
+     ],
+     "minutes": 11,
+     "games": [
+      {
+       "a": 21,
+       "b": 7
+      }
+     ]
+    },
+    {
+     "id": "m70",
+     "date": "2026-10-02",
+     "teamA": [
+      "p0",
+      "p5"
+     ],
+     "teamB": [
+      "p2",
+      "p6"
+     ],
+     "minutes": 20,
+     "games": [
+      {
+       "a": 21,
+       "b": 3
+      },
+      {
+       "a": 24,
+       "b": 3
+      },
+      {
+       "a": 11,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m71",
+     "date": "2026-10-03",
+     "teamA": [
+      "p2",
+      "p5"
+     ],
+     "teamB": [
+      "p4",
+      "p6"
+     ],
+     "minutes": 24,
+     "games": [
+      {
+       "a": 21,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m72",
+     "date": "2026-10-04",
+     "teamA": [
+      "p5",
+      "p7"
+     ],
+     "teamB": [
+      "p0",
+      "p4"
+     ],
+     "minutes": 21,
+     "games": [
+      {
+       "a": 21,
+       "b": 2
+      },
+      {
+       "a": 8,
+       "b": 21
+      },
+      {
+       "a": 5,
+       "b": 25
+      }
+     ]
+    },
+    {
+     "id": "m73",
+     "date": "2026-10-05",
+     "teamA": [
+      "p3",
+      "p0"
+     ],
+     "teamB": [
+      "p5",
+      "p6"
+     ],
+     "minutes": 28,
+     "games": [
+      {
+       "a": 11,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m74",
+     "date": "2026-10-06",
+     "teamA": [
+      "p0",
+      "p1"
+     ],
+     "teamB": [
+      "p3",
+      "p2"
+     ],
+     "minutes": 15,
+     "games": [
+      {
+       "a": 9,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m75",
+     "date": "2026-10-07",
+     "teamA": [
+      "p3",
+      "p2"
+     ],
+     "teamB": [
+      "p4",
+      "p5"
+     ],
+     "minutes": 27,
+     "games": [
+      {
+       "a": 2,
+       "b": 21
+      },
+      {
+       "a": 1,
+       "b": 21
+      },
+      {
+       "a": 21,
+       "b": 10
+      }
+     ]
+    },
+    {
+     "id": "m76",
+     "date": "2026-10-08",
+     "teamA": [
+      "p5",
+      "p7"
+     ],
+     "teamB": [
+      "p3",
+      "p2"
+     ],
+     "minutes": 34,
+     "games": [
+      {
+       "a": 21,
+       "b": 11
+      }
+     ]
+    },
+    {
+     "id": "m77",
+     "date": "2026-10-09",
+     "teamA": [
+      "p3",
+      "p1"
+     ],
+     "teamB": [
+      "p0",
+      "p4"
+     ],
+     "minutes": 28,
+     "games": [
+      {
+       "a": 25,
+       "b": 6
+      }
+     ]
+    },
+    {
+     "id": "m78",
+     "date": "2026-10-10",
+     "teamA": [
+      "p1",
+      "p4"
+     ],
+     "teamB": [
+      "p0",
+      "p6"
+     ],
+     "minutes": 29,
+     "games": [
+      {
+       "a": 21,
+       "b": 2
+      }
+     ]
+    },
+    {
+     "id": "m79",
+     "date": "2026-10-11",
+     "teamA": [
+      "p3",
+      "p4"
+     ],
+     "teamB": [
+      "p2",
+      "p6"
+     ],
+     "minutes": 18,
+     "games": [
+      {
+       "a": 21,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m80",
+     "date": "2026-10-12",
+     "teamA": [
+      "p1",
+      "p6"
+     ],
+     "teamB": [
+      "p5",
+      "p0"
+     ],
+     "minutes": 26,
+     "games": [
+      {
+       "a": 3,
+       "b": 25
+      }
+     ]
+    },
+    {
+     "id": "m81",
+     "date": "2026-10-13",
+     "teamA": [
+      "p6",
+      "p5"
+     ],
+     "teamB": [
+      "p1",
+      "p2"
+     ],
+     "minutes": 12,
+     "games": [
+      {
+       "a": 21,
+       "b": 3
+      }
+     ]
+    },
+    {
+     "id": "m82",
+     "date": "2026-10-14",
+     "teamA": [
+      "p2",
+      "p0"
+     ],
+     "teamB": [
+      "p5",
+      "p7"
+     ],
+     "minutes": 30,
+     "games": [
+      {
+       "a": 2,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m83",
+     "date": "2026-10-15",
+     "teamA": [
+      "p4",
+      "p2"
+     ],
+     "teamB": [
+      "p3",
+      "p0"
+     ],
+     "minutes": 22,
+     "games": [
+      {
+       "a": 22,
+       "b": 11
+      }
+     ]
+    },
+    {
+     "id": "m84",
+     "date": "2026-10-16",
+     "teamA": [
+      "p2"
+     ],
+     "teamB": [
+      "p4"
+     ],
+     "minutes": 12,
+     "games": [
+      {
+       "a": 7,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m85",
+     "date": "2026-10-17",
+     "teamA": [
+      "p2",
+      "p7"
+     ],
+     "teamB": [
+      "p3",
+      "p1"
+     ],
+     "minutes": 15,
+     "games": [
+      {
+       "a": 21,
+       "b": 3
+      }
+     ]
+    },
+    {
+     "id": "m86",
+     "date": "2026-10-18",
+     "teamA": [
+      "p1",
+      "p0"
+     ],
+     "teamB": [
+      "p5",
+      "p6"
+     ],
+     "minutes": 30,
+     "games": [
+      {
+       "a": 21,
+       "b": 11
+      }
+     ]
+    },
+    {
+     "id": "m87",
+     "date": "2026-10-19",
+     "teamA": [
+      "p2",
+      "p4"
+     ],
+     "teamB": [
+      "p1",
+      "p0"
+     ],
+     "minutes": 10,
+     "games": [
+      {
+       "a": 7,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m88",
+     "date": "2026-10-20",
+     "teamA": [
+      "p7",
+      "p2"
+     ],
+     "teamB": [
+      "p3",
+      "p4"
+     ],
+     "minutes": 25,
+     "games": [
+      {
+       "a": 5,
+       "b": 21
+      }
+     ]
+    },
+    {
+     "id": "m89",
+     "date": "2026-10-21",
+     "teamA": [
+      "p4",
+      "p2"
+     ],
+     "teamB": [
+      "p3",
+      "p1"
+     ],
+     "minutes": 21,
+     "games": [
+      {
+       "a": 21,
+       "b": 9
+      },
+      {
+       "a": 4,
+       "b": 21
+      },
+      {
+       "a": 10,
+       "b": 21
+      }
+     ]
+    }
+   ],
+   "perPlayer": {
+    "p0": {
+     "all": {
+      "played": 46,
+      "decided": 42,
+      "wins": 20,
+      "losses": 22,
+      "winRate": 48,
+      "streakNow": 2,
+      "streakBest": 4,
+      "pts": -60,
+      "rank": 5,
+      "best": {
+       "uid": "p5",
+       "n": 6,
+       "w": 4,
+       "l": 2,
+       "rate": 0.6666666666666666
+      },
+      "worst": {
+       "uid": "p3",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p5",
+        "n": 6,
+        "w": 4,
+        "l": 2,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p6",
+        "n": 8,
+        "w": 5,
+        "l": 3,
+        "rate": 0.625
+       },
+       {
+        "uid": "p2",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p4",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       },
+       {
+        "uid": "p7",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       },
+       {
+        "uid": "p1",
+        "n": 7,
+        "w": 4,
+        "l": 3,
+        "rate": 0.5714285714285714
+       },
+       {
+        "uid": "p3",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       }
+      ]
+     },
+     "month": {
+      "played": 12,
+      "decided": 12,
+      "wins": 5,
+      "losses": 7,
+      "winRate": 42,
+      "streakNow": 2,
+      "streakBest": 2,
+      "pts": -15,
+      "rank": 5,
+      "best": null,
+      "worst": null,
+      "partners": [
+       {
+        "uid": "p1",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p5",
+        "n": 2,
+        "w": 2,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p4",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       },
+       {
+        "uid": "p3",
+        "n": 2,
+        "w": 0,
+        "l": 2,
+        "rate": 0
+       },
+       {
+        "uid": "p6",
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "rate": 0
+       },
+       {
+        "uid": "p2",
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "rate": 0
+       }
+      ]
+     },
+     "3m": {
+      "played": 37,
+      "decided": 35,
+      "wins": 16,
+      "losses": 19,
+      "winRate": 46,
+      "streakNow": 2,
+      "streakBest": 4,
+      "pts": -26,
+      "rank": 5,
+      "best": {
+       "uid": "p1",
+       "n": 7,
+       "w": 4,
+       "l": 3,
+       "rate": 0.5714285714285714
+      },
+      "worst": {
+       "uid": "p3",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p5",
+        "n": 3,
+        "w": 3,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p6",
+        "n": 7,
+        "w": 4,
+        "l": 3,
+        "rate": 0.5714285714285714
+       },
+       {
+        "uid": "p7",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       },
+       {
+        "uid": "p2",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p1",
+        "n": 7,
+        "w": 4,
+        "l": 3,
+        "rate": 0.5714285714285714
+       },
+       {
+        "uid": "p4",
+        "n": 4,
+        "w": 1,
+        "l": 3,
+        "rate": 0.25
+       },
+       {
+        "uid": "p3",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       }
+      ]
+     },
+     "6m": {
+      "played": 46,
+      "decided": 42,
+      "wins": 20,
+      "losses": 22,
+      "winRate": 48,
+      "streakNow": 2,
+      "streakBest": 4,
+      "pts": -60,
+      "rank": 5,
+      "best": {
+       "uid": "p5",
+       "n": 6,
+       "w": 4,
+       "l": 2,
+       "rate": 0.6666666666666666
+      },
+      "worst": {
+       "uid": "p3",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p5",
+        "n": 6,
+        "w": 4,
+        "l": 2,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p6",
+        "n": 8,
+        "w": 5,
+        "l": 3,
+        "rate": 0.625
+       },
+       {
+        "uid": "p2",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p4",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       },
+       {
+        "uid": "p7",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       },
+       {
+        "uid": "p1",
+        "n": 7,
+        "w": 4,
+        "l": 3,
+        "rate": 0.5714285714285714
+       },
+       {
+        "uid": "p3",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       }
+      ]
+     },
+     "1y": {
+      "played": 46,
+      "decided": 42,
+      "wins": 20,
+      "losses": 22,
+      "winRate": 48,
+      "streakNow": 2,
+      "streakBest": 4,
+      "pts": -60,
+      "rank": 5,
+      "best": {
+       "uid": "p5",
+       "n": 6,
+       "w": 4,
+       "l": 2,
+       "rate": 0.6666666666666666
+      },
+      "worst": {
+       "uid": "p3",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p5",
+        "n": 6,
+        "w": 4,
+        "l": 2,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p6",
+        "n": 8,
+        "w": 5,
+        "l": 3,
+        "rate": 0.625
+       },
+       {
+        "uid": "p2",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p4",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       },
+       {
+        "uid": "p7",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       },
+       {
+        "uid": "p1",
+        "n": 7,
+        "w": 4,
+        "l": 3,
+        "rate": 0.5714285714285714
+       },
+       {
+        "uid": "p3",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       }
+      ]
+     },
+     "trend": {
+      "vals": [
+       1500,
+       1475.4398603933992,
+       1494.9977326597327,
+       1516.9485392650192,
+       1495.9490685177436,
+       1525.087263634155,
+       1545.5024918920471,
+       1520.0172196978212,
+       1496.9110408773165,
+       1527.1321346010905,
+       1551.011418285533,
+       1530.5305677917308,
+       1547.0941915646138,
+       1528.223702608193,
+       1508.4003304821763,
+       1489.3420619964688,
+       1470.3432199707197,
+       1447.6172312606325,
+       1428.0166978372417,
+       1448.7663735427655,
+       1473.726630606359,
+       1497.4158922596748,
+       1519.4852164777267,
+       1497.0152732170523,
+       1522.0263278512125,
+       1505.7958297268701,
+       1527.4589598096684,
+       1548.6207963784177,
+       1567.5996897085392,
+       1539.5725583397164,
+       1511.6713405822666,
+       1492.4614592652363,
+       1514.0580960302395,
+       1532.9985462252573,
+       1506.0603965048217,
+       1488.1803305781223,
+       1468.9457116674248,
+       1442.4377307365733,
+       1465.2389117121547,
+       1446.2569732400168,
+       1418.1698298191318,
+       1448.1148368874044,
+       1473.0244935866324
+      ],
+      "peak": 1568,
+      "end": 1473,
+      "start": 1500
+     }
+    },
+    "p1": {
+     "all": {
+      "played": 43,
+      "decided": 37,
+      "wins": 19,
+      "losses": 18,
+      "winRate": 51,
+      "streakNow": 3,
+      "streakBest": 3,
+      "pts": 49,
+      "rank": 3,
+      "best": {
+       "uid": "p3",
+       "n": 6,
+       "w": 4,
+       "l": 2,
+       "rate": 0.6666666666666666
+      },
+      "worst": {
+       "uid": "p6",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p7",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p5",
+        "n": 5,
+        "w": 3,
+        "l": 2,
+        "rate": 0.6
+       },
+       {
+        "uid": "p2",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p4",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p6",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       },
+       {
+        "uid": "p0",
+        "n": 7,
+        "w": 4,
+        "l": 3,
+        "rate": 0.5714285714285714
+       },
+       {
+        "uid": "p3",
+        "n": 6,
+        "w": 4,
+        "l": 2,
+        "rate": 0.6666666666666666
+       }
+      ]
+     },
+     "month": {
+      "played": 10,
+      "decided": 10,
+      "wins": 5,
+      "losses": 5,
+      "winRate": 50,
+      "streakNow": 3,
+      "streakBest": 3,
+      "pts": -6,
+      "rank": 3,
+      "best": null,
+      "worst": null,
+      "partners": [
+       {
+        "uid": "p0",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p3",
+        "n": 3,
+        "w": 2,
+        "l": 1,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p4",
+        "n": 1,
+        "w": 1,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p6",
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "rate": 0
+       },
+       {
+        "uid": "p2",
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "rate": 0
+       }
+      ]
+     },
+     "3m": {
+      "played": 36,
+      "decided": 31,
+      "wins": 16,
+      "losses": 15,
+      "winRate": 52,
+      "streakNow": 3,
+      "streakBest": 3,
+      "pts": 16,
+      "rank": 3,
+      "best": {
+       "uid": "p3",
+       "n": 6,
+       "w": 4,
+       "l": 2,
+       "rate": 0.6666666666666666
+      },
+      "worst": {
+       "uid": "p6",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p7",
+        "n": 2,
+        "w": 0,
+        "l": 2,
+        "rate": 0
+       },
+       {
+        "uid": "p6",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       },
+       {
+        "uid": "p5",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       },
+       {
+        "uid": "p0",
+        "n": 7,
+        "w": 4,
+        "l": 3,
+        "rate": 0.5714285714285714
+       },
+       {
+        "uid": "p2",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p3",
+        "n": 6,
+        "w": 4,
+        "l": 2,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p4",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       }
+      ]
+     },
+     "6m": {
+      "played": 43,
+      "decided": 37,
+      "wins": 19,
+      "losses": 18,
+      "winRate": 51,
+      "streakNow": 3,
+      "streakBest": 3,
+      "pts": 49,
+      "rank": 3,
+      "best": {
+       "uid": "p3",
+       "n": 6,
+       "w": 4,
+       "l": 2,
+       "rate": 0.6666666666666666
+      },
+      "worst": {
+       "uid": "p6",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p7",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p5",
+        "n": 5,
+        "w": 3,
+        "l": 2,
+        "rate": 0.6
+       },
+       {
+        "uid": "p2",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p4",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p6",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       },
+       {
+        "uid": "p0",
+        "n": 7,
+        "w": 4,
+        "l": 3,
+        "rate": 0.5714285714285714
+       },
+       {
+        "uid": "p3",
+        "n": 6,
+        "w": 4,
+        "l": 2,
+        "rate": 0.6666666666666666
+       }
+      ]
+     },
+     "1y": {
+      "played": 43,
+      "decided": 37,
+      "wins": 19,
+      "losses": 18,
+      "winRate": 51,
+      "streakNow": 3,
+      "streakBest": 3,
+      "pts": 49,
+      "rank": 3,
+      "best": {
+       "uid": "p3",
+       "n": 6,
+       "w": 4,
+       "l": 2,
+       "rate": 0.6666666666666666
+      },
+      "worst": {
+       "uid": "p6",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p7",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p5",
+        "n": 5,
+        "w": 3,
+        "l": 2,
+        "rate": 0.6
+       },
+       {
+        "uid": "p2",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p4",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p6",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       },
+       {
+        "uid": "p0",
+        "n": 7,
+        "w": 4,
+        "l": 3,
+        "rate": 0.5714285714285714
+       },
+       {
+        "uid": "p3",
+        "n": 6,
+        "w": 4,
+        "l": 2,
+        "rate": 0.6666666666666666
+       }
+      ]
+     },
+     "trend": {
+      "vals": [
+       1500,
+       1524,
+       1540.2206483259629,
+       1518.5537295782585,
+       1539.5532003255341,
+       1510.4150052091227,
+       1483.9668286029103,
+       1458.3127053315648,
+       1482.5715403747674,
+       1506.9191122325676,
+       1480.5083981159005,
+       1460.6850259898838,
+       1483.411014699971,
+       1462.6613389944473,
+       1479.4593295549957,
+       1453.6089746008622,
+       1478.5692316644559,
+       1452.6400689560744,
+       1475.1100122167488,
+       1458.491218590234,
+       1486.8376213316951,
+       1469.0660133989197,
+       1485.296511523262,
+       1511.971950562419,
+       1530.9508438925404,
+       1508.6830638488993,
+       1536.5842816063491,
+       1505.1406264682553,
+       1485.930745151225,
+       1468.0506792245255,
+       1487.285298135223,
+       1513.7932790660745,
+       1490.992098090493,
+       1472.2999557750695,
+       1440.5959873562358,
+       1470.5409944245084,
+       1495.4506511237364,
+       1509.7023739079902
+      ],
+      "peak": 1540,
+      "end": 1510,
+      "start": 1500
+     }
+    },
+    "p2": {
+     "all": {
+      "played": 49,
+      "decided": 43,
+      "wins": 19,
+      "losses": 24,
+      "winRate": 44,
+      "streakNow": -3,
+      "streakBest": 4,
+      "pts": -74,
+      "rank": 8,
+      "best": {
+       "uid": "p3",
+       "n": 10,
+       "w": 7,
+       "l": 3,
+       "rate": 0.7
+      },
+      "worst": {
+       "uid": "p7",
+       "n": 6,
+       "w": 2,
+       "l": 4,
+       "rate": 0.3333333333333333
+      },
+      "partners": [
+       {
+        "uid": "p5",
+        "n": 3,
+        "w": 0,
+        "l": 3,
+        "rate": 0
+       },
+       {
+        "uid": "p0",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p4",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p1",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p6",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p7",
+        "n": 6,
+        "w": 2,
+        "l": 4,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p3",
+        "n": 10,
+        "w": 7,
+        "l": 3,
+        "rate": 0.7
+       }
+      ]
+     },
+     "month": {
+      "played": 15,
+      "decided": 13,
+      "wins": 4,
+      "losses": 9,
+      "winRate": 31,
+      "streakNow": -3,
+      "streakBest": 1,
+      "pts": -109,
+      "rank": 8,
+      "best": null,
+      "worst": null,
+      "partners": [
+       {
+        "uid": "p3",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p6",
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "rate": 0
+       },
+       {
+        "uid": "p1",
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "rate": 0
+       },
+       {
+        "uid": "p0",
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "rate": 0
+       },
+       {
+        "uid": "p4",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p7",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       }
+      ]
+     },
+     "3m": {
+      "played": 43,
+      "decided": 38,
+      "wins": 16,
+      "losses": 22,
+      "winRate": 42,
+      "streakNow": -3,
+      "streakBest": 4,
+      "pts": -111,
+      "rank": 8,
+      "best": {
+       "uid": "p3",
+       "n": 10,
+       "w": 7,
+       "l": 3,
+       "rate": 0.7
+      },
+      "worst": {
+       "uid": "p7",
+       "n": 6,
+       "w": 2,
+       "l": 4,
+       "rate": 0.3333333333333333
+      },
+      "partners": [
+       {
+        "uid": "p6",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p7",
+        "n": 6,
+        "w": 2,
+        "l": 4,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p3",
+        "n": 10,
+        "w": 7,
+        "l": 3,
+        "rate": 0.7
+       },
+       {
+        "uid": "p0",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p1",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p5",
+        "n": 2,
+        "w": 0,
+        "l": 2,
+        "rate": 0
+       },
+       {
+        "uid": "p4",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       }
+      ]
+     },
+     "6m": {
+      "played": 49,
+      "decided": 43,
+      "wins": 19,
+      "losses": 24,
+      "winRate": 44,
+      "streakNow": -3,
+      "streakBest": 4,
+      "pts": -74,
+      "rank": 8,
+      "best": {
+       "uid": "p3",
+       "n": 10,
+       "w": 7,
+       "l": 3,
+       "rate": 0.7
+      },
+      "worst": {
+       "uid": "p7",
+       "n": 6,
+       "w": 2,
+       "l": 4,
+       "rate": 0.3333333333333333
+      },
+      "partners": [
+       {
+        "uid": "p5",
+        "n": 3,
+        "w": 0,
+        "l": 3,
+        "rate": 0
+       },
+       {
+        "uid": "p0",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p4",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p1",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p6",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p7",
+        "n": 6,
+        "w": 2,
+        "l": 4,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p3",
+        "n": 10,
+        "w": 7,
+        "l": 3,
+        "rate": 0.7
+       }
+      ]
+     },
+     "1y": {
+      "played": 49,
+      "decided": 43,
+      "wins": 19,
+      "losses": 24,
+      "winRate": 44,
+      "streakNow": -3,
+      "streakBest": 4,
+      "pts": -74,
+      "rank": 8,
+      "best": {
+       "uid": "p3",
+       "n": 10,
+       "w": 7,
+       "l": 3,
+       "rate": 0.7
+      },
+      "worst": {
+       "uid": "p7",
+       "n": 6,
+       "w": 2,
+       "l": 4,
+       "rate": 0.3333333333333333
+      },
+      "partners": [
+       {
+        "uid": "p5",
+        "n": 3,
+        "w": 0,
+        "l": 3,
+        "rate": 0
+       },
+       {
+        "uid": "p0",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p4",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p1",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p6",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p7",
+        "n": 6,
+        "w": 2,
+        "l": 4,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p3",
+        "n": 10,
+        "w": 7,
+        "l": 3,
+        "rate": 0.7
+       }
+      ]
+     },
+     "trend": {
+      "vals": [
+       1500,
+       1480.4421277336664,
+       1502.392934338953,
+       1524.0598530866573,
+       1545.059323833933,
+       1515.9211287175215,
+       1541.575251988867,
+       1523.18798795914,
+       1545.8970217495564,
+       1522.5654059807368,
+       1498.2178341229367,
+       1470.275678532689,
+       1496.686392649356,
+       1477.8159036929353,
+       1500.5418924030225,
+       1520.1424258264133,
+       1544.7642244909257,
+       1527.9662339303773,
+       1502.1158789762437,
+       1477.15562191265,
+       1490.9205710091953,
+       1514.609832662511,
+       1540.5389953708925,
+       1563.008938631567,
+       1534.6625358901058,
+       1552.4341438228812,
+       1525.7587047837244,
+       1508.2348098340178,
+       1487.0729732652685,
+       1509.3407533089096,
+       1490.0765365111379,
+       1509.2864178281682,
+       1487.689781063165,
+       1505.5698469898643,
+       1478.8468909894896,
+       1452.572019319799,
+       1433.8798770043754,
+       1414.8979385322375,
+       1442.9850819531225,
+       1422.4588124429713,
+       1454.162780861805,
+       1429.253124162577,
+       1411.0457424773213,
+       1396.7940196930674
+      ],
+      "peak": 1563,
+      "end": 1397,
+      "start": 1500
+     }
+    },
+    "p3": {
+     "all": {
+      "played": 46,
+      "decided": 42,
+      "wins": 26,
+      "losses": 16,
+      "winRate": 62,
+      "streakNow": 2,
+      "streakBest": 6,
+      "pts": 182,
+      "rank": 2,
+      "best": {
+       "uid": "p2",
+       "n": 10,
+       "w": 7,
+       "l": 3,
+       "rate": 0.7
+      },
+      "worst": {
+       "uid": "p0",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p4",
+        "n": 6,
+        "w": 2,
+        "l": 4,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p7",
+        "n": 3,
+        "w": 3,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p5",
+        "n": 3,
+        "w": 2,
+        "l": 1,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p2",
+        "n": 10,
+        "w": 7,
+        "l": 3,
+        "rate": 0.7
+       },
+       {
+        "uid": "p6",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       },
+       {
+        "uid": "p0",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       },
+       {
+        "uid": "p1",
+        "n": 6,
+        "w": 4,
+        "l": 2,
+        "rate": 0.6666666666666666
+       }
+      ]
+     },
+     "month": {
+      "played": 11,
+      "decided": 10,
+      "wins": 5,
+      "losses": 5,
+      "winRate": 50,
+      "streakNow": 2,
+      "streakBest": 2,
+      "pts": 0,
+      "rank": 2,
+      "best": null,
+      "worst": null,
+      "partners": [
+       {
+        "uid": "p2",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p0",
+        "n": 2,
+        "w": 0,
+        "l": 2,
+        "rate": 0
+       },
+       {
+        "uid": "p1",
+        "n": 3,
+        "w": 2,
+        "l": 1,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p4",
+        "n": 1,
+        "w": 1,
+        "l": 0,
+        "rate": 1
+       }
+      ]
+     },
+     "3m": {
+      "played": 40,
+      "decided": 37,
+      "wins": 23,
+      "losses": 14,
+      "winRate": 62,
+      "streakNow": 2,
+      "streakBest": 6,
+      "pts": 149,
+      "rank": 2,
+      "best": {
+       "uid": "p2",
+       "n": 10,
+       "w": 7,
+       "l": 3,
+       "rate": 0.7
+      },
+      "worst": {
+       "uid": "p4",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p4",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       },
+       {
+        "uid": "p2",
+        "n": 10,
+        "w": 7,
+        "l": 3,
+        "rate": 0.7
+       },
+       {
+        "uid": "p5",
+        "n": 2,
+        "w": 2,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p7",
+        "n": 2,
+        "w": 2,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p6",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       },
+       {
+        "uid": "p0",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       },
+       {
+        "uid": "p1",
+        "n": 6,
+        "w": 4,
+        "l": 2,
+        "rate": 0.6666666666666666
+       }
+      ]
+     },
+     "6m": {
+      "played": 46,
+      "decided": 42,
+      "wins": 26,
+      "losses": 16,
+      "winRate": 62,
+      "streakNow": 2,
+      "streakBest": 6,
+      "pts": 182,
+      "rank": 2,
+      "best": {
+       "uid": "p2",
+       "n": 10,
+       "w": 7,
+       "l": 3,
+       "rate": 0.7
+      },
+      "worst": {
+       "uid": "p0",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p4",
+        "n": 6,
+        "w": 2,
+        "l": 4,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p7",
+        "n": 3,
+        "w": 3,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p5",
+        "n": 3,
+        "w": 2,
+        "l": 1,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p2",
+        "n": 10,
+        "w": 7,
+        "l": 3,
+        "rate": 0.7
+       },
+       {
+        "uid": "p6",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       },
+       {
+        "uid": "p0",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       },
+       {
+        "uid": "p1",
+        "n": 6,
+        "w": 4,
+        "l": 2,
+        "rate": 0.6666666666666666
+       }
+      ]
+     },
+     "1y": {
+      "played": 46,
+      "decided": 42,
+      "wins": 26,
+      "losses": 16,
+      "winRate": 62,
+      "streakNow": 2,
+      "streakBest": 6,
+      "pts": 182,
+      "rank": 2,
+      "best": {
+       "uid": "p2",
+       "n": 10,
+       "w": 7,
+       "l": 3,
+       "rate": 0.7
+      },
+      "worst": {
+       "uid": "p0",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p4",
+        "n": 6,
+        "w": 2,
+        "l": 4,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p7",
+        "n": 3,
+        "w": 3,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p5",
+        "n": 3,
+        "w": 2,
+        "l": 1,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p2",
+        "n": 10,
+        "w": 7,
+        "l": 3,
+        "rate": 0.7
+       },
+       {
+        "uid": "p6",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       },
+       {
+        "uid": "p0",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       },
+       {
+        "uid": "p1",
+        "n": 6,
+        "w": 4,
+        "l": 2,
+        "rate": 0.6666666666666666
+       }
+      ]
+     },
+     "trend": {
+      "vals": [
+       1500,
+       1524.5601396066008,
+       1499.0638918767481,
+       1520.4413078347,
+       1500.026079576808,
+       1520.965092737498,
+       1496.7062576942953,
+       1473.9972239038789,
+       1497.3288396726985,
+       1472.9812678148983,
+       1449.1019841304558,
+       1477.0441397207035,
+       1503.4548538373706,
+       1523.9357043311727,
+       1543.7590764571894,
+       1562.8173449428969,
+       1581.816186968646,
+       1559.0901982585588,
+       1583.7119969230712,
+       1604.461672628595,
+       1621.2596631891433,
+       1635.0246122856886,
+       1611.3353506323729,
+       1585.4061879239914,
+       1602.0249815505063,
+       1619.7965894832817,
+       1636.027087607624,
+       1614.3639575248258,
+       1631.8878524745323,
+       1654.1556325181734,
+       1626.2544147607236,
+       1645.5186315584951,
+       1654.1935299503957,
+       1673.403411267426,
+       1646.4652615469904,
+       1664.3453274736898,
+       1637.622371473315,
+       1611.3474998036245,
+       1630.582118714322,
+       1602.494975293437,
+       1570.7910068746032,
+       1588.998388559859,
+       1603.2501113441128
+      ],
+      "peak": 1673,
+      "end": 1603,
+      "start": 1500
+     }
+    },
+    "p4": {
+     "all": {
+      "played": 37,
+      "decided": 33,
+      "wins": 15,
+      "losses": 18,
+      "winRate": 45,
+      "streakNow": -1,
+      "streakBest": 4,
+      "pts": -61,
+      "rank": 4,
+      "best": null,
+      "worst": {
+       "uid": "p3",
+       "n": 6,
+       "w": 2,
+       "l": 4,
+       "rate": 0.3333333333333333
+      },
+      "partners": [
+       {
+        "uid": "p6",
+        "n": 2,
+        "w": 0,
+        "l": 2,
+        "rate": 0
+       },
+       {
+        "uid": "p3",
+        "n": 6,
+        "w": 2,
+        "l": 4,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p2",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p1",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p0",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       },
+       {
+        "uid": "p7",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p5",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       }
+      ]
+     },
+     "month": {
+      "played": 11,
+      "decided": 9,
+      "wins": 6,
+      "losses": 3,
+      "winRate": 67,
+      "streakNow": -1,
+      "streakBest": 3,
+      "pts": 53,
+      "rank": 4,
+      "best": null,
+      "worst": null,
+      "partners": [
+       {
+        "uid": "p0",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       },
+       {
+        "uid": "p5",
+        "n": 1,
+        "w": 1,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p1",
+        "n": 1,
+        "w": 1,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p2",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p3",
+        "n": 1,
+        "w": 1,
+        "l": 0,
+        "rate": 1
+       }
+      ]
+     },
+     "3m": {
+      "played": 30,
+      "decided": 26,
+      "wins": 10,
+      "losses": 16,
+      "winRate": 38,
+      "streakNow": -1,
+      "streakBest": 3,
+      "pts": -121,
+      "rank": 4,
+      "best": null,
+      "worst": {
+       "uid": "p3",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p5",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       },
+       {
+        "uid": "p3",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       },
+       {
+        "uid": "p7",
+        "n": 2,
+        "w": 0,
+        "l": 2,
+        "rate": 0
+       },
+       {
+        "uid": "p6",
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "rate": 0
+       },
+       {
+        "uid": "p0",
+        "n": 4,
+        "w": 1,
+        "l": 3,
+        "rate": 0.25
+       },
+       {
+        "uid": "p2",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       },
+       {
+        "uid": "p1",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       }
+      ]
+     },
+     "6m": {
+      "played": 37,
+      "decided": 33,
+      "wins": 15,
+      "losses": 18,
+      "winRate": 45,
+      "streakNow": -1,
+      "streakBest": 4,
+      "pts": -61,
+      "rank": 4,
+      "best": null,
+      "worst": {
+       "uid": "p3",
+       "n": 6,
+       "w": 2,
+       "l": 4,
+       "rate": 0.3333333333333333
+      },
+      "partners": [
+       {
+        "uid": "p6",
+        "n": 2,
+        "w": 0,
+        "l": 2,
+        "rate": 0
+       },
+       {
+        "uid": "p3",
+        "n": 6,
+        "w": 2,
+        "l": 4,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p2",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p1",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p0",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       },
+       {
+        "uid": "p7",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p5",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       }
+      ]
+     },
+     "1y": {
+      "played": 37,
+      "decided": 33,
+      "wins": 15,
+      "losses": 18,
+      "winRate": 45,
+      "streakNow": -1,
+      "streakBest": 4,
+      "pts": -61,
+      "rank": 4,
+      "best": null,
+      "worst": {
+       "uid": "p3",
+       "n": 6,
+       "w": 2,
+       "l": 4,
+       "rate": 0.3333333333333333
+      },
+      "partners": [
+       {
+        "uid": "p6",
+        "n": 2,
+        "w": 0,
+        "l": 2,
+        "rate": 0
+       },
+       {
+        "uid": "p3",
+        "n": 6,
+        "w": 2,
+        "l": 4,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p2",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p1",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p0",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       },
+       {
+        "uid": "p7",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p5",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       }
+      ]
+     },
+     "trend": {
+      "vals": [
+       1500,
+       1483.7793516740371,
+       1508.339491280638,
+       1530.0064100283423,
+       1503.55823342213,
+       1523.973461680022,
+       1549.4587338742479,
+       1565.9800167528808,
+       1584.3672807826078,
+       1560.1084457394052,
+       1529.8873520156312,
+       1507.1783182252148,
+       1483.2990345407723,
+       1466.7354107678893,
+       1447.6771422821819,
+       1428.0766088587911,
+       1403.1163517951975,
+       1389.3514026986522,
+       1367.2820784806004,
+       1393.2112411889818,
+       1376.592447562467,
+       1354.9293174796687,
+       1382.9564488484916,
+       1374.281550456591,
+       1405.725205594685,
+       1424.6656557897027,
+       1451.3886117900774,
+       1432.15399287938,
+       1458.6619738102315,
+       1486.7491172311165,
+       1507.2753867412678,
+       1482.3657300420398,
+       1500.5731117272956,
+       1486.3213889430417
+      ],
+      "peak": 1584,
+      "end": 1486,
+      "start": 1500
+     }
+    },
+    "p5": {
+     "all": {
+      "played": 39,
+      "decided": 33,
+      "wins": 18,
+      "losses": 15,
+      "winRate": 55,
+      "streakNow": -1,
+      "streakBest": 6,
+      "pts": 78,
+      "rank": 1,
+      "best": {
+       "uid": "p0",
+       "n": 6,
+       "w": 4,
+       "l": 2,
+       "rate": 0.6666666666666666
+      },
+      "worst": {
+       "uid": "p7",
+       "n": 5,
+       "w": 2,
+       "l": 3,
+       "rate": 0.4
+      },
+      "partners": [
+       {
+        "uid": "p0",
+        "n": 6,
+        "w": 4,
+        "l": 2,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p2",
+        "n": 3,
+        "w": 0,
+        "l": 3,
+        "rate": 0
+       },
+       {
+        "uid": "p1",
+        "n": 5,
+        "w": 3,
+        "l": 2,
+        "rate": 0.6
+       },
+       {
+        "uid": "p6",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p3",
+        "n": 3,
+        "w": 2,
+        "l": 1,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p4",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       },
+       {
+        "uid": "p7",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       }
+      ]
+     },
+     "month": {
+      "played": 10,
+      "decided": 9,
+      "wins": 7,
+      "losses": 2,
+      "winRate": 78,
+      "streakNow": -1,
+      "streakBest": 6,
+      "pts": 112,
+      "rank": 1,
+      "best": null,
+      "worst": null,
+      "partners": [
+       {
+        "uid": "p0",
+        "n": 2,
+        "w": 2,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p7",
+        "n": 3,
+        "w": 2,
+        "l": 1,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p6",
+        "n": 3,
+        "w": 2,
+        "l": 1,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p4",
+        "n": 1,
+        "w": 1,
+        "l": 0,
+        "rate": 1
+       }
+      ]
+     },
+     "3m": {
+      "played": 29,
+      "decided": 24,
+      "wins": 16,
+      "losses": 8,
+      "winRate": 67,
+      "streakNow": -1,
+      "streakBest": 6,
+      "pts": 197,
+      "rank": 1,
+      "best": null,
+      "worst": null,
+      "partners": [
+       {
+        "uid": "p4",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       },
+       {
+        "uid": "p0",
+        "n": 3,
+        "w": 3,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p1",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       },
+       {
+        "uid": "p3",
+        "n": 2,
+        "w": 2,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p2",
+        "n": 2,
+        "w": 0,
+        "l": 2,
+        "rate": 0
+       },
+       {
+        "uid": "p6",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       },
+       {
+        "uid": "p7",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       }
+      ]
+     },
+     "6m": {
+      "played": 39,
+      "decided": 33,
+      "wins": 18,
+      "losses": 15,
+      "winRate": 55,
+      "streakNow": -1,
+      "streakBest": 6,
+      "pts": 78,
+      "rank": 1,
+      "best": {
+       "uid": "p0",
+       "n": 6,
+       "w": 4,
+       "l": 2,
+       "rate": 0.6666666666666666
+      },
+      "worst": {
+       "uid": "p7",
+       "n": 5,
+       "w": 2,
+       "l": 3,
+       "rate": 0.4
+      },
+      "partners": [
+       {
+        "uid": "p0",
+        "n": 6,
+        "w": 4,
+        "l": 2,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p2",
+        "n": 3,
+        "w": 0,
+        "l": 3,
+        "rate": 0
+       },
+       {
+        "uid": "p1",
+        "n": 5,
+        "w": 3,
+        "l": 2,
+        "rate": 0.6
+       },
+       {
+        "uid": "p6",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p3",
+        "n": 3,
+        "w": 2,
+        "l": 1,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p4",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       },
+       {
+        "uid": "p7",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       }
+      ]
+     },
+     "1y": {
+      "played": 39,
+      "decided": 33,
+      "wins": 18,
+      "losses": 15,
+      "winRate": 55,
+      "streakNow": -1,
+      "streakBest": 6,
+      "pts": 78,
+      "rank": 1,
+      "best": {
+       "uid": "p0",
+       "n": 6,
+       "w": 4,
+       "l": 2,
+       "rate": 0.6666666666666666
+      },
+      "worst": {
+       "uid": "p7",
+       "n": 5,
+       "w": 2,
+       "l": 3,
+       "rate": 0.4
+      },
+      "partners": [
+       {
+        "uid": "p0",
+        "n": 6,
+        "w": 4,
+        "l": 2,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p2",
+        "n": 3,
+        "w": 0,
+        "l": 3,
+        "rate": 0
+       },
+       {
+        "uid": "p1",
+        "n": 5,
+        "w": 3,
+        "l": 2,
+        "rate": 0.6
+       },
+       {
+        "uid": "p6",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p3",
+        "n": 3,
+        "w": 2,
+        "l": 1,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p4",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       },
+       {
+        "uid": "p7",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       }
+      ]
+     },
+     "trend": {
+      "vals": [
+       1500,
+       1475.4398603933992,
+       1455.8819881270656,
+       1481.3782358569183,
+       1459.711317109214,
+       1438.3339011512621,
+       1417.3344304039865,
+       1446.472625520398,
+       1426.057397262506,
+       1409.536114383873,
+       1427.9233784136,
+       1458.144472137374,
+       1482.492043995174,
+       1510.4341995854218,
+       1484.0234854687546,
+       1467.2254949082062,
+       1493.0758498623397,
+       1479.3109007657945,
+       1495.9296943923093,
+       1470.918639758149,
+       1499.2650424996102,
+       1480.2861491694887,
+       1508.1873669269385,
+       1488.923150129167,
+       1520.3668052672608,
+       1541.963442032264,
+       1523.0229918372463,
+       1549.961141557682,
+       1576.6840975580567,
+       1602.9589692277473,
+       1625.7601502033287,
+       1644.4522925187523,
+       1663.4342309908902,
+       1633.4892239226176
+      ],
+      "peak": 1663,
+      "end": 1633,
+      "start": 1500
+     }
+    },
+    "p6": {
+     "all": {
+      "played": 43,
+      "decided": 36,
+      "wins": 17,
+      "losses": 19,
+      "winRate": 47,
+      "streakNow": -1,
+      "streakBest": 3,
+      "pts": -62,
+      "rank": 6,
+      "best": {
+       "uid": "p0",
+       "n": 8,
+       "w": 5,
+       "l": 3,
+       "rate": 0.625
+      },
+      "worst": {
+       "uid": "p1",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p4",
+        "n": 2,
+        "w": 0,
+        "l": 2,
+        "rate": 0
+       },
+       {
+        "uid": "p0",
+        "n": 8,
+        "w": 5,
+        "l": 3,
+        "rate": 0.625
+       },
+       {
+        "uid": "p7",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p5",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p2",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p1",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       },
+       {
+        "uid": "p3",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       }
+      ]
+     },
+     "month": {
+      "played": 8,
+      "decided": 6,
+      "wins": 2,
+      "losses": 4,
+      "winRate": 33,
+      "streakNow": -1,
+      "streakBest": 1,
+      "pts": -52,
+      "rank": 6,
+      "best": null,
+      "worst": null,
+      "partners": [
+       {
+        "uid": "p2",
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "rate": 0
+       },
+       {
+        "uid": "p5",
+        "n": 3,
+        "w": 2,
+        "l": 1,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p0",
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "rate": 0
+       },
+       {
+        "uid": "p1",
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "rate": 0
+       }
+      ]
+     },
+     "3m": {
+      "played": 32,
+      "decided": 28,
+      "wins": 15,
+      "losses": 13,
+      "winRate": 54,
+      "streakNow": -1,
+      "streakBest": 3,
+      "pts": 1,
+      "rank": 6,
+      "best": {
+       "uid": "p0",
+       "n": 7,
+       "w": 4,
+       "l": 3,
+       "rate": 0.5714285714285714
+      },
+      "worst": {
+       "uid": "p1",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p2",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p1",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       },
+       {
+        "uid": "p0",
+        "n": 7,
+        "w": 4,
+        "l": 3,
+        "rate": 0.5714285714285714
+       },
+       {
+        "uid": "p4",
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "rate": 0
+       },
+       {
+        "uid": "p7",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       },
+       {
+        "uid": "p3",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       },
+       {
+        "uid": "p5",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       }
+      ]
+     },
+     "6m": {
+      "played": 43,
+      "decided": 36,
+      "wins": 17,
+      "losses": 19,
+      "winRate": 47,
+      "streakNow": -1,
+      "streakBest": 3,
+      "pts": -62,
+      "rank": 6,
+      "best": {
+       "uid": "p0",
+       "n": 8,
+       "w": 5,
+       "l": 3,
+       "rate": 0.625
+      },
+      "worst": {
+       "uid": "p1",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p4",
+        "n": 2,
+        "w": 0,
+        "l": 2,
+        "rate": 0
+       },
+       {
+        "uid": "p0",
+        "n": 8,
+        "w": 5,
+        "l": 3,
+        "rate": 0.625
+       },
+       {
+        "uid": "p7",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p5",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p2",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p1",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       },
+       {
+        "uid": "p3",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       }
+      ]
+     },
+     "1y": {
+      "played": 43,
+      "decided": 36,
+      "wins": 17,
+      "losses": 19,
+      "winRate": 47,
+      "streakNow": -1,
+      "streakBest": 3,
+      "pts": -62,
+      "rank": 6,
+      "best": {
+       "uid": "p0",
+       "n": 8,
+       "w": 5,
+       "l": 3,
+       "rate": 0.625
+      },
+      "worst": {
+       "uid": "p1",
+       "n": 5,
+       "w": 1,
+       "l": 4,
+       "rate": 0.2
+      },
+      "partners": [
+       {
+        "uid": "p4",
+        "n": 2,
+        "w": 0,
+        "l": 2,
+        "rate": 0
+       },
+       {
+        "uid": "p0",
+        "n": 8,
+        "w": 5,
+        "l": 3,
+        "rate": 0.625
+       },
+       {
+        "uid": "p7",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p5",
+        "n": 6,
+        "w": 3,
+        "l": 3,
+        "rate": 0.5
+       },
+       {
+        "uid": "p2",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p1",
+        "n": 5,
+        "w": 1,
+        "l": 4,
+        "rate": 0.2
+       },
+       {
+        "uid": "p3",
+        "n": 4,
+        "w": 3,
+        "l": 1,
+        "rate": 0.75
+       }
+      ]
+     },
+     "trend": {
+      "vals": [
+       1500,
+       1476,
+       1459.7793516740371,
+       1479.3372239403707,
+       1457.3864173350842,
+       1436.0090013771323,
+       1462.4571779833448,
+       1441.5181648226546,
+       1424.9968819440217,
+       1450.6510052153671,
+       1432.2637411856401,
+       1456.5225762288428,
+       1480.4018599132853,
+       1459.9210094194832,
+       1443.3573856466003,
+       1462.227874603021,
+       1482.0512467290378,
+       1501.6517801524285,
+       1477.0299814879158,
+       1456.2803057823921,
+       1486.5202766646958,
+       1512.3706316188293,
+       1488.6813699655136,
+       1510.7506941835654,
+       1488.280750922891,
+       1513.2918055570512,
+       1534.9549356398495,
+       1552.478830589556,
+       1530.211050545915,
+       1549.4752673436865,
+       1518.0316122055926,
+       1496.4349754405894,
+       1523.373125161025,
+       1496.8651442301734,
+       1474.063963254592,
+       1492.7561055700155,
+       1462.811098501743
+      ],
+      "peak": 1552,
+      "end": 1463,
+      "start": 1500
+     }
+    },
+    "p7": {
+     "all": {
+      "played": 31,
+      "decided": 28,
+      "wins": 13,
+      "losses": 15,
+      "winRate": 46,
+      "streakNow": -1,
+      "streakBest": 4,
+      "pts": -52,
+      "rank": 7,
+      "best": null,
+      "worst": {
+       "uid": "p2",
+       "n": 6,
+       "w": 2,
+       "l": 4,
+       "rate": 0.3333333333333333
+      },
+      "partners": [
+       {
+        "uid": "p1",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p6",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p3",
+        "n": 3,
+        "w": 3,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p4",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p2",
+        "n": 6,
+        "w": 2,
+        "l": 4,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p0",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       },
+       {
+        "uid": "p5",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       }
+      ]
+     },
+     "month": {
+      "played": 5,
+      "decided": 5,
+      "wins": 3,
+      "losses": 2,
+      "winRate": 60,
+      "streakNow": -1,
+      "streakBest": 3,
+      "pts": 17,
+      "rank": 7,
+      "best": null,
+      "worst": null,
+      "partners": [
+       {
+        "uid": "p5",
+        "n": 3,
+        "w": 2,
+        "l": 1,
+        "rate": 0.6666666666666666
+       },
+       {
+        "uid": "p2",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       }
+      ]
+     },
+     "3m": {
+      "played": 23,
+      "decided": 23,
+      "wins": 9,
+      "losses": 14,
+      "winRate": 39,
+      "streakNow": -1,
+      "streakBest": 4,
+      "pts": -105,
+      "rank": 7,
+      "best": null,
+      "worst": {
+       "uid": "p2",
+       "n": 6,
+       "w": 2,
+       "l": 4,
+       "rate": 0.3333333333333333
+      },
+      "partners": [
+       {
+        "uid": "p1",
+        "n": 2,
+        "w": 0,
+        "l": 2,
+        "rate": 0
+       },
+       {
+        "uid": "p4",
+        "n": 2,
+        "w": 0,
+        "l": 2,
+        "rate": 0
+       },
+       {
+        "uid": "p2",
+        "n": 6,
+        "w": 2,
+        "l": 4,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p3",
+        "n": 2,
+        "w": 2,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p0",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       },
+       {
+        "uid": "p6",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       },
+       {
+        "uid": "p5",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       }
+      ]
+     },
+     "6m": {
+      "played": 31,
+      "decided": 28,
+      "wins": 13,
+      "losses": 15,
+      "winRate": 46,
+      "streakNow": -1,
+      "streakBest": 4,
+      "pts": -52,
+      "rank": 7,
+      "best": null,
+      "worst": {
+       "uid": "p2",
+       "n": 6,
+       "w": 2,
+       "l": 4,
+       "rate": 0.3333333333333333
+      },
+      "partners": [
+       {
+        "uid": "p1",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p6",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p3",
+        "n": 3,
+        "w": 3,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p4",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p2",
+        "n": 6,
+        "w": 2,
+        "l": 4,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p0",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       },
+       {
+        "uid": "p5",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       }
+      ]
+     },
+     "1y": {
+      "played": 31,
+      "decided": 28,
+      "wins": 13,
+      "losses": 15,
+      "winRate": 46,
+      "streakNow": -1,
+      "streakBest": 4,
+      "pts": -52,
+      "rank": 7,
+      "best": null,
+      "worst": {
+       "uid": "p2",
+       "n": 6,
+       "w": 2,
+       "l": 4,
+       "rate": 0.3333333333333333
+      },
+      "partners": [
+       {
+        "uid": "p1",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p6",
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "rate": 0.5
+       },
+       {
+        "uid": "p3",
+        "n": 3,
+        "w": 3,
+        "l": 0,
+        "rate": 1
+       },
+       {
+        "uid": "p4",
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p2",
+        "n": 6,
+        "w": 2,
+        "l": 4,
+        "rate": 0.3333333333333333
+       },
+       {
+        "uid": "p0",
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "rate": 0.5
+       },
+       {
+        "uid": "p5",
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "rate": 0.4
+       }
+      ]
+     },
+     "trend": {
+      "vals": [
+       1500,
+       1516.2206483259629,
+       1494.2698417206764,
+       1515.6472576786282,
+       1542.0954342848406,
+       1558.6167171634736,
+       1532.962593892128,
+       1556.0687727126328,
+       1525.847678988859,
+       1548.5567127792754,
+       1520.6145571890277,
+       1541.0954076828298,
+       1557.6590314557127,
+       1576.5295204121335,
+       1595.587788897841,
+       1570.9659902333283,
+       1540.7260193510247,
+       1518.6566951329728,
+       1493.6456404988126,
+       1465.2992377573514,
+       1447.527629824576,
+       1431.2971317002336,
+       1413.773236750527,
+       1394.7943434204055,
+       1375.8538932253878,
+       1402.1287648950783,
+       1421.1107033672163,
+       1452.81467178605,
+       1434.6072901007942
+      ],
+      "peak": 1596,
+      "end": 1435,
+      "start": 1500
+     }
+    },
+    "zed": {
+     "all": {
+      "played": 0,
+      "decided": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "streakNow": 0,
+      "streakBest": 0,
+      "pts": 0,
+      "rank": 0,
+      "best": null,
+      "worst": null,
+      "partners": []
+     },
+     "month": {
+      "played": 0,
+      "decided": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "streakNow": 0,
+      "streakBest": 0,
+      "pts": 0,
+      "rank": 0,
+      "best": null,
+      "worst": null,
+      "partners": []
+     },
+     "3m": {
+      "played": 0,
+      "decided": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "streakNow": 0,
+      "streakBest": 0,
+      "pts": 0,
+      "rank": 0,
+      "best": null,
+      "worst": null,
+      "partners": []
+     },
+     "6m": {
+      "played": 0,
+      "decided": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "streakNow": 0,
+      "streakBest": 0,
+      "pts": 0,
+      "rank": 0,
+      "best": null,
+      "worst": null,
+      "partners": []
+     },
+     "1y": {
+      "played": 0,
+      "decided": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "streakNow": 0,
+      "streakBest": 0,
+      "pts": 0,
+      "rank": 0,
+      "best": null,
+      "worst": null,
+      "partners": []
+     },
+     "trend": null
+    }
+   },
+   "ranked": {
+    "all": [
+     "p5",
+     "p3",
+     "p1",
+     "p4",
+     "p0",
+     "p6",
+     "p7",
+     "p2"
+    ],
+    "month": [
+     "p5",
+     "p3",
+     "p1",
+     "p4",
+     "p0",
+     "p6",
+     "p7",
+     "p2"
+    ],
+    "3m": [
+     "p5",
+     "p3",
+     "p1",
+     "p4",
+     "p0",
+     "p6",
+     "p7",
+     "p2"
+    ]
+   }
+  }
+ ]
+}
