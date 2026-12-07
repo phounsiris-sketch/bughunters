@@ -25,14 +25,28 @@ jobs:
       - name: Copy web files into www/
         run: sh tools/build-www.sh
       - run: npx cap sync android
+      - name: Work out version, date, sha
+        id: meta
+        run: |
+          VER=$(grep -m1 -oE 'var APP_VERSION = "[^"]+"' js/app.js | sed -E 's/.*"([^"]+)".*/\1/')
+          [ -n "$VER" ] || { echo "APP_VERSION not found"; exit 1; }
+          DATE=$(TZ=Asia/Vientiane date +%Y%m%d-%H%M)
+          SHA=$(git rev-parse --short=7 HEAD)
+          echo "name=godsmash-${VER}-${DATE}-${SHA}" >> "$GITHUB_OUTPUT"
+          echo "vname=${VER#v}" >> "$GITHUB_OUTPUT"
+          echo "vcode=$(( ${{ github.run_number }} + 1000 ))" >> "$GITHUB_OUTPUT"
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon \
+            -PappVersionName=${{ steps.meta.outputs.vname }} \
+            -PappVersionCode=${{ steps.meta.outputs.vcode }}
+      - name: Rename APK
+        run: mv android/app/build/outputs/apk/debug/app-debug.apk "android/app/build/outputs/apk/debug/${{ steps.meta.outputs.name }}.apk"
       - uses: actions/upload-artifact@v5
         with:
-          name: godsmash-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: ${{ steps.meta.outputs.name }}
+          path: android/app/build/outputs/apk/debug/${{ steps.meta.outputs.name }}.apk
           retention-days: 14
           if-no-files-found: error
