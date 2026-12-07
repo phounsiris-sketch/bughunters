@@ -37,6 +37,23 @@ jobs:
           echo "code=$((2000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
           flutter --version
 
+      - name: Log helper
+        run: |
+          cat > "$RUNNER_TEMP/runlog.sh" <<'SH'
+          #!/bin/bash
+          # runlog.sh <command...>: run it, keep the full output in the log, and on failure
+          # also post the tail as ONE error annotation (readable through the public checks API).
+          "$@" > "$RUNNER_TEMP/out.txt" 2>&1
+          rc=$?
+          cat "$RUNNER_TEMP/out.txt"
+          if [ $rc -ne 0 ]; then
+            msg=$(tail -c 3500 "$RUNNER_TEMP/out.txt" | sed -e 's/%/%25/g' -e ':a;N;$!ba;s/\r//g;s/\n/%0A/g')
+            echo "::error title=$1 failed::$msg"
+          fi
+          exit $rc
+          SH
+          chmod +x "$RUNNER_TEMP/runlog.sh"
+
       - name: Generate Android + iOS folders
         working-directory: flutter_app
         run: |
@@ -46,20 +63,20 @@ jobs:
 
       - name: Packages
         working-directory: flutter_app
-        run: flutter pub get
+        run: $RUNNER_TEMP/runlog.sh flutter pub get
 
       - name: Analyze
         working-directory: flutter_app
-        run: flutter analyze
+        run: $RUNNER_TEMP/runlog.sh flutter analyze
 
       - name: Test
         working-directory: flutter_app
-        run: flutter test
+        run: $RUNNER_TEMP/runlog.sh flutter test
 
       - name: Build release APK (debug signing, no keystore yet)
         working-directory: flutter_app
         run: |
-          flutter build apk --release \
+          $RUNNER_TEMP/runlog.sh flutter build apk --release \
             --build-name="${{ steps.ver.outputs.app }}-flutter" \
             --build-number="${{ steps.ver.outputs.code }}"
 
