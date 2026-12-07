@@ -1,0 +1,56 @@
+rules_version = '2';
+// Cloud Storage rules for Godsmash photos. NOT DEPLOYED. Needs the default bucket (Blaze plan, see docs/photos-storage.md).
+//
+// Layout (slots are fixed ids, so these rules cap the number of files themselves — rules cannot count files):
+//   users/{uid}/profile/{main|thumb}_{a|b}                 1 photo  -> 4 files max
+//   users/{uid}/gadgets/{g0..g9}/{main|thumb}_{a|b}        10 photos -> 40 files max
+//   users/{uid}/stories/{s0..s4}/{main|thumb}_{a|b}        5 photos  -> 20 files max
+// a/b = alternating version, so a replace uploads next to the live file before the index switches.
+// The count limits 5/10 are ALSO checked on the index doc (proposed/firestore.rules.photos.diff).
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    // Content type is client-supplied metadata: it blocks honest mistakes, not a hostile client (size cap still holds).
+    function imageOk() { return request.resource.contentType.matches('image/(webp|jpeg)'); }
+    function mainOk()  { return imageOk() && request.resource.size > 0 && request.resource.size <= 1048576; }  // 1 MiB
+    function thumbOk() { return imageOk() && request.resource.size > 0 && request.resource.size <= 102400; }   // 100 KB
+
+    // Story visibility is app-side today (users/{uid}.vis.story: everyone | groups | me). Storage can only enforce "me".
+    // Costs one Firestore read per story file read; "groups" stays an app-level rule, as it is for images/ now.
+    function storyReadable(uid) {
+      return isOwner(uid)
+        || (signedIn() && firestore.get(/databases/(default)/documents/users/$(uid)).data.get('vis', {}).get('story', 'groups') != 'me');
+    }
+
+    // Profile picture
+    match /users/{uid}/profile/{file} {
+      allow read: if signedIn();
+      allow write: if isOwner(uid)
+        && ((file.matches('main_[ab]') && mainOk()) || (file.matches('thumb_[ab]') && thumbOk()));
+      allow delete: if isOwner(uid);
+    }
+
+    // Gadgets (rackets, shoes, other) — max 10 slots
+    match /users/{uid}/gadgets/{slot}/{file} {
+      allow read: if signedIn();
+      allow write: if isOwner(uid) && slot.matches('g[0-9]')
+        && ((file.matches('main_[ab]') && mainOk()) || (file.matches('thumb_[ab]') && thumbOk()));
+      allow delete: if isOwner(uid);
+    }
+
+    // Stories — max 5 slots
+    match /users/{uid}/stories/{slot}/{file} {
+      allow read: if storyReadable(uid);
+      allow write: if isOwner(uid) && slot.matches('s[0-4]')
+        && ((file.matches('main_[ab]') && mainOk()) || (file.matches('thumb_[ab]') && thumbOk()));
+      allow delete: if isOwner(uid);
+    }
+
+    // Everything else stays closed
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

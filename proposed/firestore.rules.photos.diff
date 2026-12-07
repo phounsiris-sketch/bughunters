@@ -1,0 +1,31 @@
+# PROPOSED addition to firestore.rules — NOT applied to the live file. Paste inside `match /databases/{database}/documents { ... }`
+# (e.g. next to `match /images/{id}`). Uses the existing isAuth() / isOwner() helpers from firestore.rules.
+#
+# New doc: photoIndex/{uid} = { profile: {id,v,at,w,h}|null, gadgets: [..<=10], stories: [..<=5], updatedAt }
+# Rules cannot loop over list items, so per-item shape is not checked here; the hard cap on FILES lives in storage.rules
+# (fixed slot ids g0-g9 / s0-s4) and the client (photo_logic.dart planPut). This doc enforces the 5 / 10 list sizes.
+
++    // ── Photo index: which stored photo files are live (files themselves live in Cloud Storage) ──
++    match /photoIndex/{uid} {
++      allow read: if isAuth();
++      allow create, update: if isOwner(uid)
++        && request.resource.data.keys().hasOnly(['profile', 'gadgets', 'stories', 'updatedAt'])
++        && (request.resource.data.get('profile', null) == null || request.resource.data.profile is map)
++        && request.resource.data.get('gadgets', []) is list && request.resource.data.get('gadgets', []).size() <= 10
++        && request.resource.data.get('stories', []) is list && request.resource.data.get('stories', []).size() <= 5;
++      allow delete: if isOwner(uid);
++    }
+
+# ── FREE FALLBACK only (Option B, thumbnails inside Firestore, no Storage bucket). Use INSTEAD of the block above's file side. ──
+# One doc per photo (never several in one doc: 16 photos x 100 KB would break the 1 MiB doc limit).
+# Doc id = {uid}_profile_thumb_{a|b} | {uid}_gadgets_{g0..g9}_thumb_{a|b} | {uid}_stories_{s0..s4}_thumb_{a|b}; data = { data: "data:image/webp;base64,...", createdBy, at }
++    match /photoThumbs/{id} {
++      allow read: if isAuth();
++      allow create, update: if isAuth()
++        && id.matches('^' + request.auth.uid + '_(profile|gadgets_g[0-9]|stories_s[0-4])_thumb_[ab]$')
++        && request.resource.data.keys().hasOnly(['data', 'createdBy', 'at'])
++        && request.resource.data.createdBy == request.auth.uid
++        && request.resource.data.data is string && request.resource.data.data.size() <= 140000   // ~100 KB binary after base64 (+33%)
++        && request.resource.data.data.matches('^data:image/(jpeg|webp);base64,[A-Za-z0-9+/=]+$');
++      allow delete: if isAuth() && id.matches('^' + request.auth.uid + '_.*');
++    }
