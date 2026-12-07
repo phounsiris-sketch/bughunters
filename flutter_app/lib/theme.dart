@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One simple clean theme (light + dark follows the phone). The web themes
 /// come in a later phase.

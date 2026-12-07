@@ -1,5 +1,5 @@
-/// Plain Dart models built from Firestore maps (see docs/data-model.md).
-/// They take plain maps, so they can be unit tested without Firebase.
+// Plain Dart models built from Firestore maps (see docs/data-model.md).
+// They take plain maps, so they can be unit tested without Firebase.
 
 int? toMillis(Object? v) {
   if (v is num) return v.toInt();

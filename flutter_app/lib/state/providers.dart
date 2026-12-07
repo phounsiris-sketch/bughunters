@@ -52,7 +52,7 @@ final sessionsProvider = StreamProvider.family<List<Session>, String>(
   (ref, groupId) => ref.watch(repositoryProvider).sessions(groupId),
 );
 
-/// Key: "<groupId>|<sessionId>".
+/// Key: `groupId|sessionId`.
 final sessionMatchesProvider = StreamProvider.family<List<MatchRecord>, String>((ref, key) {
   final i = key.indexOf('|');
   return ref.watch(repositoryProvider).matchesOfSession(key.substring(0, i), key.substring(i + 1));
