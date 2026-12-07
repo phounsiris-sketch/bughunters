@@ -524,6 +524,11 @@ var APP_VERSION = "v288"; // keep in step with CACHE_NAME in sw.js
 
 // A new version took over (v232): reload once so the page runs the new code too, but only when nothing is being typed or open.
 // Otherwise a slim "Update ready, tap to reload" bar waits for the person. The very first install (no worker before) needs no reload.
+/** True only inside the Capacitor native shell (Android APK); false for every web user. */
+function isNativeApp() {
+  try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; }
+}
+
 function _appBusy() {
   var a = document.activeElement, tag = a && a.tagName ? a.tagName.toLowerCase() : "";
   if (tag === "input" || tag === "textarea" || tag === "select" || (a && a.isContentEditable)) return true;
@@ -555,6 +560,7 @@ if ("serviceWorker" in navigator) {
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
+    if (isNativeApp()) return; // Capacitor APK: assets ship inside the app, no service worker
     navigator.serviceWorker.register("./sw.js")
       .then(function (reg) {
         // Always look for a newer version (home-screen apps rarely do on their own)

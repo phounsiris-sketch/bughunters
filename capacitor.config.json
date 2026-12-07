@@ -1,0 +1,8 @@
+{
+  "appId": "app.godsmash.badminton",
+  "appName": "Godsmash",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
