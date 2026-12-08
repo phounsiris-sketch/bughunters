@@ -535,3 +535,50 @@ class EvenGrid extends StatelessWidget {
     return Column(children: rows);
   }
 }
+
+/// web `.dash-tab` strip of a sub page: scrolls sideways, the active tab is a solid primary pill, the others plain muted text
+class TabStrip<T> extends StatelessWidget {
+  const TabStrip({super.key, required this.options, required this.value, required this.onChanged});
+  final Map<T, String> options;
+  final T value;
+  final ValueChanged<T> onChanged;
+  @override
+  Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: [
+        for (final e in options.entries)
+          GsPressable(
+            onTap: () => onChanged(e.key),
+            semanticLabel: e.value,
+            child: AnimatedContainer(
+              duration: Gs.dur,
+              margin: const EdgeInsets.only(right: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: Gs.s2 + 2),
+              decoration: BoxDecoration(color: e.key == value ? tk.primary : Colors.transparent, borderRadius: BorderRadius.circular(Gs.rInput)),
+              child: Text(e.value, style: GsText.tab.copyWith(fontSize: Gs.tSm, color: e.key == value ? Colors.white : tk.textMuted)),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// web `.perm-badge`: a small outlined pill with the role or right in title case (teal when it is a role / right)
+class RoleChip extends StatelessWidget {
+  const RoleChip(this.text, {super.key, this.strong = false});
+  final String text;
+  final bool strong;
+  @override
+  Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
+    final c = strong ? tk.accentText(Theme.of(context).brightness) : tk.textSecondary;
+    return Container(
+      margin: const EdgeInsets.only(right: 4, bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(Gs.rPill), border: Border.all(color: strong ? tk.primaryLight : tk.controlBorder, width: Gs.bw)),
+      child: Text(text, style: GsText.chip.copyWith(color: c)),
+    );
+  }
+}

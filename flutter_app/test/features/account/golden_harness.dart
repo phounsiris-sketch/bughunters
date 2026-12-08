@@ -11,7 +11,7 @@ import 'package:godsmash/core/core.dart';
 import 'package:godsmash/core/theme/gs_theme.dart';
 import 'package:godsmash/core/ui/ui.dart';
 import 'package:godsmash/features/account/data/auth_api.dart';
-import 'package:godsmash/features/account/state/providers.dart' show myProfileProvider;
+import 'package:godsmash/features/account/state/providers.dart' show myPrivateProvider, myProfileProvider;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -48,6 +48,8 @@ List<Override> demoOverrides() => [
       currentUidProvider.overrideWithValue('u1'),
       usersProvider.overrideWith((ref) => Stream.value(demoUsers)),
       myProfileProvider.overrideWith((ref) => Stream.value(demoUsers.first)),
+      myPrivateProvider.overrideWith((ref) => Stream.value(null)),
+      courtsProvider.overrideWith((ref) => Stream.value(const <CourtDoc>[])),
       myMembershipsProvider.overrideWith((ref) => Stream.value([demoMember])),
       myGroupsProvider.overrideWith((ref) async => [demoGroup]),
       groupMembersProvider.overrideWith((ref, gid) => Stream.value([demoMember, MemberDoc('g1_u2', {'gid': 'g1', 'uid': 'u2', 'role': 'member', 'status': 'active'})])),

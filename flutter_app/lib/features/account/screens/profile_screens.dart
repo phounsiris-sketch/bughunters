@@ -11,7 +11,8 @@ import '../logic/phone.dart';
 import '../logic/profile_logic.dart';
 import '../slots.dart';
 import '../state/providers.dart';
-import '../widgets/gs_widgets.dart';
+import '../../../core/ui/ui.dart';
+import '../widgets/account_widgets.dart';
 import '../widgets/level_widgets.dart';
 import 'qr_card.dart';
 
@@ -23,13 +24,7 @@ class PermBadges extends StatelessWidget {
   final Map<String, dynamic> perms;
   @override
   Widget build(BuildContext context) {
-    final tk = AppTokens.of(context);
-    Widget chip(String text, bool strong) => Container(
-          margin: const EdgeInsets.only(right: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(color: strong ? tk.primary.withValues(alpha: .18) : tk.chipBg, borderRadius: BorderRadius.circular(8)),
-          child: Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: strong ? tk.accent : tk.textSecondary)),
-        );
+    Widget chip(String text, bool strong) => RoleChip(text, strong: strong);
     if (superAdmin) return Wrap(children: [chip(t('superAdmin'), true)]);
     final m = member;
     if (m != null && m.role.isAdmin) return Wrap(children: [chip(t('role_${m.role.wire}'), true)]);
@@ -55,43 +50,56 @@ class ProfileScreen extends ConsumerWidget {
     final lvl = me?.selfLevel;
     final member = ref.watch(currentMemberProvider);
     final photo = me?.avatarUrl;
-    return AccountPage(title: t('myProfile'), children: [
+    return AccountPage(title: t('myProfile'), icon: 'user', children: [
       GsCard(
-        child: Column(children: [
-          Row(children: [
-            Stack(children: [
-              GestureDetector(onTap: photo == null ? null : () => _viewPhoto(context, ref, photo), child: GsAvatar(uid: uid, size: 72, user: me)),
-              Positioned(
-                right: 0,
-                bottom: 0,
-                child: InkWell(
-                  key: const ValueKey('avatarEdit'),
-                  onTap: () => _changeAvatar(context, ref, uid),
-                  child: Container(padding: const EdgeInsets.all(5), decoration: BoxDecoration(color: tk.primary, shape: BoxShape.circle), child: const Icon(Icons.photo_camera_outlined, size: 16, color: Colors.white)),
+        padding: const EdgeInsets.all(Gs.s4),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            SizedBox(
+              width: 76,
+              height: 84,
+              child: Stack(children: [
+                GestureDetector(onTap: photo == null ? null : () => _viewPhoto(context, ref, photo), child: AccountAvatar(uid: uid, size: 72, user: me)),
+                Positioned(
+                  left: 4,
+                  bottom: 0,
+                  child: GsPressable(
+                    key: const ValueKey('avatarEdit'),
+                    onTap: () => _changeAvatar(context, ref, uid),
+                    semanticLabel: t('changePhoto'),
+                    child: Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(color: tk.primary, shape: BoxShape.circle, border: Border.all(color: tk.card, width: 2)),
+                      child: const Center(child: GsIcon('camera', size: 14, color: Colors.white)),
+                    ),
+                  ),
                 ),
-              ),
-            ]),
+              ]),
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [Flexible(child: Text(me?.displayName ?? '', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))), const SizedBox(width: 6), LevelBadge(level: lvl)]),
-                Text(email, style: TextStyle(fontSize: 12, color: tk.textMuted)),
-                const SizedBox(height: 4),
+                Row(children: [Flexible(child: Text(me?.displayName ?? '', style: GsText.modalTitle.copyWith(color: tk.text))), const SizedBox(width: 6), LevelBadge(level: lvl)]),
+                Text(email, style: GsText.formLabel.copyWith(fontWeight: FontWeight.w400, color: tk.textMuted)),
+                const SizedBox(height: 6),
                 PermBadges(member: member, superAdmin: ref.watch(isSuperAdminProvider)),
-                if (photo != null) TextButton(onPressed: () => _removeAvatar(context, ref, uid), child: Text(t('removePhoto'), style: TextStyle(color: tk.red))),
               ]),
             ),
+            if (AccountSlots.shareCard != null) AccountSlots.shareCard!(context),
           ]),
-          if (AccountSlots.statsTiles != null) AccountSlots.statsTiles!(context, uid),
-          if (AccountSlots.shareCard != null) Align(alignment: Alignment.centerRight, child: AccountSlots.shareCard!(context)),
+          if (photo != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Gs.s2),
+              child: GsButton(label: t('removePhoto'), kind: GsButtonKind.danger, size: GsButtonSize.small, expand: false, onPressed: () => _removeAvatar(context, ref, uid)),
+            ),
+          if (AccountSlots.statsTiles != null) Padding(padding: const EdgeInsets.only(top: Gs.s3), child: AccountSlots.statsTiles!(context, uid)),
         ]),
       ),
-      GsCard(
-        child: Column(children: [
-          NavRow(icon: Icons.person_outline, title: t('pfPersonal'), hint: t('pfPersonalHint'), onTap: () => context.goNamed(Routes.profileSub, pathParameters: {'sub': 'about'})),
-          NavRow(icon: Icons.qr_code_2, title: t('pfQr'), hint: t('pfQrHint'), onTap: () => context.goNamed(Routes.profileSub, pathParameters: {'sub': 'qr'})),
-        ]),
-      ),
+      NavCard(rows: [
+        NavRow(icon: 'user', title: t('pfPersonal'), hint: t('pfPersonalHint'), onTap: () => context.goNamed(Routes.profileSub, pathParameters: {'sub': 'about'})),
+        NavRow(icon: 'qr', title: t('pfQr'), hint: t('pfQrHint'), onTap: () => context.goNamed(Routes.profileSub, pathParameters: {'sub': 'qr'})),
+      ]),
     ]);
   }
 
@@ -143,18 +151,19 @@ class _ProfileSubScreenState extends ConsumerState<ProfileSubScreen> {
   Widget build(BuildContext context) {
     final uid = ref.watch(currentUidProvider);
     if (uid == null) return AccountPage(title: t('myProfile'), children: const []);
+    void toProfile() => context.goNamed(Routes.profile);
+    final crumb = t('myProfile');
     switch (widget.sub) {
       case 'qr':
-        return AccountPage(title: t('pfQr'), children: [QrCard(ownerUid: uid, title: t('myQrCodes'), hint: t('myQrHint'))]);
+        return AccountPage(title: t('pfQr'), icon: 'qr', crumb: crumb, onCrumb: toProfile, children: [QrCard(ownerUid: uid, title: t('myQrCodes'), hint: t('myQrHint'))]);
       case 'frame':
-        return AccountPage(title: t('frameTitle'), children: [FrameChooser(uid: uid)]);
+        return AccountPage(title: t('frameTitle'), icon: 'user', crumb: crumb, onCrumb: toProfile, children: [FrameChooser(uid: uid)]);
       case 'story':
-        return AccountPage(title: t('storyTitle'), children: [_story(uid)]);
+        return AccountPage(title: t('storyTitle'), icon: 'camera', crumb: crumb, onCrumb: toProfile, children: [_story(uid)]);
       default:
-        final tabs = [('personal', t('pfPersonalTab')), ('badminton', t('pfBadmintonTab')), ('health', t('pfHealthTab'))];
-        return AccountPage(title: t('pfPersonal'), children: [
-          Seg<String>(options: tabs, value: _tab, onChanged: (v) => setState(() => _tab = v)),
-          const SizedBox(height: 12),
+        final tabs = {'personal': t('pfPersonalTab'), 'badminton': t('pfBadmintonTab'), 'health': t('pfHealthTab')};
+        return AccountPage(title: t('pfPersonal'), icon: 'user', crumb: crumb, onCrumb: toProfile, children: [
+          Padding(padding: const EdgeInsets.only(bottom: Gs.s3), child: TabStrip<String>(options: tabs, value: _tab, onChanged: (v) => setState(() => _tab = v))),
           if (_tab == 'personal') ...[FrameChooser(uid: uid), _story(uid), AboutCard(key: const ValueKey('about_personal'), part: 'personal')],
           if (_tab == 'badminton') ...[
             AboutCard(key: const ValueKey('about_badminton'), part: 'badminton'),
@@ -180,15 +189,15 @@ class FrameChooser extends ConsumerWidget {
     final me = ref.watch(myProfileProvider).value;
     final cur = me?.frame ?? '';
     final opts = [('', 'frameNone'), ('gold', 'frameGold'), ('court', 'frameCourt'), ('dash', 'frameDash'), ('neon', 'frameNeon')];
-    return GsCard(
+    return TitledCard(
+      icon: 'user',
+      title: t('frameTitle'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(t('frameTitle'), style: const TextStyle(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4),
-        Text(t('frameHint'), style: TextStyle(fontSize: 12, color: tk.textMuted)),
-        const SizedBox(height: 10),
-        Wrap(spacing: 10, runSpacing: 10, children: [
+        Text(t('frameHint'), style: GsText.sheetBody.copyWith(color: tk.textMuted)),
+        const SizedBox(height: Gs.s3),
+        EvenGrid(cols: 3, gap: Gs.s2, children: [
           for (final o in opts)
-            GestureDetector(
+            GsPressable(
               key: ValueKey('frame_${o.$1}'),
               onTap: () async {
                 try {
@@ -199,10 +208,17 @@ class FrameChooser extends ConsumerWidget {
                 }
               },
               child: Container(
-                width: 88,
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: tk.chipBg, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: cur == o.$1 ? tk.primary : tk.border, width: cur == o.$1 ? 2 : 1)),
-                child: Column(children: [GsAvatar(uid: uid, size: 56, frame: o.$1, user: me), const SizedBox(height: 4), Text(t(o.$2), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))]),
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+                decoration: BoxDecoration(
+                  color: tk.surface,
+                  borderRadius: BorderRadius.circular(Gs.rMenu),
+                  border: Border.all(color: cur == o.$1 ? tk.accent : tk.border, width: Gs.bwStrong),
+                ),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  AccountAvatar(uid: uid, size: 56, frame: o.$1, user: me),
+                  const SizedBox(height: 6),
+                  Text(t(o.$2), style: GsText.formLabel.copyWith(fontWeight: FontWeight.w700, color: tk.text)),
+                ]),
               ),
             ),
         ]),
@@ -219,14 +235,22 @@ class VisSelect extends StatelessWidget {
   final String value;
   final ValueChanged<String> onChanged;
   @override
-  Widget build(BuildContext context) => DropdownButton<String>(
+  Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(color: tk.inputBg, borderRadius: BorderRadius.circular(Gs.rInput), border: Border.all(color: tk.controlBorder, width: Gs.bw)),
+      child: DropdownButton<String>(
         value: visChoices.contains(value) ? value : 'groups',
         isDense: true,
         underline: const SizedBox.shrink(),
-        style: TextStyle(fontSize: 12, color: AppTokens.of(context).textSecondary),
+        dropdownColor: tk.card,
+        style: GsText.small.copyWith(color: tk.textSecondary),
         items: [for (final v in visChoices) DropdownMenuItem(value: v, child: Text(t('vis_$v')))],
         onChanged: (v) => onChanged(v ?? 'groups'),
-      );
+      ),
+    );
+  }
 }
 
 /// The About form: [part] personal (who I am) or badminton (how I play); one Save writes both (js aboutCardHtml)
@@ -350,11 +374,9 @@ class _AboutCardState extends ConsumerState<AboutCard> {
         child: input,
       );
 
-  Widget _seg(String field, List<String> opts, String prefix, String Function() get, void Function(String) set) => Seg<String>(
-        wrap: true,
-        options: [for (final o in opts) (o, t('$prefix$o'))],
-        value: get(),
-        onChanged: (v) => setState(() => set(get() == v ? '' : v)),
+  Widget _seg(String field, List<String> opts, String prefix, String Function() get, void Function(String) set) => GsChips(
+        margin: EdgeInsets.zero,
+        children: [for (final o in opts) GsChip(t('$prefix$o'), selected: get() == o, onTap: () => setState(() => set(get() == o ? '' : o)))],
       );
 
   @override
@@ -371,22 +393,21 @@ class _AboutCardState extends ConsumerState<AboutCard> {
     final courts = ref.watch(courtsProvider).value ?? const <CourtDoc>[];
     final y0 = DateTime.now().year;
     final personal = widget.part == 'personal';
-    return GsCard(
+    return TitledCard(
+      icon: personal ? 'user' : 'shuttle',
+      title: personal ? t('personalInfo') : t('howIPlay'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(personal ? t('personalInfo') : t('howIPlay'), style: const TextStyle(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4),
-        Text(t('aboutHint'), style: TextStyle(fontSize: 12, color: tk.textMuted)),
-        const SizedBox(height: 12),
+        Padding(padding: const EdgeInsets.only(bottom: Gs.s3), child: Text(t('aboutHint'), style: GsText.sheetBody.copyWith(color: tk.textMuted))),
         if (personal) ...[
           _row(t('fullName'), 'fullName', Row(children: [
-            Expanded(child: GsField(key: const ValueKey('pfFirst'), controller: _first, maxLength: 30, hint: t('firstName'))),
+            Expanded(child: AccountField(key: const ValueKey('pfFirst'), controller: _first, maxLength: 30, hint: t('firstName'))),
             const SizedBox(width: 8),
-            Expanded(child: GsField(key: const ValueKey('pfLast'), controller: _last, maxLength: 30, hint: t('lastName'))),
+            Expanded(child: AccountField(key: const ValueKey('pfLast'), controller: _last, maxLength: 30, hint: t('lastName'))),
           ])),
-          _row(t('nickname'), null, GsField(controller: _nick, maxLength: 20, hint: t('nicknameHint'))),
-          _row('${t('displayName')} *', null, GsField(key: const ValueKey('pfName'), controller: _name, maxLength: 40), hint: t('displayNameHint')),
-          _row(t('phone'), 'phone', GsField(key: const ValueKey('pfPhone'), controller: _phone, keyboard: TextInputType.number, maxLength: 8, prefix: phonePrefix, hint: 'xxxxxxxx')),
-          _row(t('emailLabel'), null, GsField(controller: TextEditingController(text: email), enabled: false)),
+          _row(t('nickname'), null, AccountField(controller: _nick, maxLength: 20, hint: t('nicknameHint'))),
+          _row('${t('displayName')} *', null, AccountField(key: const ValueKey('pfName'), controller: _name, maxLength: 40), hint: t('displayNameHint')),
+          _row(t('phone'), 'phone', AccountField(key: const ValueKey('pfPhone'), controller: _phone, keyboard: TextInputType.number, maxLength: 8, prefix: phonePrefix, hint: 'xxxxxxxx')),
+          _row(t('emailLabel'), null, AccountField(controller: TextEditingController(text: email), enabled: false)),
           _row(t('gender'), 'gender', _seg('gender', const ['male', 'female', 'na'], 'gender_', () => f.gender, (v) => f.gender = v)),
           _row(
             t('dateOfBirth'),
@@ -410,21 +431,21 @@ class _AboutCardState extends ConsumerState<AboutCard> {
             t('daysFree'),
             'daysFree',
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Wrap(spacing: 8, runSpacing: 8, children: [
+              GsChips(margin: EdgeInsets.zero, children: [
                 for (final d in [1, 2, 3, 4, 5, 6, 0])
-                  FilterChip(key: ValueKey('day_$d'), label: Text(weekdayShort(d)), selected: f.daysFree.contains(d), onSelected: (_) => setState(() => f.daysFree.contains(d) ? f.daysFree.remove(d) : f.daysFree.add(d))),
+                  GsChip(weekdayShort(d), key: ValueKey('day_$d'), selected: f.daysFree.contains(d), onTap: () => setState(() => f.daysFree.contains(d) ? f.daysFree.remove(d) : f.daysFree.add(d))),
               ]),
               const SizedBox(height: 10),
-              Text(t('timeUsuallyFree'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: tk.textSecondary)),
+              Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(t('timeUsuallyFree'), style: GsText.formLabel.copyWith(color: tk.textSecondary))),
               Row(children: [
-                Expanded(child: OutlinedButton(onPressed: () => _pickTime(true), child: Text(f.timeFrom.isEmpty ? t('timeFrom') : f.timeFrom))),
-                const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('–')),
-                Expanded(child: OutlinedButton(onPressed: () => _pickTime(false), child: Text(f.timeTo.isEmpty ? t('timeTo') : f.timeTo))),
+                Expanded(child: GsButton(label: f.timeFrom.isEmpty ? t('timeFrom') : f.timeFrom, kind: GsButtonKind.secondary, onPressed: () => _pickTime(true))),
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text('–', style: TextStyle(color: tk.textMuted))),
+                Expanded(child: GsButton(label: f.timeTo.isEmpty ? t('timeTo') : f.timeTo, kind: GsButtonKind.secondary, onPressed: () => _pickTime(false))),
               ]),
             ]),
           ),
         ],
-        GsButton(t('save'), onPressed: _save),
+        GsButton(label: t('save'), onPressed: _save),
       ]),
     );
   }
