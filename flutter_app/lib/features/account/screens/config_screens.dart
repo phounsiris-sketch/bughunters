@@ -41,8 +41,7 @@ class ConfigScreen extends ConsumerWidget {
       _ => AccountSlots.configTab?.call(context, cur) ?? SlotPlaceholder('config_$cur'),
     };
     return Scaffold(
-      backgroundColor: tk.bg,
-      appBar: AppBar(title: Text(t(tabs.firstWhere((x) => x.$1 == cur).$2)), backgroundColor: tk.bg, foregroundColor: tk.text, elevation: 0),
+      appBar: AppBar(title: Text(t(tabs.firstWhere((x) => x.$1 == cur).$2)), backgroundColor: Colors.transparent, foregroundColor: tk.text, elevation: 0),
       body: SafeArea(
         child: Column(children: [
           SizedBox(

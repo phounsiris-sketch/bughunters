@@ -24,7 +24,7 @@ class AccountSlots {
   static WidgetBuilder? pushRows;
 
   /// P6: reports inbox row in Settings (admins). Return null when there is nothing to show.
-  static Widget Function(BuildContext)? reportsRow;
+  static Widget? Function(BuildContext)? reportsRow;
 
   /// P5: "share my card" button on my profile
   static Widget Function(BuildContext)? shareCard;

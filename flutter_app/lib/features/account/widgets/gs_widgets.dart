@@ -404,8 +404,7 @@ class AccountPage extends StatelessWidget {
     Widget list = ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 32), children: children);
     if (onRefresh != null) list = RefreshIndicator(onRefresh: onRefresh!, child: list);
     return Scaffold(
-      backgroundColor: tk.bg,
-      appBar: AppBar(title: Text(title), actions: actions, backgroundColor: tk.bg, foregroundColor: tk.text, elevation: 0),
+      appBar: AppBar(title: Text(title), actions: actions, backgroundColor: Colors.transparent, foregroundColor: tk.text, elevation: 0),
       body: SafeArea(child: list),
     );
   }
