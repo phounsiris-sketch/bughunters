@@ -151,6 +151,19 @@ class AccountService {
   /// js restoreTrash: one atomic batch
   Future<void> restoreTrash(TrashDoc e) => write('restoreTrash', (r) => r.writer.commitBatch(restoreOps(e)));
 
+  /// js undoLast: [ids] may be several trash ids joined by commas (a session, its poll, record and games);
+  /// they are restored in that order, one batch each. Returns the restored entries.
+  Future<List<TrashDoc>> undoTrash(String ids) => write('undoTrash', (r) async {
+        final out = <TrashDoc>[];
+        for (final id in ids.split(',').where((e) => e.isNotEmpty)) {
+          final e = await r.trash.getDoc(id);
+          if (e == null) throw StateError(t('noData'));
+          await r.writer.commitBatch(restoreOps(e));
+          out.add(e);
+        }
+        return out;
+      });
+
   Future<void> deleteTrashForever(String id) => write('deleteTrash', (r) => r.trash.remove(id));
 
   /// js trashField: one QR image to the trash, then the field is cleared (one batch)
@@ -171,6 +184,26 @@ class AccountService {
           }),
           SetOp('qrcodes/$ownerUid', {field: null}, merge: true),
         ]);
+      });
+
+  /// js resetPollsAndSessions (app owner): every poll and session of the group goes to the trash (restorable). Returns the count.
+  Future<int> resetPollsAndSessions({required String gid, required String deletedBy, DateTime? now}) => write('resetPollsAndSessions', (r) async {
+        final at = (now ?? DateTime.now()).millisecondsSinceEpoch;
+        final ops = <WriteOp>[];
+        String label(String prefix, Map<String, dynamic> d) =>
+            '$prefix${d['date'] ?? ''}${d['time'] != null ? ' ${d['time']}' : ''}${d['courtName'] != null ? ' · ${d['courtName']}' : ''}';
+        for (final p in await r.polls.getWhere({'groupId': gid})) {
+          final id = r.trash.newId();
+          ops..add(SetOp('trash/$id', {'kind': 'poll', 'collection': 'polls', 'docId': p.id, 'label': label('${t('trashKind_poll')} ', p.raw), 'groupId': gid, 'deletedBy': deletedBy, 'deletedAt': at, 'data': p.toMap()}))..add(DeleteOp('polls/${p.id}'));
+        }
+        for (final s in await r.sessions.getWhere({'groupId': gid})) {
+          final id = r.trash.newId();
+          ops..add(SetOp('trash/$id', {'kind': 'session', 'collection': 'sessions', 'docId': s.id, 'label': label('', s.raw), 'groupId': gid, 'deletedBy': deletedBy, 'deletedAt': at, 'data': s.toMap()}))..add(DeleteOp('sessions/${s.id}'));
+        }
+        for (final part in chunk(ops, 400)) {
+          await r.writer.commitBatch(part);
+        }
+        return ops.length ~/ 2;
       });
 
   // ---------------------------------------------------------------- merge manual player (app owner)

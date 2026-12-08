@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/core.dart';
 import '../data/account_service.dart';
 import '../data/photo_picker.dart';
+import '../logic/dates.dart';
 import '../logic/group_logic.dart';
 import '../logic/image_logic.dart';
 import '../state/providers.dart';
@@ -136,6 +137,7 @@ class _GroupFormCardState extends State<GroupFormCard> {
         FormGroup(
           label: '${t('city')} *',
           child: DropdownButtonFormField<String>(
+            key: ValueKey('city_${f.city}'),
             initialValue: City.all.contains(City.norm(f.city)) ? City.norm(f.city) : 'Vientiane',
             isExpanded: true,
             items: [for (final c in City.all) DropdownMenuItem(value: c, child: Text(t(City.i18nKey(c))))],
@@ -205,7 +207,7 @@ class _GroupFormCardState extends State<GroupFormCard> {
     );
   }
 
-  static String _weekday(int d) => t('wd_$d').startsWith('wd_') ? const ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d] : t('wd_$d');
+  static String _weekday(int d) => weekdayShort(d);
 }
 
 // ================================================================ create
