@@ -285,7 +285,7 @@ class _Top extends StatelessWidget {
             Text('${tnFmtDate('${c.session['date'] ?? ''}')}${court.isNotEmpty ? ' · $court' : ''}', style: TextStyle(color: k.textMuted, fontSize: 12)),
           ]),
         ),
-        TnSquareBtn(label: t('tourInfoBtn'), onTap: onInfo, child: TnInfoIcon(size: 22, color: k.primaryLight)),
+        TnSquareBtn(label: t('tourInfoBtn'), onTap: onInfo, child: GsIcon('info', size: 22, color: k.primaryLight)),
       ]),
     );
   }
@@ -318,7 +318,7 @@ class _StageButton extends StatelessWidget {
             width: 44,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: k.card, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: k.border, width: Gs.bw)),
-            child: TnInfoIcon(size: 22, color: k.primaryLight),
+            child: GsIcon('info', size: 22, color: k.primaryLight),
           ),
         ),
       ),
@@ -660,7 +660,7 @@ class _FairBtn extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(color: k.card, borderRadius: BorderRadius.circular(Gs.rMenu), border: Border.all(color: k.border, width: Gs.bw)),
         child: Row(children: [
-          TnInfoIcon(size: 24, color: k.primaryLight),
+          GsIcon('info', size: 24, color: k.primaryLight),
           const SizedBox(width: 10),
           Expanded(child: Text(t('tourFairBtn'), style: TextStyle(color: k.text, fontSize: 14, fontWeight: FontWeight.w600))),
           GsIcon('chevron', size: 20, color: k.textMuted),

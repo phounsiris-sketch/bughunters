@@ -78,7 +78,7 @@ class _TournamentPanelState extends ConsumerState<TournamentPanel> {
                   width: 44,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: k.card, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: k.border, width: Gs.bw)),
-                  child: TnInfoIcon(size: 22, color: k.primaryLight),
+                  child: GsIcon('info', size: 22, color: k.primaryLight),
                 ),
               ),
             ),

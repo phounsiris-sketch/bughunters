@@ -9,9 +9,11 @@ import '../theme/type_scale.dart';
 /// grab handle 40x4 radius 2 in --border (margin-bottom 12), scrim rgba(0,0,0,.5), slides up 300ms `--ease-out`.
 /// Content slots: [title] 16/700, [big] 34/800 accent, [body] 13 muted, [child] free content, [actions] 2-column grid
 /// of 48 px buttons (`.sheet-btns`).
-Future<T?> showGsSheet<T>(BuildContext context, {required WidgetBuilder builder}) {
+/// [useRootNavigator] defaults to true like the web: a sheet covers the header and the bottom bar of the shell.
+Future<T?> showGsSheet<T>(BuildContext context, {required WidgetBuilder builder, bool useRootNavigator = true}) {
   return showModalBottomSheet<T>(
     context: context,
+    useRootNavigator: useRootNavigator,
     isScrollControlled: true,
     useSafeArea: false,
     showDragHandle: false,

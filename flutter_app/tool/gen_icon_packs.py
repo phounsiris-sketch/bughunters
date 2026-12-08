@@ -11,6 +11,9 @@ import xml.etree.ElementTree as ET
 here = os.path.dirname(os.path.abspath(__file__))
 raw = subprocess.check_output(['node', os.path.join(here, 'extract_icons.js')] + sys.argv[1:4])
 d = json.loads(raw)
+# glyphs the web draws inline (same as EXTRA in gen_icons.py) so every pack covers them
+d['SOLAR'].setdefault('info', '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></g>')
+d['SOLAR'].setdefault('apps', '<g fill="currentColor"><circle cx="7" cy="7" r="2.4"/><circle cx="17" cy="17" r="2.4"/><circle cx="17" cy="7" r="2.4"/><circle cx="7" cy="17" r="2.4"/></g>')
 
 # ---- gradient defs: id -> xml (filters dropped) --------------------------------------------------------------------------
 defs = {}

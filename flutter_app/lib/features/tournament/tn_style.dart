@@ -205,34 +205,6 @@ class _WinPainter extends CustomPainter {
   bool shouldRepaint(_WinPainter o) => false;
 }
 
-/// Round "i" (Solar info circle): drawn here because the core icon set has no info glyph
-class TnInfoIcon extends StatelessWidget {
-  const TnInfoIcon({super.key, this.size = 22, required this.color});
-  final double size;
-  final Color color;
-  @override
-  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _InfoPainter(color));
-}
-
-class _InfoPainter extends CustomPainter {
-  _InfoPainter(this.color);
-  final Color color;
-  @override
-  void paint(Canvas canvas, Size s) {
-    final u = s.width / 24;
-    final p = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5 * u
-      ..strokeCap = StrokeCap.round;
-    canvas.drawCircle(Offset(12 * u, 12 * u), 9.25 * u, p);
-    canvas.drawLine(Offset(12 * u, 11 * u), Offset(12 * u, 16.5 * u), p);
-    canvas.drawCircle(Offset(12 * u, 7.9 * u), 0.95 * u, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_InfoPainter o) => o.color != color;
-}
 
 /// A die (the web's start / draw glyph)
 class TnDiceIcon extends StatelessWidget {
