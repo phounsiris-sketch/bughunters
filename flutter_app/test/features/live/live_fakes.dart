@@ -82,6 +82,7 @@ Future<(LiveEngine, FakeBackend, LiveStore, List<dynamic>)> makeEngine({
   int now = 1700000000000,
   bool canTake = true,
   Map<String, Object> prefs = const {},
+  Map<String, String>? nameMap,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final p = await SharedPreferences.getInstance();
@@ -100,7 +101,7 @@ Future<(LiveEngine, FakeBackend, LiveStore, List<dynamic>)> makeEngine({
       meName: () => 'Me',
       cap: () => 31,
       session: (sid) => ses[sid],
-      nameOf: (u) => names[u] ?? u,
+      nameOf: (u) => (nameMap ?? names)[u] ?? u,
       sessionMatches: matches ?? (_) => const [],
       canAddPlayers: (_) => true,
       canTake: (_) => canTake,

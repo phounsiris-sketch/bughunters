@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../logic/game_form.dart';
 import '../logic/live_rules.dart';
 import '../services/live_write_gate.dart';
+import 'live_chrome.dart';
 import 'live_support.dart';
 
 /// The Games tab body of the session detail (web sessionGamesTabHtml): the tournament card slot, the play mode,
@@ -74,34 +76,32 @@ class _SessionGamesTabState extends ConsumerState<SessionGamesTab> {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (widget.tournamentCard != null) widget.tournamentCard!,
+      // css `.games-mode`: outlined mode pill + hint
       Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
-          Chip(label: Text(t('mode_$mode'))),
-          Text(t('modeHint_$mode'), style: TextStyle(color: tk.textMuted, fontSize: 12)),
+        padding: const EdgeInsets.fromLTRB(2, 8, 2, 10),
+        child: Row(children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: tk.primary, width: 1.5)),
+            child: Text(t('mode_$mode'), style: TextStyle(color: tk.accentText(Theme.of(context).brightness), fontSize: 13, fontWeight: FontWeight.w500)),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: Text(t('modeHint_$mode'), style: TextStyle(color: tk.textMuted, fontSize: 13))),
         ]),
       ),
       if (canAdd)
-        Row(children: [
-          if (!ended)
-            Expanded(
-              child: _Launch(key: const ValueKey('liveLaunch'), icon: Icons.scoreboard_outlined, label: t('lsTitle'), onTap: widget.openLive ?? () => context.push(Routes.livePath(session.id))),
-            ),
-          if (!ended) const SizedBox(width: 8),
-          Expanded(
-            child: _Launch(
-              key: const ValueKey('addScoreBtn'),
-              icon: Icons.leaderboard_outlined,
-              label: t('addScore'),
-              active: _open,
-              onTap: () => setState(() => _open = !_open),
-            ),
-          ),
-        ]),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(children: [
+            if (!ended) Expanded(child: _Launch(key: const ValueKey('liveLaunch'), icon: 'scoreboard', label: t('lsTitle'), onTap: widget.openLive ?? () => context.push(Routes.livePath(session.id)))),
+            if (!ended) const SizedBox(width: 10),
+            Expanded(child: _Launch(key: const ValueKey('addScoreBtn'), icon: 'ranking', label: t('addScore'), active: _open, onTap: () => setState(() => _open = !_open))),
+          ]),
+        ),
       if (canAdd && _open) _formCard(context, tk, session, matches.length, cap, nameOf, gid, uid),
       _summary(tk, matches, nameOf),
-      Padding(padding: const EdgeInsets.only(top: 12, bottom: 6), child: Text('${t('gamesTitle')} (${matches.length})', style: TextStyle(color: tk.textMuted, fontWeight: FontWeight.w800))),
-      if (matches.isEmpty) Padding(padding: const EdgeInsets.all(14), child: Center(child: Text(t(canAdd ? 'gamesEmptyPlayer' : 'gamesEmpty'), textAlign: TextAlign.center, style: TextStyle(color: tk.textMuted)))),
+      Padding(padding: const EdgeInsets.only(top: 4, bottom: 8), child: Text('${t('gamesTitle')} (${matches.length})', style: GsText.cardTitle.copyWith(color: tk.accentText(Theme.of(context).brightness)))),
+      if (matches.isEmpty) Padding(padding: const EdgeInsets.all(14), child: Center(child: Text(t(canAdd ? 'gamesEmptyPlayer' : 'gamesEmpty'), textAlign: TextAlign.center, style: TextStyle(color: tk.textMuted, fontSize: 13)))),
       for (var i = matches.length - 1; i >= 0; i--) _matchRow(tk, matches[i], i + 1, uid, admin, nameOf, session),
     ]);
   }
@@ -115,25 +115,47 @@ class _SessionGamesTabState extends ConsumerState<SessionGamesTab> {
     Widget teamPick(String side) {
       final mine = side == 'A' ? f.teamA : f.teamB;
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(padding: const EdgeInsets.only(top: 8, bottom: 4), child: Text('${t('team')} $side (${mine.length}/${f.size})', style: TextStyle(color: tk.textSecondary, fontWeight: FontWeight.w700))),
+        Padding(padding: const EdgeInsets.only(top: 10, bottom: 6), child: Text('${t('team')} $side (${mine.length}/${f.size})', style: GsText.formLabel.copyWith(color: tk.textSecondary))),
         Wrap(spacing: 6, runSpacing: 6, children: [
           for (final u in s.players)
-            FilterChip(
-              key: ValueKey('gf$side$u'),
-              avatar: LiveAvatar(nameOf(u), uid: u, size: 20),
-              label: Text(nameOf(u)),
-              selected: mine.contains(u),
-              onSelected: f.isTaken(side, u) ? null : (_) => setState(() => f.pick(side, u)),
+            Opacity(
+              opacity: f.isTaken(side, u) ? Gs.opDisabled : 1,
+              child: GsPressable(
+                key: ValueKey('gf$side$u'),
+                onTap: f.isTaken(side, u) ? null : () => setState(() => f.pick(side, u)),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 36),
+                  padding: const EdgeInsets.fromLTRB(4, 3, 12, 3),
+                  decoration: BoxDecoration(
+                    color: mine.contains(u) ? tk.primary : tk.chipBg,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: mine.contains(u) ? tk.primary : tk.border),
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    LiveAvatar(nameOf(u), uid: u, size: 26),
+                    const SizedBox(width: 6),
+                    Text(nameOf(u), style: TextStyle(color: mine.contains(u) ? Colors.white : tk.textSecondary, fontSize: 13, fontWeight: FontWeight.w500)),
+                  ]),
+                ),
+              ),
             ),
         ]),
       ]);
     }
 
+    Widget step(String key, String icon, String tip, VoidCallback f0) => GsPressable(
+          key: ValueKey(key),
+          onTap: f0,
+          semanticLabel: tip,
+          child: Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: tk.surface, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: tk.border)), child: GsIcon(icon, size: 18, color: tk.text)),
+        );
+
     Widget scoreBox(String k) => Expanded(
           child: Column(children: [
             Text(team(k == 'a' ? f.teamA : f.teamB, k.toUpperCase()), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: tk.textSecondary, fontSize: 12)),
+            const SizedBox(height: 6),
             Row(children: [
-              IconButton(key: ValueKey('gfMinus$k'), tooltip: '−1', onPressed: () => setState(() { f.step(k, -1, cap); _sync(); }), icon: const Icon(Icons.remove)),
+              step('gfMinus$k', 'minus', '−1', () => setState(() { f.step(k, -1, cap); _sync(); })),
               Expanded(
                 child: TextField(
                   key: ValueKey('gfScore$k'),
@@ -142,7 +164,7 @@ class _SessionGamesTabState extends ConsumerState<SessionGamesTab> {
                   keyboardType: TextInputType.number,
                   maxLength: 2,
                   style: TextStyle(color: tk.text, fontSize: 28, fontWeight: FontWeight.w800),
-                  decoration: const InputDecoration(counterText: '', hintText: '–'),
+                  decoration: const InputDecoration(isDense: true, counterText: '', hintText: '–', contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 8)),
                   onChanged: (v) {
                     final c = f.setScore(k, v);
                     if (c != v) {
@@ -153,53 +175,50 @@ class _SessionGamesTabState extends ConsumerState<SessionGamesTab> {
                   },
                 ),
               ),
-              IconButton(key: ValueKey('gfPlus$k'), tooltip: '+1', onPressed: () => setState(() { f.step(k, 1, cap); _sync(); }), icon: const Icon(Icons.add)),
+              step('gfPlus$k', 'plus', '+1', () => setState(() { f.step(k, 1, cap); _sync(); })),
             ]),
           ]),
         );
 
+    final b = Theme.of(context).brightness;
     final Widget msgW = switch (msg.kind) {
       'type' => Text(t('scoreTypeBoth', {'cap': cap}), style: TextStyle(color: tk.textMuted, fontSize: 12)),
-      'bad' => Row(children: [Icon(Icons.warning_amber, size: 13, color: tk.red), const SizedBox(width: 4), Expanded(child: Text(t(msg.problem!.key, msg.problem!.args), key: const ValueKey('gfBad'), style: TextStyle(color: tk.red, fontSize: 12)))]),
+      'bad' => Row(children: [GsIcon('warning', size: 13, color: tk.dangerText(b)), const SizedBox(width: 4), Expanded(child: Text(t(msg.problem!.key, msg.problem!.args), key: const ValueKey('gfBad'), style: TextStyle(color: tk.dangerText(b), fontSize: 12)))]),
       _ => Row(children: [
-          Icon(Icons.check, size: 13, color: tk.accent),
+          GsIcon('check', size: 13, color: tk.okText(b)),
           const SizedBox(width: 4),
-          Expanded(child: Text(t('teamWinsScore', {'team': team(msg.winner == 'A' ? f.teamA : f.teamB, msg.winner!), 'score': msg.score}), key: const ValueKey('gfOk'), style: TextStyle(color: tk.accent, fontSize: 12))),
+          Expanded(child: Text(t('teamWinsScore', {'team': team(msg.winner == 'A' ? f.teamA : f.teamB, msg.winner!), 'score': msg.score}), key: const ValueKey('gfOk'), style: TextStyle(color: tk.okText(b), fontSize: 12))),
         ]),
     };
 
-    return Card(
+    return GsCard(
       key: _scroll,
-      color: tk.card,
-      margin: const EdgeInsets.only(top: 10),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [Icon(Icons.leaderboard_outlined, size: 14, color: tk.accent), const SizedBox(width: 6), Text(f.id != null ? t('editGame') : t('gameN', {'n': n + 1}), style: TextStyle(color: tk.text, fontWeight: FontWeight.w800))]),
-          const SizedBox(height: 10),
-          Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final x in ['md', 'wd', 'xd', 'singles'])
-              ChoiceChip(key: ValueKey('gfType$x'), label: Text(t('gameType_$x')), selected: f.type == x, onSelected: (_) => setState(() => f.setType(x))),
-          ]),
-          teamPick('A'),
-          teamPick('B'),
-          const SizedBox(height: 12),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [scoreBox('a'), const Padding(padding: EdgeInsets.only(top: 40, left: 4, right: 4), child: Text('–')), scoreBox('b')]),
-          msgW,
-          const SizedBox(height: 10),
-          TextField(
-            key: const ValueKey('gfMinutes'),
-            controller: _min,
-            keyboardType: TextInputType.number,
-            maxLength: 3,
-            decoration: InputDecoration(labelText: t('timePlayed'), hintText: t('minutesExample'), counterText: ''),
-            onChanged: (v) => f.minutes = v.replaceAll(RegExp(r'\D'), ''),
-          ),
-          const SizedBox(height: 10),
-          FilledButton(key: const ValueKey('gfSave'), onPressed: _saving ? null : () => _save(s, cap, gid, uid), child: Text(t(f.id != null ? 'save' : 'saveGame'))),
-          if (f.id != null) Padding(padding: const EdgeInsets.only(top: 8), child: OutlinedButton(key: const ValueKey('gfCancel'), onPressed: () => setState(() { _form = GameForm.blank(s.id, s.gameType.wire); _open = false; _sync(); }), child: Text(t('cancel')))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [LsPlate('ranking', color: tk.blue, size: 26), const SizedBox(width: 10), Text(f.id != null ? t('editGame') : t('gameN', {'n': n + 1}), style: GsText.cardTitle.copyWith(color: tk.accentText(b)))]),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final x in ['md', 'wd', 'xd', 'singles']) GsChip(t('gameType_$x'), key: ValueKey('gfType$x'), selected: f.type == x, onTap: () => setState(() => f.setType(x))),
         ]),
-      ),
+        teamPick('A'),
+        teamPick('B'),
+        const SizedBox(height: 14),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [scoreBox('a'), Padding(padding: const EdgeInsets.only(top: 40, left: 6, right: 6), child: Text('–', style: TextStyle(color: tk.textMuted, fontSize: 18))), scoreBox('b')]),
+        const SizedBox(height: 6),
+        msgW,
+        const SizedBox(height: 12),
+        TextField(
+          key: const ValueKey('gfMinutes'),
+          controller: _min,
+          keyboardType: TextInputType.number,
+          maxLength: 3,
+          style: GsText.input.copyWith(color: tk.text),
+          decoration: InputDecoration(labelText: t('timePlayed'), hintText: t('minutesExample'), counterText: ''),
+          onChanged: (v) => f.minutes = v.replaceAll(RegExp(r'\D'), ''),
+        ),
+        const SizedBox(height: 14),
+        GsButton(key: const ValueKey('gfSave'), label: t(f.id != null ? 'save' : 'saveGame'), onPressed: _saving ? null : () => _save(s, cap, gid, uid)),
+        if (f.id != null) Padding(padding: const EdgeInsets.only(top: 8), child: GsButton(key: const ValueKey('gfCancel'), label: t('cancel'), kind: GsButtonKind.ghost, onPressed: () => setState(() { _form = GameForm.blank(s.id, s.gameType.wire); _open = false; _sync(); }))),
+      ]),
     );
   }
 
@@ -246,26 +265,47 @@ class _SessionGamesTabState extends ConsumerState<SessionGamesTab> {
     }
     final rows = count.entries.toList()..sort((a, b) => b.value != a.value ? b.value.compareTo(a.value) : localeCompare(nameOf(a.key), nameOf(b.key)));
     final max = rows.first.value;
-    return Card(
+    return GsCard(
       key: const ValueKey('gamesSummary'),
-      color: tk.card,
-      margin: const EdgeInsets.only(top: 10),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [Icon(Icons.leaderboard_outlined, size: 14, color: tk.accent), const SizedBox(width: 6), Text(t('gamesSummary'), style: TextStyle(color: tk.text, fontWeight: FontWeight.w800))]),
-          Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('${list.length} ${t('gamesWord')} · ${rows.length} ${t('playersWord')}', style: TextStyle(color: tk.textSecondary))),
-          for (final r in rows)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(children: [
-                SizedBox(width: 110, child: Text(nameOf(r.key), overflow: TextOverflow.ellipsis, style: TextStyle(color: tk.text))),
-                Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: r.value / max, minHeight: 8, color: tk.accent, backgroundColor: tk.chipBg))),
-                SizedBox(width: 28, child: Text('${r.value}', textAlign: TextAlign.right, style: TextStyle(color: tk.text, fontWeight: FontWeight.w700))),
-              ]),
-            ),
-        ]),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [LsPlate('ranking', color: tk.blue), const SizedBox(width: 10), GsSectionTitle(t('gamesSummary'))]),
+        Padding(
+          padding: const EdgeInsets.only(top: 6, bottom: 8),
+          child: Text.rich(TextSpan(children: [
+            TextSpan(text: '${list.length}', style: TextStyle(color: tk.text, fontSize: 18, fontWeight: FontWeight.w700)),
+            TextSpan(text: ' ${t('gamesWord')} · ${rows.length} ${t('playersWord')}'),
+          ]), style: TextStyle(color: tk.textMuted, fontSize: 13)),
+        ),
+        for (final r in rows)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(children: [
+              Expanded(flex: 38, child: Text(nameOf(r.key), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: tk.text, fontSize: 13))),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 62,
+                child: Row(children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: Container(
+                        height: 8,
+                        color: tk.border,
+                        alignment: Alignment.centerLeft,
+                        // css `.gs-bar i`: 90deg #00897b -> #2563eb
+                        child: FractionallySizedBox(widthFactor: r.value / max, child: Container(decoration: BoxDecoration(gradient: LinearGradient(colors: [tk.primary, tk.blue])))),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(width: 24, child: Text('${r.value}', textAlign: TextAlign.right, style: TextStyle(color: tk.text, fontSize: 13, fontWeight: FontWeight.w700))),
+                ]),
+              ),
+            ]),
+          ),
+      ]),
     );
   }
 
@@ -289,8 +329,8 @@ class _SessionGamesTabState extends ConsumerState<SessionGamesTab> {
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(color: winner == sd ? tk.accent.withValues(alpha: 0.12) : null, borderRadius: BorderRadius.circular(10)),
             child: Column(children: [
-              Text(team.isEmpty ? '${t('team')} $sd' : byNameAZ(team, nameOf).map(nameOf).join(' & '), textAlign: TextAlign.center, style: TextStyle(color: tk.text, fontWeight: winner == sd ? FontWeight.w800 : FontWeight.w500)),
-              Text(pts?.toString() ?? '–', style: TextStyle(color: tk.text, fontSize: 26, fontWeight: FontWeight.w900)),
+              Text(team.isEmpty ? '${t('team')} $sd' : byNameAZ(team, nameOf).map(nameOf).join(' & '), textAlign: TextAlign.center, style: TextStyle(color: tk.text, fontSize: 13, fontWeight: winner == sd ? FontWeight.w700 : FontWeight.w500)),
+              Text(pts?.toString() ?? '–', style: TextStyle(color: winner == sd ? tk.accent : tk.text, fontSize: 26, fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()])),
             ]),
           ),
         );
@@ -301,27 +341,33 @@ class _SessionGamesTabState extends ConsumerState<SessionGamesTab> {
             ? '${t('countedBy')} ${nameOf(m.createdBy)}'
             : t('addedBy', {'name': nameOf(m.createdBy)});
     final upd = m.raw['updatedBy'] is String && (m.raw['updatedBy'] as String).isNotEmpty ? ' · ${t('editedBy', {'name': nameOf(m.raw['updatedBy'] as String)})}${m.raw['updatedAt'] is num ? ' ${_when((m.raw['updatedAt'] as num).toInt())}' : ''}' : '';
-    return Card(
+    // table row actions = icon buttons (pencil / trash), never text
+    Widget iconBtn(String key, String icon, String tip, Color c, VoidCallback f) => Tooltip(
+          message: tip,
+          child: GsPressable(key: ValueKey(key), onTap: f, semanticLabel: tip, child: SizedBox(width: 40, height: 40, child: Center(child: GsIcon(icon, size: 18, color: c)))),
+        );
+    return GsCard(
       key: ValueKey('match${m.id}'),
-      color: tk.card,
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 12),
       margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Text(t('gameN', {'n': no}), style: TextStyle(color: tk.text, fontWeight: FontWeight.w800)),
-            const SizedBox(width: 8),
-            Expanded(child: Text('${t('gameType_${m.type.wire}')}${m.minutes > 0 ? ' · ${m.minutes} ${t('minShort')}' : ''}', style: TextStyle(color: tk.textMuted, fontSize: 12))),
-            if (canEdit) ...[
-              IconButton(key: ValueKey('edit${m.id}'), tooltip: t('edit'), visualDensity: VisualDensity.compact, icon: const Icon(Icons.edit_outlined, size: 18), onPressed: () => _edit(m, s)),
-              IconButton(key: ValueKey('del${m.id}'), tooltip: t('delete'), visualDensity: VisualDensity.compact, icon: const Icon(Icons.delete_outline, size: 18), onPressed: () => _delete(m)),
-            ],
-          ]),
-          Row(children: [side('A', m.teamA, g.a), const Padding(padding: EdgeInsets.symmetric(horizontal: 4), child: Text('–')), side('B', m.teamB, g.b)]),
-          if (more.isNotEmpty) Center(child: Text(more, style: TextStyle(color: tk.textMuted, fontSize: 12))),
-          Padding(padding: const EdgeInsets.only(top: 6), child: Text('$by${m.createdAtMs > 0 && !tn ? ' ${_when(m.createdAtMs)}' : ''}$upd', style: TextStyle(color: tk.textMuted, fontSize: 12))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Text(t('gameN', {'n': no}), style: TextStyle(color: tk.text, fontSize: 14, fontWeight: FontWeight.w700)),
+          const SizedBox(width: 8),
+          Expanded(child: Text('${t('gameType_${m.type.wire}')}${m.minutes > 0 ? ' · ${m.minutes} ${t('minShort')}' : ''}', style: TextStyle(color: tk.textMuted, fontSize: 12))),
+          if (canEdit) ...[
+            iconBtn('edit${m.id}', 'edit', t('edit'), tk.textSecondary, () => _edit(m, s)),
+            iconBtn('del${m.id}', 'trash', t('delete'), tk.red, () => _delete(m)),
+          ] else
+            const SizedBox(height: 8),
         ]),
-      ),
+        Padding(
+          padding: const EdgeInsets.only(right: 4),
+          child: Row(children: [side('A', m.teamA, g.a), Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text('–', style: TextStyle(color: tk.textMuted))), side('B', m.teamB, g.b)]),
+        ),
+        if (more.isNotEmpty) Center(child: Text(more, style: TextStyle(color: tk.textMuted, fontSize: 12))),
+        Padding(padding: const EdgeInsets.only(top: 6, right: 4), child: Text('$by${m.createdAtMs > 0 && !tn ? ' ${_when(m.createdAtMs)}' : ''}$upd', style: TextStyle(color: tk.textMuted, fontSize: 12))),
+      ]),
     );
   }
 
@@ -349,28 +395,27 @@ class _SessionGamesTabState extends ConsumerState<SessionGamesTab> {
   }
 }
 
+/// css `.games-links .btn-secondary` as a big tile: surface fill, 2px primary border, glyph + label
 class _Launch extends StatelessWidget {
   const _Launch({super.key, required this.icon, required this.label, required this.onTap, this.active = false});
-  final IconData icon;
+  final String icon;
   final String label;
   final VoidCallback onTap;
   final bool active;
   @override
   Widget build(BuildContext context) {
     final tk = AppTokens.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Material(
-        color: active ? tk.primary : tk.card,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-            child: Column(children: [Icon(icon, size: 24, color: active ? Colors.white : tk.accent), const SizedBox(height: 4), Text(label, textAlign: TextAlign.center, style: TextStyle(color: active ? Colors.white : tk.text, fontWeight: FontWeight.w800))]),
-          ),
-        ),
+    return GsPressable(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 77),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+        decoration: BoxDecoration(color: active ? tk.primary : tk.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: tk.primary, width: 2)),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          GsIcon(icon, size: 24, color: active ? Colors.white : tk.accent),
+          const SizedBox(height: 6),
+          Text(label, textAlign: TextAlign.center, style: TextStyle(color: active ? Colors.white : tk.text, fontSize: 16, fontWeight: FontWeight.w700)),
+        ]),
       ),
     );
   }
