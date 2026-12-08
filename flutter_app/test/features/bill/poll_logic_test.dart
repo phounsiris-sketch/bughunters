@@ -7,6 +7,7 @@ import 'helpers.dart';
 
 void main() {
   setUpAll(installTestI18n);
+  autoConfirmTests();
 
   group('normalizePoll', () {
     test('new shape', () {
@@ -197,6 +198,26 @@ void main() {
       expect(a.canMarkTransfer(ses({'players': ['bob'], 'courtPayer': 'me'}), tr('bob', 'me'), users), isTrue);
       expect(a.canMarkTransfer(ses({'players': ['bob'], 'createdBy': 'me'}), tr('bob', 'cy'), users), isTrue, reason: 'organiser');
       expect(me('me', perms: {'editBill'}).canMarkTransfer(ses({'players': ['bob']}), tr('bob', 'cy'), users), isTrue);
+    });
+  });
+}
+
+void autoConfirmTests() {
+  group('auto confirm at the cut-off (js _autoConfirmPolls)', () {
+    bool yes(PollDoc p) => true;
+    final full = {'minPlayers': 2, 'closesAt': 1000, 'responses': {'a': 0, 'b': 0}};
+    test('due: past the cut-off, enough Join, I run it', () {
+      expect(pollsDueForAutoConfirm([poll(full)], nowMs: 2000, today: '2026-10-01', groupMin: 4, canManage: yes).length, 1);
+    });
+    test('not due: before the cut-off, too few, closed, already tried, not mine, date passed', () {
+      List<PollDoc> due(PollDoc p, {int now = 2000, String today = '2026-10-01', bool Function(PollDoc)? can, Set<String> tried = const {}}) =>
+          pollsDueForAutoConfirm([p], nowMs: now, today: today, groupMin: 4, canManage: can ?? yes, tried: tried);
+      expect(due(poll(full), now: 999), isEmpty);
+      expect(due(poll({...full, 'minPlayers': 3})), isEmpty);
+      expect(due(poll({...full, 'status': 'confirmed'})), isEmpty);
+      expect(due(poll(full), tried: {'p'}), isEmpty);
+      expect(due(poll(full), can: (_) => false), isEmpty);
+      expect(due(poll(full), today: '2026-10-11'), isEmpty);
     });
   });
 }

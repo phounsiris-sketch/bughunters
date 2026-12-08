@@ -282,3 +282,25 @@ List<Map<String, dynamic>> buildPollDocs({
       },
   ];
 }
+
+/// js _autoConfirmPolls: polls an organiser's device should confirm now. At the cut-off, an open poll with enough Join
+/// answers becomes a session by itself. [canManage] says if this user runs the poll; [tried] holds ids tried already.
+List<PollDoc> pollsDueForAutoConfirm(
+  Iterable<PollDoc> polls, {
+  required int nowMs,
+  required String today,
+  required int groupMin,
+  required bool Function(PollDoc) canManage,
+  Set<String> tried = const {},
+}) {
+  final out = <PollDoc>[];
+  for (final p in polls) {
+    if (!isPollOpenStatus(p) || tried.contains(p.id) || p.raw['answers'] is! List) continue;
+    if (nowMs < pollClosesAt(p) || !canManage(p)) continue;
+    final np = normalizePoll(p);
+    if (np.date.isNotEmpty && np.date.compareTo(today) < 0) continue;
+    if (np.uidsFor(0).length < pollMinPlayers(p, groupMin)) continue;
+    out.add(p);
+  }
+  return out;
+}
