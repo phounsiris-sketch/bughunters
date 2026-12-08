@@ -397,18 +397,21 @@ class SegWrap<T> extends StatelessWidget {
 
 /// Session status pill (css `.status-pill` + st-*): solid tone, white 12/700 upper text
 class StatusPill extends StatelessWidget {
-  const StatusPill(this.text, this.color, {super.key, this.textColor});
+  const StatusPill(this.text, this.color, {super.key, this.textColor, this.soft = false});
   final String text;
   final Color color;
   final Color? textColor;
+
+  /// true = the tinted `.pill` look (16% of the tone, tone text) instead of the solid status pill
+  final bool soft;
 
   @override
   Widget build(BuildContext context) {
     final lao = hasLao(text);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(Gs.rPill)),
-      child: Text(lao ? text : text.toUpperCase(), maxLines: 1, style: (lao ? GsText.lao(GsText.pill) : GsText.pill).copyWith(color: textColor ?? Colors.white)),
+      decoration: BoxDecoration(color: soft ? color.withValues(alpha: .16) : color, borderRadius: BorderRadius.circular(Gs.rPill)),
+      child: Text(lao ? text : text.toUpperCase(), maxLines: 1, style: (lao ? GsText.lao(GsText.pill) : GsText.pill).copyWith(color: soft ? (textColor ?? color) : (textColor ?? Colors.white))),
     );
   }
 }
@@ -473,6 +476,71 @@ class SessionTabs<T> extends StatelessWidget {
           ),
         ],
       ]),
+    );
+  }
+}
+
+/// css `.filter-bar .form-select`: a pill select, 150 px wide, 14 px text, padding 8 14, chevron on the right
+class PillSelect extends StatelessWidget {
+  const PillSelect({super.key, required this.value, required this.items, required this.onChanged, this.fieldKey});
+  final String value;
+
+  /// value -> label
+  final Map<String, String> items;
+  final ValueChanged<String> onChanged;
+
+  /// the key of the dropdown itself (tests tap it)
+  final Key? fieldKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    OutlineInputBorder b(Color c) => OutlineInputBorder(borderRadius: BorderRadius.circular(Gs.rPill), borderSide: BorderSide(color: c, width: Gs.bw));
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SizedBox(
+        width: 150,
+        child: DropdownButtonFormField<String>(
+          key: fieldKey,
+          isExpanded: true,
+          initialValue: value,
+          icon: Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 16, color: k.textSecondary)),
+          borderRadius: BorderRadius.circular(Gs.rMenu),
+          dropdownColor: k.card,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: k.textMuted, fontSize: Gs.tMd - 1),
+          decoration: InputDecoration(isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), border: b(k.controlBorder), enabledBorder: b(k.controlBorder), focusedBorder: b(k.primary)),
+          items: [for (final e in items.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
+          onChanged: (v) => onChanged(v ?? ''),
+        ),
+      ),
+    );
+  }
+}
+
+/// A round 36 px icon button (css `.icon-btn`): edit = border, delete = red border
+class RoundIconButton extends StatelessWidget {
+  const RoundIconButton({super.key, required this.icon, required this.onTap, this.tooltip, this.danger = false});
+  final String icon;
+  final VoidCallback onTap;
+  final String? tooltip;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    return Tooltip(
+      message: tooltip ?? '',
+      child: GsPressable(
+        onTap: onTap,
+        semanticLabel: tooltip,
+        child: Container(
+          width: 36,
+          height: 36,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: danger ? k.red.withValues(alpha: .12) : k.chipBg, border: Border.all(color: danger ? k.red : k.border, width: Gs.bw)),
+          child: GsIcon(icon, size: 18, color: danger ? k.red : k.text),
+        ),
+      ),
     );
   }
 }

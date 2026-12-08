@@ -8,6 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:godsmash/features/bill/screens/payments_screen.dart';
+import 'package:godsmash/features/bill/screens/poll_create_screen.dart';
+import 'package:godsmash/features/bill/screens/polls_screen.dart';
+
 import 'harness.dart';
 import 'helpers.dart';
 
@@ -36,16 +40,20 @@ List<SessionDoc> _sessions() => [
       ses({'date': _iso(-3), 'time': '19:00', 'duration': 3, 'calculated': false, 'courtName': 'Sports Center', 'players': ['a', 'b', 'c', 'd'], 'createdBy': 'a'}, id: 's2'),
     ];
 
+List<PollDoc> _polls() => [
+      poll({'date': _iso(3), 'time': '18:00', 'duration': 2, 'courtName': 'Lao Badminton Hall', 'minPlayers': 4, 'createdBy': 'a', 'responses': {'a': 0, 'b': 0}}, id: 'p1'),
+    ];
+
 void main() {
   setUpAll(_loadFonts);
   final themes = {'light': GsTheme.build(AppPalettes.mint, dark: false), 'dark': GsTheme.build(AppPalettes.navy, dark: true)};
 
-  Future<void> shot(WidgetTester tester, String name, String mode, {required String path, List<SessionDoc>? sessions, Future<void> Function(WidgetTester)? before}) async {
+  Future<void> shot(WidgetTester tester, String name, String mode, {String path = '/', Widget? screen, List<SessionDoc>? sessions, List<PollDoc>? polls, Future<void> Function(WidgetTester)? before}) async {
     tester.view.physicalSize = const Size(780, 1688);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
-    final h = BillHarness(users: _users, sessions: sessions ?? _sessions());
-    await h.pump(tester, const SizedBox(), initial: path, theme: themes[mode]);
+    final h = BillHarness(users: _users, sessions: sessions ?? _sessions(), polls: polls ?? _polls());
+    await h.pump(tester, screen ?? const SizedBox(), initial: path, theme: themes[mode]);
     if (before != null) await before(tester);
     if (Platform.isMacOS) {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${name}_$mode.png'));
@@ -62,6 +70,12 @@ void main() {
         await t.pumpAndSettle();
       });
     });
+    testWidgets('polls $mode', (t) => shot(t, 'polls', mode, screen: const PollsScreen()));
+    testWidgets('poll create $mode', (t) => shot(t, 'poll_create', mode, screen: const PollCreateScreen()));
+    testWidgets('payments $mode', (t) => shot(t, 'payments', mode, screen: const PaymentsScreen(), sessions: [
+          ses({'courtCost': 90000, 'courtPayer': 'b', 'date': _iso(-3), 'courtName': 'Sports Center', 'players': ['a', 'b']}, id: 's1'),
+          ses({'shuttleTotal': 30000, 'shuttlePayer': 'c', 'date': _iso(-3), 'courtName': 'Sports Center', 'players': ['a', 'c']}, id: 's2'),
+        ]));
     testWidgets('session detail bill $mode', (t) => shot(t, 'session_detail_bill', mode, path: '/session/s1?tab=bill'));
   }
 }

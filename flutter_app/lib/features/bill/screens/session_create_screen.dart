@@ -77,7 +77,7 @@ class _State extends ConsumerState<SessionCreateScreen> {
 
   List<Widget> _stepTwo(AppTokens k, CourtDoc? court) => [
         BillCard(
-          child: Wrap(spacing: 16, runSpacing: 8, children: [_Fact('calendar', fmtDate(date), k.shareGreen), _Fact('clock', time, k.red), _Fact('pin', court?.name ?? '', k.shareGreen)]),
+          child: Wrap(spacing: 16, runSpacing: 8, children: [PlanFact('calendar', fmtDate(date), k.shareGreen), PlanFact('clock', time, k.red), PlanFact('pin', court?.name ?? '', k.shareGreen)]),
         ),
         BillCard(
           title: '${t('players')} (${players.length})',
@@ -145,8 +145,8 @@ class _State extends ConsumerState<SessionCreateScreen> {
 }
 
 /// A line of the step-2 summary: icon plate and an accent text
-class _Fact extends StatelessWidget {
-  const _Fact(this.icon, this.text, this.color);
+class PlanFact extends StatelessWidget {
+  const PlanFact(this.icon, this.text, this.color, {super.key});
   final String icon;
   final String text;
   final Color color;

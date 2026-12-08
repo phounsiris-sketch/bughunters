@@ -113,107 +113,28 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
     );
   }
 
-  /// css `.filter-bar .form-select`: pill selects, 14 px, padding 8 14
-  InputDecoration _pill(AppTokens k) {
-    OutlineInputBorder b(Color c) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(Gs.rPill),
-      borderSide: BorderSide(color: c, width: Gs.bw),
-    );
-    return InputDecoration(
-      isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      border: b(k.controlBorder),
-      enabledBorder: b(k.controlBorder),
-      focusedBorder: b(k.primary),
-    );
-  }
-
   Widget _filters(List<String> months, String monthSel) {
-    final k = AppTokens.of(context);
-    final chevron = Transform.rotate(
-      angle: 1.5708,
-      child: GsIcon('chevron', size: 16, color: k.textSecondary),
-    );
     return Padding(
       padding: const EdgeInsets.only(bottom: Gs.s3),
-      child: Row(
-        children: [
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: SizedBox(
-                width: 150,
-                child: DropdownButtonFormField<String>(
-                  key: ValueKey('statusFilter_$status'),
-                  isExpanded: true,
-                  initialValue: status,
-                  icon: chevron,
-                  borderRadius: BorderRadius.circular(Gs.rMenu),
-                  dropdownColor: k.card,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: k.textMuted,
-                    fontSize: Gs.tMd - 1,
-                  ),
-                  decoration: _pill(k),
-                  items: [
-                    DropdownMenuItem(value: '', child: Text(t('allStatuses'))),
-                    DropdownMenuItem(
-                      value: 'upcoming',
-                      child: Text(t('statusUpcoming')),
-                    ),
-                    DropdownMenuItem(
-                      value: 'costs',
-                      child: Text(t('needsCosts')),
-                    ),
-                    DropdownMenuItem(value: 'unpaid', child: Text(t('unpaid'))),
-                    DropdownMenuItem(
-                      value: 'settled',
-                      child: Text(t('settled')),
-                    ),
-                  ],
-                  onChanged: (v) => setState(() => status = v ?? ''),
-                ),
-              ),
-            ),
+      child: Row(children: [
+        Expanded(
+          child: PillSelect(
+            fieldKey: ValueKey('statusFilter_$status'),
+            value: status,
+            items: {'': t('allStatuses'), 'upcoming': t('statusUpcoming'), 'costs': t('needsCosts'), 'unpaid': t('unpaid'), 'settled': t('settled')},
+            onChanged: (v) => setState(() => status = v),
           ),
-          const SizedBox(width: Gs.s2),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: SizedBox(
-                width: 150,
-                child: DropdownButtonFormField<String>(
-                  key: ValueKey('monthFilter_$monthSel'),
-                  isExpanded: true,
-                  initialValue: monthSel,
-                  icon: chevron,
-                  borderRadius: BorderRadius.circular(Gs.rMenu),
-                  dropdownColor: k.card,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: k.textMuted,
-                    fontSize: Gs.tMd - 1,
-                  ),
-                  decoration: _pill(k),
-                  items: [
-                    DropdownMenuItem(value: '', child: Text(t('allDates'))),
-                    for (final m in months)
-                      DropdownMenuItem(
-                        value: m,
-                        child: Text(
-                          monthYear(
-                            int.parse(m.substring(0, 4)),
-                            int.parse(m.substring(5, 7)) - 1,
-                          ),
-                        ),
-                      ),
-                  ],
-                  onChanged: (v) => setState(() => month = v ?? ''),
-                ),
-              ),
-            ),
+        ),
+        const SizedBox(width: Gs.s2),
+        Expanded(
+          child: PillSelect(
+            fieldKey: ValueKey('monthFilter_$monthSel'),
+            value: monthSel,
+            items: {'': t('allDates'), for (final m in months) m: monthYear(int.parse(m.substring(0, 4)), int.parse(m.substring(5, 7)) - 1)},
+            onChanged: (v) => setState(() => month = v),
           ),
-        ],
-      ),
+        ),
+      ]),
     );
   }
 }

@@ -1,6 +1,7 @@
 // The payer's QR code (js .qr-slot, .qr-strip). Tap opens it full screen.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../state/bill_providers.dart';
@@ -19,7 +20,7 @@ class QrSlot extends ConsumerWidget {
     final qr = ref.watch(qrProvider(uid));
     return qr.when(
       loading: () => SizedBox(width: size, height: size, child: const Center(child: CircularProgressIndicator(strokeWidth: 2))),
-      error: (e, _) => OutlinedButton.icon(onPressed: () => ref.invalidate(qrProvider(uid)), icon: const Icon(Icons.qr_code_2, size: 16), label: Text(t('qrRetry'))),
+      error: (e, _) => GsButton(kind: GsButtonKind.secondary, size: GsButtonSize.small, expand: false, icon: 'qr', label: t('qrRetry'), onPressed: () => ref.invalidate(qrProvider(uid))),
       data: (doc) {
         final url = qrFor(doc, type);
         if (url == null) return Text(t('noQr'), style: TextStyle(color: k.textMuted, fontSize: Gs.tXs));
@@ -39,7 +40,7 @@ class QrStrip extends ConsumerWidget {
     final k = AppTokens.of(context);
     return ref.watch(qrProvider(uid)).when(
           loading: () => const SizedBox(height: 60, child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
-          error: (e, _) => OutlinedButton.icon(onPressed: () => ref.invalidate(qrProvider(uid)), icon: const Icon(Icons.qr_code_2, size: 16), label: Text(t('qrRetry'))),
+          error: (e, _) => GsButton(kind: GsButtonKind.secondary, size: GsButtonSize.small, expand: false, icon: 'qr', label: t('qrRetry'), onPressed: () => ref.invalidate(qrProvider(uid))),
           data: (doc) {
             final main = qrFor(doc, null);
             final labels = {'court': t('court'), 'shuttle': t('shuttlecocks'), 'dinner': t('dinnerAndOther')};
@@ -47,7 +48,14 @@ class QrStrip extends ConsumerWidget {
               if (main != null) _item(k, main, t('qrMainShort')),
               for (final x in qrExtras(doc)) _item(k, x.url, labels[x.type] ?? x.type),
             ];
-            if (items.isEmpty) return Text(t('noQr'), style: TextStyle(color: k.textMuted, fontSize: Gs.tXs));
+            if (items.isEmpty) {
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: Gs.s3, vertical: Gs.s3),
+                decoration: BoxDecoration(color: k.inputBg, borderRadius: BorderRadius.circular(Gs.rInput), border: Border.all(color: k.border, width: Gs.bw)),
+                child: Text(t('noQr'), style: TextStyle(color: k.textMuted, fontSize: Gs.tMd - 1)),
+              );
+            }
             return SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: items));
           },
         );
