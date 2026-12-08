@@ -11,7 +11,8 @@ import '../logic/auth_logic.dart';
 import '../logic/phone.dart';
 import '../state/account_prefs.dart';
 import '../state/providers.dart';
-import '../widgets/gs_widgets.dart';
+import '../../../core/ui/ui.dart';
+import '../widgets/account_widgets.dart';
 
 String authErrorText(Object e) {
   if (e is AuthFailure) {
@@ -73,35 +74,70 @@ class _MailCooldownLinkState extends State<MailCooldownLink> {
   @override
   Widget build(BuildContext context) {
     final label = _left > 0 ? '${widget.label} (${_left}s)' : widget.label;
-    final tk = AppTokens.of(context);
     if (widget.link) {
-      return TextButton(onPressed: _left > 0 ? null : _press, child: Text(label, style: TextStyle(color: _left > 0 ? tk.textMuted : tk.accent)));
+      return _LinkButton(label, onTap: _left > 0 ? null : _press);
     }
-    return GsButton(label, kind: 'secondary', onPressed: _left > 0 ? null : _press);
+    return GsButton(label: label, kind: GsButtonKind.secondary, onPressed: _left > 0 ? null : _press);
   }
 }
 
-/// Logo + titles used by the auth pages
+/// web `.link-btn`: a text link in the accent colour (muted while it is off)
+class _LinkButton extends StatelessWidget {
+  const _LinkButton(this.label, {required this.onTap});
+  final String label;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
+    return GsPressable(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(6, Gs.s3, 6, 6),
+        child: Text(label, textAlign: TextAlign.center, style: GsText.chip.copyWith(fontWeight: FontWeight.w400, color: onTap == null ? tk.textMuted : tk.primaryLight)),
+      ),
+    );
+  }
+}
+
+/// Logo + titles used by the auth pages (web `.login-logo` 56 px emoji, `.login-title` 24/700, `.login-subtitle` 14)
 class _AuthHeader extends StatelessWidget {
-  const _AuthHeader({required this.title, this.subtitle});
+  const _AuthHeader({required this.title, this.subtitle, this.emoji = '\u{1F3F8}'});
   final String title;
   final String? subtitle;
+  final String emoji;
   @override
   Widget build(BuildContext context) {
     final tk = AppTokens.of(context);
     return Column(children: [
-      const SizedBox(height: 24),
-      Container(
-        width: 72,
-        height: 72,
-        decoration: BoxDecoration(color: tk.primary, borderRadius: BorderRadius.circular(20)),
-        child: const Icon(Icons.sports_tennis, color: Colors.white, size: 38),
-      ),
-      const SizedBox(height: 16),
-      Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: tk.text)),
-      if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(subtitle!, textAlign: TextAlign.center, style: TextStyle(color: tk.textSecondary))),
+      Text(emoji, style: const TextStyle(fontSize: 56)),
       const SizedBox(height: 20),
+      Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: Gs.tXl - 4, fontWeight: FontWeight.w700, color: tk.text)),
+      if (subtitle != null) Padding(padding: const EdgeInsets.only(top: Gs.s2), child: Text(subtitle!, textAlign: TextAlign.center, style: GsText.body.copyWith(color: tk.textSecondary))),
+      const SizedBox(height: 32),
     ]);
+  }
+}
+
+/// web `.lang-toggle.auth-toggle`: surface chip, globe + the language you switch to
+class _AuthLangChip extends ConsumerWidget {
+  const _AuthLangChip();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tk = AppTokens.of(context);
+    final i18n = ref.watch(i18nProvider);
+    return GsPressable(
+      onTap: i18n.toggle,
+      semanticLabel: i18n.lang == 'la' ? 'English' : '\u0ea5\u0eb2\u0ea7',
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 8, 18, 8),
+        decoration: BoxDecoration(color: tk.surface, borderRadius: BorderRadius.circular(Gs.rSm), border: Border.all(color: tk.border, width: Gs.bw)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const IconPlate('globe', size: 26),
+          const SizedBox(width: 12),
+          Text(i18n.lang == 'la' ? 'EN' : '\u0ea5\u0eb2\u0ea7', style: GsText.seg.copyWith(color: tk.text)),
+        ]),
+      ),
+    );
   }
 }
 
@@ -110,12 +146,20 @@ Widget _authBody(BuildContext context, List<Widget> children) {
   return Scaffold(
     backgroundColor: tk.bg,
     body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 460),
-          child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: children),
+      child: Stack(children: [
+        LayoutBuilder(
+          builder: (c, box) => SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(Gs.s4, 56, Gs.s4, 140),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight - 56 - 140),
+              child: Center(
+                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 320), child: Column(mainAxisSize: MainAxisSize.min, children: children)),
+              ),
+            ),
+          ),
         ),
-      ),
+        const Positioned(top: Gs.s3, right: Gs.s4, child: _AuthLangChip()),
+      ]),
     ),
   );
 }
@@ -199,36 +243,33 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final tk = AppTokens.of(context);
     final prefs = ref.watch(accountPrefsProvider);
     return _authBody(context, [
-      _AuthHeader(title: t('loginTitle'), subtitle: t('loginSubtitle')),
-      Seg<bool>(options: [(false, t('signIn')), (true, t('register'))], value: _register, onChanged: (v) => setState(() => _register = v)),
-      const SizedBox(height: 16),
+      _AuthHeader(title: 'Godsmash', subtitle: t('appTagline')),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 20),
+        child: GsSegmented<bool>(tabs: true, options: {false: t('signIn'), true: t('register')}, value: _register, onChanged: (v) => setState(() => _register = v)),
+      ),
       if (_register) ...[
-        FormGroup(label: '${t('displayName')} *', child: GsField(controller: _name, maxLength: 40, autofillHints: const [AutofillHints.name])),
-        FormGroup(
+        AccountField(label: '${t('displayName')} *', controller: _name, maxLength: 40),
+        AccountField(
           label: t('phone'),
-          child: GsField(
-            controller: _phone,
-            keyboard: TextInputType.number,
-            maxLength: 8,
-            prefix: phonePrefix,
-            hint: 'xxxxxxxx',
-            formatters: [FilteringTextInputFormatter.digitsOnly],
-          ),
+          controller: _phone,
+          keyboard: TextInputType.number,
+          maxLength: 8,
+          prefix: phonePrefix,
+          hint: 'xxxxxxxx',
+          formatters: [FilteringTextInputFormatter.digitsOnly],
         ),
       ],
-      FormGroup(label: t('emailLabel'), child: GsField(key: const ValueKey('authEmail'), controller: _email, keyboard: TextInputType.emailAddress, autofillHints: const [AutofillHints.email])),
-      FormGroup(
+      AccountField(key: const ValueKey('authEmail'), label: t('emailLabel'), hint: 'name@example.com', controller: _email, keyboard: TextInputType.emailAddress),
+      AccountField(
+        key: const ValueKey('authPassword'),
         label: t('password'),
-        child: GsField(
-          key: const ValueKey('authPassword'),
-          controller: _pw,
-          obscure: !_showPw,
-          autofillHints: [_register ? AutofillHints.newPassword : AutofillHints.password],
-          suffix: IconButton(icon: Icon(_showPw ? Icons.visibility_off : Icons.visibility, color: tk.textMuted), tooltip: t(_showPw ? 'hidePw' : 'showPw'), onPressed: () => setState(() => _showPw = !_showPw)),
-        ),
+        controller: _pw,
+        obscure: !_showPw,
+        inside: PwToggle(shown: _showPw, onTap: () => setState(() => _showPw = !_showPw)),
       ),
-      if (_register) FormGroup(label: t('confirmPassword'), child: GsField(controller: _pw2, obscure: !_showPw)),
-      GsButton(_register ? t('createAccount') : t('signIn'), onPressed: _busy ? null : _submit),
+      if (_register) AccountField(label: t('confirmPassword'), controller: _pw2, obscure: !_showPw),
+      GsButton(label: _register ? t('createAccount') : t('signIn'), loading: _busy, onPressed: _busy ? null : _submit),
       if (!_register)
         Center(
           child: MailCooldownLink(
@@ -241,8 +282,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             onSend: _forgot,
           ),
         ),
-      const SizedBox(height: 12),
-      Text(t('loginInviteHint'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: tk.textMuted)),
+      Container(
+        margin: const EdgeInsets.only(top: Gs.groupGap),
+        padding: const EdgeInsets.symmetric(horizontal: Gs.s3, vertical: 10),
+        decoration: BoxDecoration(color: tk.surface, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: tk.border, width: Gs.bw)),
+        child: Text('\u{1F517} ${t('loginInviteHint')}', textAlign: TextAlign.center, style: GsText.small.copyWith(color: tk.textMuted)),
+      ),
     ]);
   }
 }
@@ -260,12 +305,12 @@ class VerifyScreen extends ConsumerWidget {
     final api = ref.watch(authApiProvider);
     final prefs = ref.watch(accountPrefsProvider);
     return _authBody(context, [
-      _AuthHeader(title: t('verifyTitle')),
-      Text(t('verifyText'), textAlign: TextAlign.center, style: TextStyle(color: tk.textSecondary)),
+      _AuthHeader(title: t('verifyTitle'), emoji: '\u2709\uFE0F'),
+      Text(t('verifyText'), textAlign: TextAlign.center, style: GsText.body.copyWith(color: tk.textSecondary)),
       const SizedBox(height: 6),
-      Text(email, key: const ValueKey('verifyEmail'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w800, color: tk.text)),
+      Text(email, key: const ValueKey('verifyEmail'), textAlign: TextAlign.center, style: GsText.body.copyWith(fontWeight: FontWeight.w700, color: tk.text)),
       const SizedBox(height: 20),
-      GsButton(t('iVerified'), onPressed: () async {
+      GsButton(label: t('iVerified'), onPressed: () async {
         try {
           final ok = await api.reloadVerified();
           if (context.mounted && !ok) gsToast(context, t('notVerifiedYet'));
@@ -274,7 +319,7 @@ class VerifyScreen extends ConsumerWidget {
           if (context.mounted) gsToast(context, authErrorText(e));
         }
       }),
-      const SizedBox(height: 8),
+      const SizedBox(height: Gs.s2),
       MailCooldownLink(
         kind: 'verify',
         label: t('resendEmail'),
@@ -288,7 +333,7 @@ class VerifyScreen extends ConsumerWidget {
           }
         },
       ),
-      TextButton(onPressed: api.signOut, child: Text(t('useAnotherAccount'), style: TextStyle(color: tk.accent))),
+      _LinkButton(t('useAnotherAccount'), onTap: api.signOut),
     ]);
   }
 }
@@ -340,11 +385,11 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
 
   @override
   Widget build(BuildContext context) => _authBody(context, [
-        _AuthHeader(title: t('profileSetup')),
-        FormGroup(label: '${t('displayName')} *', child: GsField(controller: _name, maxLength: 40)),
-        FormGroup(label: t('phone'), child: GsField(controller: _phone, keyboard: TextInputType.number, maxLength: 8, prefix: phonePrefix, hint: 'xxxxxxxx', formatters: [FilteringTextInputFormatter.digitsOnly])),
-        GsButton(t('save'), onPressed: _busy ? null : _save),
-        TextButton(onPressed: ref.read(authApiProvider).signOut, child: Text(t('useAnotherAccount'))),
+        _AuthHeader(title: t('profileSetup'), emoji: '\u{1F44B}'),
+        AccountField(label: '${t('displayName')} *', controller: _name, maxLength: 40),
+        AccountField(label: t('phone'), controller: _phone, keyboard: TextInputType.number, maxLength: 8, prefix: phonePrefix, hint: 'xxxxxxxx', formatters: [FilteringTextInputFormatter.digitsOnly]),
+        GsButton(label: t('save'), loading: _busy, onPressed: _busy ? null : _save),
+        Center(child: _LinkButton(t('useAnotherAccount'), onTap: ref.read(authApiProvider).signOut)),
       ]);
 }
 
@@ -367,52 +412,52 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     final tk = AppTokens.of(context);
     final plan = subPlans.firstWhere((p) => p.id == _plan, orElse: () => subPlans.first);
     final feats = [
-      (Icons.how_to_vote_outlined, 'subF1'),
-      (Icons.scoreboard_outlined, 'subF2'),
-      (Icons.leaderboard_outlined, 'subF3'),
-      (Icons.account_balance_wallet_outlined, 'subF4'),
-      (Icons.public, 'subF5'),
+      ('vote', 'subF1'),
+      ('scoreboard', 'subF2'),
+      ('ranking', 'subF3'),
+      ('wallet', 'subF4'),
+      ('globe', 'subF5'),
     ];
     final price = '${plan.price ~/ 1000}K ₭';
     return _authBody(context, [
-      _AuthHeader(title: t('subTitle'), subtitle: t('subSub')),
+      _AuthHeader(title: t('subTitle'), subtitle: t('subSub'), emoji: '\u{1F3C6}'),
       Row(children: [
         for (final p in subPlans)
           Expanded(
-            child: GestureDetector(
-              key: ValueKey('plan_${p.id}'),
-              onTap: () => setState(() => _plan = p.id),
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: tk.card,
-                  borderRadius: BorderRadius.circular(Gs.rLg),
-                  border: Border.all(color: p.id == _plan ? tk.primary : tk.border, width: p.id == _plan ? 2 : 1),
-                ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: GsCard(
+                key: ValueKey('plan_${p.id}'),
+                margin: EdgeInsets.zero,
+                padding: const EdgeInsets.all(Gs.s3),
+                borderColor: p.id == _plan ? tk.primary : null,
+                onTap: () => setState(() => _plan = p.id),
                 child: Column(children: [
-                  if (p.best) Text(t('subBest'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: tk.accent)),
-                  Text(t(p.id == 'month' ? 'subMonthly' : 'subYearly'), style: TextStyle(fontWeight: FontWeight.w800, color: tk.text)),
-                  Text('${p.price ~/ 1000}K ₭', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: tk.accent)),
-                  Text(t(p.perKey), style: TextStyle(fontSize: 12, color: tk.textMuted)),
+                  if (p.best) Text(t('subBest'), style: GsText.pill.copyWith(color: tk.accentText(Theme.of(context).brightness))),
+                  Text(t(p.id == 'month' ? 'subMonthly' : 'subYearly'), style: GsText.bodyMedium.copyWith(fontWeight: FontWeight.w700, color: tk.text)),
+                  Text('${p.price ~/ 1000}K ₭', style: GsText.stepperNum.copyWith(color: tk.accentText(Theme.of(context).brightness))),
+                  Text(t(p.perKey), style: GsText.small.copyWith(color: tk.textMuted)),
                 ]),
               ),
             ),
           ),
       ]),
-      const SizedBox(height: 14),
+      const SizedBox(height: Gs.groupGap),
       for (final f in feats)
-        Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(children: [Icon(f.$1, size: 18, color: tk.accent), const SizedBox(width: 10), Expanded(child: Text(t(f.$2), style: TextStyle(color: tk.text)))])),
-      const SizedBox(height: 12),
-      Seg<String>(options: [('onepay', t('subOnePay')), ('card', t('subCard')), ('bank', t('subBank'))], value: _method, onChanged: (v) => setState(() => _method = v)),
-      const SizedBox(height: 14),
-      GsButton(t('subPay', {'price': price}), icon: Icons.check, onPressed: () async {
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(children: [GsIcon(f.$1, size: 18, color: tk.accent), const SizedBox(width: 10), Expanded(child: Text(t(f.$2), style: GsText.body.copyWith(color: tk.text)))]),
+        ),
+      const SizedBox(height: Gs.s3),
+      GsSegmented<String>(options: {'onepay': t('subOnePay'), 'card': t('subCard'), 'bank': t('subBank')}, value: _method, onChanged: (v) => setState(() => _method = v)),
+      const SizedBox(height: Gs.groupGap),
+      GsButton(label: t('subPay', {'price': price}), icon: 'check', onPressed: () async {
         await ref.read(accountPrefsProvider).payMock(widget.uid, _plan, _method, DateTime.now());
         if (context.mounted) gsToast(context, '${t('subDone')} ✔');
         widget.onDone();
       }),
-      Padding(padding: const EdgeInsets.only(top: 8), child: Text(t('subDemo'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: tk.textMuted))),
-      TextButton(onPressed: ref.read(authApiProvider).signOut, child: Text(t('useAnotherAccount'))),
+      Padding(padding: const EdgeInsets.only(top: Gs.s2), child: Text(t('subDemo'), textAlign: TextAlign.center, style: GsText.small.copyWith(color: tk.textMuted))),
+      Center(child: _LinkButton(t('useAnotherAccount'), onTap: ref.read(authApiProvider).signOut)),
     ]);
   }
 }
