@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../_contracts.dart';
@@ -30,9 +31,8 @@ class _State extends ConsumerState<DashboardScreen> {
     final sessions = ref.watch(sessionsProvider);
     final polls = ref.watch(pollsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(t('navDashboard'))),
       body: gid == null
-          ? StateMessage(icon: Icons.group_outlined, text: billText('fl_bill_noGroup'))
+          ? StateMessage(icon: 'users', text: billText('fl_bill_noGroup'))
           : asyncBody<List<SessionDoc>>(sessions, (ss) => asyncBody<List<PollDoc>>(polls, (ps) => _body(context, ss, ps), onRetry: () => ref.invalidate(groupPollsProvider(gid))), onRetry: () => ref.invalidate(groupSessionsProvider(gid))),
     );
   }
@@ -46,29 +46,35 @@ class _State extends ConsumerState<DashboardScreen> {
     final me = ref.watch(currentUidProvider);
     final pay = myPaymentSummary(allSessions, me, roundTo: money.roundTo);
 
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(Gs.s4, Gs.s3, Gs.s4, 96), children: [
+      BillCrumb([(t('navHome'), () => context.go(Routes.homePath()))], t('navDashboard')),
       if (pay.oweTotal > 0 || pay.owedTotal > 0) PayBox(summary: pay, symbol: money.symbol),
-      SegRow<String>(options: [('leaders', t('leaderboard')), ('activity', t('activity')), ('spending', t('spending'))], value: tab, onChanged: (v) => setState(() {
+      Padding(
+        padding: const EdgeInsets.only(bottom: Gs.s3),
+        child: GsSegmented<String>(
+          tabs: true,
+          options: {'leaders': t('leaderboard'), 'activity': t('activity'), 'spending': t('spending')},
+          value: tab,
+          onChanged: (v) => setState(() {
             tab = v;
             activityUser = '';
-          })),
-      const SizedBox(height: 10),
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(children: [
+          }),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(bottom: Gs.s3),
+        child: Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: Gs.s2, children: [
           for (final p in DashPeriod.values)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: ChoiceChip(
-                key: ValueKey('period_${p.name}'),
-                label: Text(switch (p) { DashPeriod.monthly => t('monthly'), DashPeriod.quarterly => t('quarterly'), DashPeriod.yearly => t('yearly'), DashPeriod.all => t('allTime') }),
+            KeyedSubtree(
+              key: ValueKey('period_${p.name}'),
+              child: _PeriodChip(
+                switch (p) { DashPeriod.monthly => t('monthly'), DashPeriod.quarterly => t('quarterly'), DashPeriod.yearly => t('yearly'), DashPeriod.all => t('allTime') },
                 selected: period == p,
-                onSelected: (_) => setState(() => period = p),
+                onTap: () => setState(() => period = p),
               ),
             ),
         ]),
       ),
-      const SizedBox(height: 12),
       if (tab == 'leaders') ..._leaders(k, sessions, polls, allPolls, money)
       else if (tab == 'spending') ..._spending(k, sessions, allSessions, money, me, now)
       else ..._activity(k, sessions, polls, money, now),
@@ -79,33 +85,34 @@ class _State extends ConsumerState<DashboardScreen> {
   List<Widget> _leaders(AppTokens k, List<SessionDoc> sessions, List<PollDoc> polls, List<PollDoc> allPolls, GroupMoney money) {
     final l = computeLeaders(sessions, polls, allPolls, roundTo: money.roundTo);
     Widget sub(String u) => Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.how_to_vote_outlined, size: 12),
-          Text(' ${(l.answered[u] ?? 0).toInt()}  ', style: TextStyle(fontSize: Gs.tXs, color: k.textMuted)),
-          const Icon(Icons.sports_tennis, size: 12),
-          Text(' ${(l.played[u] ?? 0).toInt()}  ', style: TextStyle(fontSize: Gs.tXs, color: k.textMuted)),
-          const Icon(Icons.restaurant_outlined, size: 12),
-          Text(' ${(l.dined[u] ?? 0).toInt()}', style: TextStyle(fontSize: Gs.tXs, color: k.textMuted)),
+          GsIcon('vote', size: 14, color: k.textMuted),
+          Text(' ${(l.answered[u] ?? 0).toInt()}  ', style: TextStyle(fontSize: Gs.tSm, color: k.textMuted)),
+          GsIcon('shuttle', size: 14, color: k.textMuted),
+          Text(' ${(l.played[u] ?? 0).toInt()}  ', style: TextStyle(fontSize: Gs.tSm, color: k.textMuted)),
+          GsIcon('dinner', size: 14, color: k.textMuted),
+          Text(' ${(l.dined[u] ?? 0).toInt()}', style: TextStyle(fontSize: Gs.tSm, color: k.textMuted)),
         ]);
     return [
       LeaderCard(
         keyName: 'lbMostActive',
         title: t('lbMostActive'),
-        icon: Icons.show_chart,
+        icon: 'chart',
         rows: rankRows(l.active, tieBreak: (a, b) => signOf((l.played[b] ?? 0) - (l.played[a] ?? 0)) != 0 ? signOf((l.played[b] ?? 0) - (l.played[a] ?? 0)) : signOf((l.dined[b] ?? 0) - (l.dined[a] ?? 0))),
         fmt: (v) => '${v.toInt()} ${t('activitiesWord')}',
         sub: sub,
         onOpen: _openUser,
       ),
-      LeaderCard(keyName: 'lbPlayedMost', title: t('lbPlayedMost'), icon: Icons.sports_tennis, rows: rankRows(l.played), fmt: (v) => '${v.toInt()} ${t('sessionsWord').toLowerCase()}', onOpen: _openUser),
-      LeaderCard(keyName: 'lbPaidMost', title: t('lbPaidMost'), icon: Icons.credit_card, rows: rankRows(l.paid), fmt: (v) => fmtShort(v, money.symbol), onOpen: _openUser),
+      LeaderCard(keyName: 'lbPlayedMost', title: t('lbPlayedMost'), icon: 'court', rows: rankRows(l.played), fmt: (v) => '${v.toInt()} ${t('sessionsWord').toLowerCase()}', onOpen: _openUser),
+      LeaderCard(keyName: 'lbPaidMost', title: t('lbPaidMost'), icon: 'card', rows: rankRows(l.paid), fmt: (v) => fmtShort(v, money.symbol), onOpen: _openUser),
       Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           tilePadding: EdgeInsets.zero,
+          trailing: Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 16, color: k.textMuted)),
           title: Text(t('lbMore'), style: TextStyle(color: k.textSecondary)),
           children: [
-            LeaderCard(keyName: 'lbNoShow', title: t('lbNoShow'), icon: Icons.person_off_outlined, rows: rankRows(l.noShow), fmt: (v) => '${v.toInt()}×', warn: true, onOpen: _openUser),
-            LeaderCard(keyName: 'lbNoVote', title: t('lbNoVote'), icon: Icons.help_outline, rows: rankRows(l.noVote), fmt: (v) => '${v.toInt()}×', warn: true, onOpen: _openUser),
+            LeaderCard(keyName: 'lbNoShow', title: t('lbNoShow'), icon: 'noshow', rows: rankRows(l.noShow), fmt: (v) => '${v.toInt()}×', warn: true, onOpen: _openUser),
+            LeaderCard(keyName: 'lbNoVote', title: t('lbNoVote'), icon: 'question', rows: rankRows(l.noVote), fmt: (v) => '${v.toInt()}×', warn: true, onOpen: _openUser),
           ],
         ),
       ),
@@ -130,24 +137,28 @@ class _State extends ConsumerState<DashboardScreen> {
       BillCard(
         title: periodLabel(period, now),
         child: Column(children: [
-          Text(fmtShort(sum.grand, sym), key: const ValueKey('spendTotal'), style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: k.accent)),
+          Text(fmtShort(sum.grand, sym), key: const ValueKey('spendTotal'), style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: k.accentText(Theme.of(context).brightness))),
           Text('${sum.sessions} ${t('sessionsWord')} • ${t('yourShare')} ${fmtShort(sum.mine, sym)}', style: TextStyle(fontSize: Gs.tXs, color: k.textMuted)),
           const SizedBox(height: 10),
           for (final c in cats)
-            Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Row(children: [Icon(Icons.circle, size: 10, color: c.$3), const SizedBox(width: 8), Expanded(child: Text(c.$2)), Text(fmtShort(sum.of(c.$1), sym), style: const TextStyle(fontWeight: FontWeight.w700))])),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: Gs.s2),
+              decoration: BoxDecoration(border: Border(top: BorderSide(color: k.border, width: Gs.bw))),
+              child: Row(children: [IconPlate(billIcon(c.$1 == 'other' ? 'other' : c.$1), size: 30, color: c.$3), const SizedBox(width: Gs.s3), Expanded(child: Text(c.$2, style: TextStyle(color: k.text))), Text(fmtShort(sum.of(c.$1), sym), style: TextStyle(fontWeight: FontWeight.w700, color: k.accentText(Theme.of(context).brightness)))]),
+            ),
         ]),
       ),
       if (ps.uids.isNotEmpty)
-        LeaderCard(keyName: 'topSpenders', title: t('topSpenders'), icon: Icons.emoji_events_outlined, rows: rankRows({for (final u in ps.uids.take(3)) u: ps.data[u]!.total}), fmt: (v) => fmtShort(v, sym), onOpen: _openUser),
+        LeaderCard(keyName: 'topSpenders', title: t('topSpenders'), icon: 'trophy', rows: rankRows({for (final u in ps.uids.take(3)) u: ps.data[u]!.total}), fmt: (v) => fmtShort(v, sym), onOpen: _openUser),
       _MonthChart(columns: periodColumns(allCalc, period, now, me, roundTo: money.roundTo), byYear: period == DashPeriod.all, year: now.year, symbol: sym, cats: cats),
       if (calculated.isEmpty)
-        StateMessage(icon: Icons.bar_chart, text: t('noData'))
+        StateMessage(icon: 'chart', text: t('noData'))
       else
         BillCard(
           title: t('perPerson'),
-          icon: Icons.bar_chart,
+          icon: 'chart',
           child: Column(children: [
-            Wrap(spacing: 12, children: [for (final c in cats) Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.circle, size: 10, color: c.$3), const SizedBox(width: 4), Text('${c.$2} ${fmtShort(sum.of(c.$1), sym)}', style: TextStyle(fontSize: Gs.tXs, color: k.textSecondary))])]),
+            Wrap(spacing: 12, children: [for (final c in cats) Row(mainAxisSize: MainAxisSize.min, children: [LegendDot(c.$3), const SizedBox(width: 4), Text('${c.$2} ${fmtShort(sum.of(c.$1), sym)}', style: TextStyle(fontSize: Gs.tXs, color: k.textSecondary))])]),
             const SizedBox(height: 8),
             for (final u in ps.uids) _PersonSpendRow(uid: u, share: ps.data[u]!, max: ps.data[ps.uids.first]!.total, cats: cats, symbol: sym),
           ]),
@@ -169,26 +180,27 @@ class _State extends ConsumerState<DashboardScreen> {
     );
     if (activityUser.isNotEmpty) return [filter, const SizedBox(height: 12), _PlayerActivityView(uid: activityUser, sessions: sessions, polls: polls, period: period, now: now, symbol: money.symbol, roundTo: money.roundTo)];
     final r = computeActivity(sessions, polls, [for (final u in roster) u.id]);
-    Widget total(IconData ic, int n, String label) => Expanded(child: BillCard(margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 0), child: Column(children: [Icon(ic, size: 18), Text('$n', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)), Text(label, style: TextStyle(fontSize: Gs.tXs, color: k.textMuted))])));
+    Widget total(String ic, int n, String label) => Expanded(child: BillCard(margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 0), child: Column(children: [GsIcon(ic, size: 22, color: k.accent), const SizedBox(height: 4), Text('$n', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: k.text)), Text(label, style: TextStyle(fontSize: Gs.tSm, color: k.textMuted))])));
     Widget bar(String label, int n, int tot, Color c) => Row(children: [
           SizedBox(width: 90, child: Text(label, style: TextStyle(fontSize: Gs.tXs, color: k.textSecondary))),
-          Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: tot == 0 ? 0 : n / tot, minHeight: 6, color: c, backgroundColor: k.chipBg))),
+          Expanded(child: BillBar(tot == 0 ? 0 : n / tot, height: 6, color: c)),
           SizedBox(width: 44, child: Text('$n/$tot', textAlign: TextAlign.right, style: TextStyle(fontSize: Gs.tXs, color: k.textMuted))),
         ]);
     return [
       filter,
       const SizedBox(height: 12),
-      Row(children: [total(Icons.how_to_vote_outlined, r.polls, t('pollsWord')), total(Icons.sports_tennis, r.sessions, t('sessionsWord')), total(Icons.restaurant_outlined, r.dinners, t('dinnersWord'))]),
+      Row(children: [total('vote', r.polls, t('pollsWord')), total('court', r.sessions, t('sessionsWord')), total('dinner', r.dinners, t('dinnersWord'))]),
       const SizedBox(height: 12),
       if (r.rows.isEmpty)
-        StateMessage(icon: Icons.people_outline, text: t('noData'))
+        StateMessage(icon: 'users', text: t('noData'))
       else
         BillCard(
           title: '${t('activity')} — ${periodLabel(period, now)}',
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (var i = 0; i < r.rows.length; i++)
-              InkWell(
+              GsPressable(
                 key: ValueKey('act_${r.rows[i].uid}'),
+                scale: 1,
                 onTap: () => setState(() => activityUser = r.rows[i].uid),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
@@ -218,6 +230,28 @@ class _State extends ConsumerState<DashboardScreen> {
   Color _rateColor(AppTokens k, int? r) => r == null ? k.textMuted : (r >= 80 ? k.stSettled : (r >= 50 ? k.stCosts : k.stUnpaid));
 }
 
+/// css `.period-btn`: pill, 13/500, padding 10 14, active = solid primary
+class _PeriodChip extends StatelessWidget {
+  const _PeriodChip(this.label, {required this.selected, required this.onTap});
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    return GsPressable(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: Gs.dur,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(color: selected ? k.primary : Colors.transparent, borderRadius: BorderRadius.circular(Gs.rPill), border: Border.all(color: selected ? k.primary : k.controlBorder, width: Gs.bw)),
+        child: Text(label, style: GsText.chip.copyWith(color: selected ? Colors.white : k.textSecondary, fontWeight: selected ? FontWeight.w600 : FontWeight.w500)),
+      ),
+    );
+  }
+}
+
 /// The "you still have a payment" box (js payBoxHtml). Home may use it too.
 class PayBox extends StatelessWidget {
   const PayBox({super.key, required this.summary, required this.symbol});
@@ -237,15 +271,14 @@ class PayBox extends StatelessWidget {
       final names = list.take(2).map((g) => plainUserName(users[g.uid])).join(', ') + (list.length > 2 ? ' +${list.length - 2}' : '');
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: InkWell(
+        child: GsPressable(
           key: const ValueKey('payBox'),
-          borderRadius: BorderRadius.circular(Gs.rLg),
           onTap: () => context.push('/payments'),
-          child: Ink(
+          child: Container(
             padding: const EdgeInsets.all(Gs.s4),
-            decoration: BoxDecoration(gradient: k.payBannerBg, borderRadius: BorderRadius.circular(Gs.rLg), border: Border.all(color: isOwe ? k.orange : k.border)),
+            decoration: BoxDecoration(gradient: k.payBannerBg, borderRadius: BorderRadius.circular(Gs.rLg), border: Border.all(color: isOwe ? k.orange : k.border, width: Gs.bw)),
             child: Row(children: [
-              Badge(label: Text('$count'), child: Icon(isOwe ? Icons.account_balance_wallet_outlined : Icons.people_outline, size: 26, color: isOwe ? k.orange : k.accent)),
+              GsBadge(count: count, child: GsIcon(isOwe ? 'wallet' : 'users', size: 28, color: isOwe ? k.orange : k.accent)),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -272,7 +305,7 @@ class LeaderCard extends ConsumerWidget {
   const LeaderCard({super.key, required this.keyName, required this.title, required this.icon, required this.rows, required this.fmt, required this.onOpen, this.warn = false, this.sub});
   final String keyName;
   final String title;
-  final IconData icon;
+  final Object icon;
   final List<RankRow> rows;
   final String Function(double) fmt;
   final void Function(String uid) onOpen;
@@ -294,13 +327,13 @@ class LeaderCard extends ConsumerWidget {
       final c = [k.podGold, k.podSilver, k.podBronze][(r.rank > 3 ? 3 : r.rank) - 1];
       final bg = [k.podGoldBg, k.podSilverBg, k.podBronzeBg][(r.rank > 3 ? 3 : r.rank) - 1];
       return Expanded(
-        child: InkWell(
+        child: GsPressable(
           key: ValueKey('pod_${keyName}_${r.uid}'),
           onTap: () => onOpen(r.uid),
           child: Column(children: [
             Stack(clipBehavior: Clip.none, children: [
               Container(padding: const EdgeInsets.all(2), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c, width: 2)), child: BillAvatar(r.uid, size: pos == 0 ? 64 : 52)),
-              Positioned(right: -4, bottom: -4, child: Icon(Icons.workspace_premium, size: 20, color: c)),
+              Positioned(right: -6, bottom: -4, child: GsIcon('medal', size: 26, color: c)),
             ]),
             const SizedBox(height: 6),
             Text(plainUserName(users[r.uid]), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w600, color: k.text, fontSize: Gs.tSm)),
@@ -320,8 +353,9 @@ class LeaderCard extends ConsumerWidget {
       child: Column(children: [
         if (!warn) Row(crossAxisAlignment: CrossAxisAlignment.end, children: [pod(1), pod(0), pod(2)]),
         for (final r in rest)
-          InkWell(
+          GsPressable(
             key: ValueKey('row_${keyName}_${r.uid}'),
+            scale: 1,
             onTap: () => onOpen(r.uid),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
@@ -368,7 +402,7 @@ class _MonthChartState extends State<_MonthChart> {
       key: const ValueKey('monthChart'),
       title: title,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Wrap(spacing: 12, children: [for (final x in widget.cats) Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.circle, size: 10, color: x.$3), const SizedBox(width: 4), Text(x.$2, style: TextStyle(fontSize: Gs.tXs, color: k.textSecondary))])]),
+        Wrap(spacing: 12, children: [for (final x in widget.cats) Row(mainAxisSize: MainAxisSize.min, children: [LegendDot(x.$3), const SizedBox(width: 4), Text(x.$2, style: TextStyle(fontSize: Gs.tXs, color: k.textSecondary))])]),
         const SizedBox(height: 8),
         SizedBox(
           height: 150,
@@ -377,8 +411,9 @@ class _MonthChartState extends State<_MonthChart> {
             reverse: true,
             child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               for (var i = 0; i < cols.length; i++)
-                InkWell(
+                GsPressable(
                   key: ValueKey('vbar_$i'),
+                  scale: 1,
                   onTap: () => setState(() => sel = i),
                   child: Container(
                     width: 48,
@@ -467,12 +502,12 @@ class _PlayerActivityView extends ConsumerWidget {
     final me = ref.watch(currentUidProvider);
     final a = computePlayerActivity(uid, sessions, polls, roundTo: roundTo);
     final pct = sessions.isEmpty ? 0.0 : a.mine.length / sessions.length;
-    Widget tile(IconData ic, String label, String value, {Widget? extra}) => Expanded(
+    Widget tile(String ic, String label, String value, {Widget? extra}) => Expanded(
           child: Container(
             margin: const EdgeInsets.all(3),
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: k.card, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: k.border)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [Icon(ic, size: 15, color: k.textSecondary), const SizedBox(width: 4), Expanded(child: Text(label, style: TextStyle(fontSize: Gs.tXs, color: k.textSecondary)))]), Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)), ?extra]),
+            decoration: BoxDecoration(color: k.card, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: k.border, width: Gs.bw)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [GsIcon(ic, size: 16, color: k.accent), const SizedBox(width: 6), Expanded(child: Text(label, style: TextStyle(fontSize: Gs.tXs, color: k.textSecondary)))]), Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)), ?extra]),
           ),
         );
     final totalPolls = a.joined + a.skipped + a.noAnswer;
@@ -484,25 +519,25 @@ class _PlayerActivityView extends ConsumerWidget {
           BillAvatar(uid, size: 56),
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${plainUserName(users[uid])}${uid == me ? ' (${t('you')})' : ''}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)), Text(periodLabel(period, now), style: TextStyle(fontSize: Gs.tXs, color: k.textMuted))])),
-          OutlinedButton(onPressed: () => context.push(Routes.userPath(uid)), child: Text(t('viewProfile'))),
+          GsButton(kind: GsButtonKind.secondary, size: GsButtonSize.small, expand: false, label: t('viewProfile'), onPressed: () => context.push(Routes.userPath(uid))),
         ]),
       ),
       Row(children: [
-        tile(Icons.event_note_outlined, t('statPlayed'), '${a.mine.length}/${sessions.length}', extra: LinearProgressIndicator(value: pct, minHeight: 4)),
-        tile(Icons.restaurant_outlined, t('dinnersJoined'), '${a.dinners}', extra: Text(fmtLak(a.byType['dinner'], symbol), style: TextStyle(fontSize: Gs.tXs, color: k.textMuted))),
+        tile('calendar', t('statPlayed'), '${a.mine.length}/${sessions.length}', extra: Padding(padding: const EdgeInsets.only(top: 4), child: BillBar(pct, height: 6))),
+        tile('dinner', t('dinnersJoined'), '${a.dinners}', extra: Text(fmtLak(a.byType['dinner'], symbol), style: TextStyle(fontSize: Gs.tXs, color: k.textMuted))),
       ]),
       Row(children: [
-        tile(Icons.account_balance_wallet_outlined, t('statShare'), fmtShort(a.spent, symbol), extra: Text(fmtLak(a.spent, symbol), style: TextStyle(fontSize: Gs.tXs, color: k.textMuted))),
-        tile(Icons.check, t('statPaidOut'), fmtShort(a.paidOut, symbol), extra: Text(t('forTheGroup'), style: TextStyle(fontSize: Gs.tXs, color: k.textMuted))),
+        tile('wallet', t('statShare'), fmtShort(a.spent, symbol), extra: Text(fmtLak(a.spent, symbol), style: TextStyle(fontSize: Gs.tXs, color: k.textMuted))),
+        tile('check', t('statPaidOut'), fmtShort(a.paidOut, symbol), extra: Text(t('forTheGroup'), style: TextStyle(fontSize: Gs.tXs, color: k.textMuted))),
       ]),
       BillCard(
         title: '${t('pollAnswers')} ($totalPolls)',
-        icon: Icons.how_to_vote_outlined,
+        icon: 'vote',
         child: totalPolls == 0
             ? Text(t('noData'), style: TextStyle(color: k.textMuted))
             : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(Gs.rPill),
                   child: SizedBox(height: 10, child: Row(children: [if (a.joined > 0) Expanded(flex: a.joined, child: Container(color: k.stSettled)), if (a.skipped > 0) Expanded(flex: a.skipped, child: Container(color: k.stUnpaid)), if (a.noAnswer > 0) Expanded(flex: a.noAnswer, child: Container(color: k.chipBg))])),
                 ),
                 const SizedBox(height: 6),
@@ -511,14 +546,14 @@ class _PlayerActivityView extends ConsumerWidget {
       ),
       BillCard(
         title: t('spendingByType'),
-        icon: Icons.account_balance_wallet_outlined,
+        icon: 'wallet',
         child: Column(children: [
           for (final c in cats)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Column(children: [
                 Row(children: [Expanded(child: Text(c.$2)), Text(fmtLak(a.byType[c.$1], symbol), style: const TextStyle(fontWeight: FontWeight.w700))]),
-                LinearProgressIndicator(value: a.spent == 0 ? 0 : a.byType[c.$1]! / a.spent, minHeight: 4),
+                Padding(padding: const EdgeInsets.only(top: 4), child: BillBar(a.spent == 0 ? 0 : a.byType[c.$1]! / a.spent, height: 6)),
               ]),
             ),
           const Divider(),
@@ -527,12 +562,13 @@ class _PlayerActivityView extends ConsumerWidget {
       ),
       BillCard(
         title: '${t('sessionsWord')} (${mine.length})',
-        icon: Icons.event_note_outlined,
+        icon: 'calendar',
         child: mine.isEmpty
             ? Text(t('noData'), style: TextStyle(color: k.textMuted))
             : Column(children: [
                 for (final s in mine)
-                  InkWell(
+                  GsPressable(
+                    scale: 1,
                     onTap: () => context.push(Routes.sessionPath(s.id)),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),

@@ -545,6 +545,40 @@ class RoundIconButton extends StatelessWidget {
   }
 }
 
+/// css `.stat-bar`: a pill track (--chip-bg) with a fill; the default fill is the brand gradient
+class BillBar extends StatelessWidget {
+  const BillBar(this.value, {super.key, this.height = 8, this.color});
+  final double value;
+  final double height;
+
+  /// null = the brand gradient (teal to blue)
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(Gs.rPill),
+      child: Container(
+        height: height,
+        color: k.chipBg,
+        alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(widthFactor: value.clamp(0, 1).toDouble(), child: DecoratedBox(decoration: BoxDecoration(color: color, gradient: color == null ? GsGradients.brand(k) : null), child: const SizedBox.expand())),
+      ),
+    );
+  }
+}
+
+/// A colour dot of a chart legend
+class LegendDot extends StatelessWidget {
+  const LegendDot(this.color, {super.key, this.size = 10});
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(width: size, height: size, decoration: BoxDecoration(color: color, shape: BoxShape.circle));
+}
+
 /// css `.view-btn` pair (Last 30 days / History): pill-ish buttons with a glyph, active = solid primary
 class ViewSwitch<T> extends StatelessWidget {
   const ViewSwitch({super.key, required this.options, required this.value, required this.onChanged});

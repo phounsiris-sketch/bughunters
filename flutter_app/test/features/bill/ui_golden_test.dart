@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:godsmash/features/bill/screens/dashboard_screen.dart';
 import 'package:godsmash/features/bill/screens/payments_screen.dart';
 import 'package:godsmash/features/bill/screens/poll_create_screen.dart';
 import 'package:godsmash/features/bill/screens/polls_screen.dart';
@@ -76,6 +77,12 @@ void main() {
           ses({'courtCost': 90000, 'courtPayer': 'b', 'date': _iso(-3), 'courtName': 'Sports Center', 'players': ['a', 'b']}, id: 's1'),
           ses({'shuttleTotal': 30000, 'shuttlePayer': 'c', 'date': _iso(-3), 'courtName': 'Sports Center', 'players': ['a', 'c']}, id: 's2'),
         ]));
+    for (final tab in ['leaders', 'activity', 'spending']) {
+      testWidgets('dashboard $tab $mode', (t) => shot(t, 'dashboard_$tab', mode, screen: DashboardScreen(initialTab: tab), sessions: [
+            ses({'courtCost': 200000, 'courtPayer': 'a', 'shuttleTotal': 60000, 'shuttlePayer': 'b', 'date': _iso(-1), 'courtName': 'Sports Center', 'players': ['a', 'b', 'c', 'd']}, id: 's1'),
+            ses({'courtCost': 150000, 'courtPayer': 'b', 'otherCosts': [{'name': 'Water', 'amount': 20000}], 'date': _iso(-2), 'courtName': 'Lao Badminton Hall', 'players': ['a', 'b', 'c']}, id: 's2'),
+          ]));
+    }
     testWidgets('session detail bill $mode', (t) => shot(t, 'session_detail_bill', mode, path: '/session/s1?tab=bill'));
   }
 }
