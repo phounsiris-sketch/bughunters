@@ -200,7 +200,7 @@ class _BuddySetupState extends ConsumerState<_BuddySetup> {
     final label = GsText.formLabel.copyWith(color: tk.textSecondary);
     return GsCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        GsSectionTitle(t('playBuddies'), card: true),
+        PsCardTitle(t('playBuddies'), icon: 'users'),
         Text(t('buddyIntro'), style: GsText.body.copyWith(color: tk.textMuted)),
         const SizedBox(height: Gs.s3),
         if (!adult) ...[

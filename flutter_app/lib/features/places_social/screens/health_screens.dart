@@ -49,7 +49,7 @@ final myWorkoutsProvider = Provider<List<Workout>>((ref) {
 Color _zc(int k) => Color(healthZoneColors[k]);
 
 /// Page padding of the health pages (same as the other pages)
-const EdgeInsets kPagePadHealth = EdgeInsets.fromLTRB(Gs.s4, Gs.s3, Gs.s4, 110);
+const EdgeInsets kPagePadHealth = EdgeInsets.fromLTRB(Gs.s4, Gs.s3, Gs.s4, Gs.s5);
 
 String _fmtKcal(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
 
@@ -111,7 +111,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.border))),
             child: Row(children: [
-              Expanded(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: GsText.body.copyWith(fontSize: Gs.tMd, color: tk.textSecondary))),
+              Expanded(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: GsText.body.copyWith(fontSize: 13, color: tk.textSecondary))),
               Text(value, style: GsText.body.copyWith(fontSize: Gs.tLg, fontWeight: FontWeight.w800, color: c ?? tk.text)),
             ]),
           ),
@@ -148,8 +148,8 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 14, 0, 8),
             child: Text.rich(TextSpan(children: [
-              TextSpan(text: hrs, style: const TextStyle(fontSize: 54, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
-              TextSpan(text: '  ${t('hShort').trim()}', style: const TextStyle(fontSize: Gs.tLg, fontWeight: FontWeight.w600)),
+              TextSpan(text: hrs, style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
+              TextSpan(text: '  ${t('hShort').trim()}', style: const TextStyle(fontSize: Gs.tMd, fontWeight: FontWeight.w600)),
             ]), style: TextStyle(color: tk.text)),
           ),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

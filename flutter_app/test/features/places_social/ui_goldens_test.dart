@@ -169,10 +169,16 @@ void main() {
       ]);
     });
     testWidgets('config courts and shuttle', (t) async {
-      await _snap(t, 'config_courts', ListView(padding: const EdgeInsets.all(16), children: const [CourtsTab(), ShuttleTab()]));
+      await _snap(t, 'config_courts', ListView(padding: const EdgeInsets.all(16), children: const [CourtsTab(), ShuttleTab()]), overrides: [
+        canProvider('editConfig').overrideWithValue(true),
+        groupCourtListProvider.overrideWithValue([
+          CourtDoc('c1', {'name': 'Lao Badminton Hall', 'location': 'Vientiane', 'price': 80000}),
+          CourtDoc('c2', {'name': 'Sports Center', 'location': '', 'price': 60000}),
+        ]),
+      ]);
     });
     testWidgets('config restaurants', (t) async {
-      await _snap(t, 'config_restaurants', ListView(padding: const EdgeInsets.all(16), children: const [RestaurantsTab()]));
+      await _snap(t, 'config_restaurants', ListView(padding: const EdgeInsets.all(16), children: const [RestaurantsTab()]), overrides: [canProvider('editConfig').overrideWithValue(true)]);
     });
     testWidgets('push tile', (t) async {
       await _snap(t, 'push_tile', ListView(padding: const EdgeInsets.all(16), children: const [PushSettingsTile()]), height: 200);

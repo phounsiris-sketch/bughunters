@@ -39,7 +39,7 @@ class ReportsScreen extends ConsumerWidget {
     final users = ref.watch(usersByIdProvider);
     String nameOf(String uid) => users[uid]?.name ?? '?';
     final tk = AppTokens.of(context);
-    return ListView(padding: const EdgeInsets.fromLTRB(Gs.s4, Gs.s3, Gs.s4, 110), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(Gs.s4, Gs.s3, Gs.s4, Gs.s5), children: [
       PsCrumbs([t('navSettings'), t('reportsTitle')], routes: [() => context.go(Routes.homePath())]),
       PsTitle(t('reportsTitle'), icon: 'warning'),
       if (!admin)

@@ -48,8 +48,9 @@ class PsTitle extends StatelessWidget {
   }
 }
 
-/// css `#publicTabs` / `.tabs-scroll`: a horizontally scrolling row of `.dash-tab` buttons (no track), gap 8.
-class PsTabStrip<T> extends StatelessWidget {
+/// css `#publicTabs` / `.tabs-scroll`: a horizontally scrolling row of `.dash-tab` buttons (no track), gap 8. The picked
+/// tab is scrolled into view.
+class PsTabStrip<T> extends StatefulWidget {
   const PsTabStrip({super.key, required this.tabs, required this.value, required this.onChanged, this.small = false});
   final Map<T, String> tabs;
   final T value;
@@ -59,6 +60,32 @@ class PsTabStrip<T> extends StatelessWidget {
   final bool small;
 
   @override
+  State<PsTabStrip<T>> createState() => _PsTabStripState<T>();
+}
+
+class _PsTabStripState<T> extends State<PsTabStrip<T>> {
+  final Map<T, GlobalKey> _keys = {};
+
+  GlobalKey _key(T k) => _keys.putIfAbsent(k, GlobalKey.new);
+
+  void _reveal() {
+    final c = _key(widget.value).currentContext;
+    if (c != null) Scrollable.ensureVisible(c, duration: Gs.dur, curve: Gs.easeOut, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _reveal() : null);
+  }
+
+  @override
+  void didUpdateWidget(PsTabStrip<T> old) {
+    super.didUpdateWidget(old);
+    if (old.value != widget.value) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _reveal() : null);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final tk = AppTokens.of(context);
     return Padding(
@@ -66,14 +93,15 @@ class PsTabStrip<T> extends StatelessWidget {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(children: [
-          for (final e in tabs.entries) ...[
-            if (e.key != tabs.keys.first) const SizedBox(width: Gs.s2),
+          for (final e in widget.tabs.entries) ...[
+            if (e.key != widget.tabs.keys.first) const SizedBox(width: Gs.s2),
             GsPressable(
-              onTap: () => onChanged(e.key),
+              key: _key(e.key),
+              onTap: () => widget.onChanged(e.key),
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: small ? 10 : 12, vertical: 8),
-                decoration: BoxDecoration(color: e.key == value ? tk.primary : Colors.transparent, borderRadius: BorderRadius.circular(Gs.rInput)),
-                child: Text(e.value, softWrap: false, style: GsText.tab.copyWith(color: e.key == value ? Colors.white : tk.textMuted)),
+                padding: EdgeInsets.symmetric(horizontal: widget.small ? 10 : 12, vertical: 8),
+                decoration: BoxDecoration(color: e.key == widget.value ? tk.primary : Colors.transparent, borderRadius: BorderRadius.circular(Gs.rInput)),
+                child: Text(e.value, softWrap: false, style: GsText.tab.copyWith(color: e.key == widget.value ? Colors.white : tk.textMuted)),
               ),
             ),
           ],
@@ -301,8 +329,8 @@ class _Dashed extends CustomPainter {
     final p = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    final path = Path()..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(.5), Radius.circular(r)));
+      ..strokeWidth = 1.5;
+    final path = Path()..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(.75), Radius.circular(r)));
     for (final m in path.computeMetrics()) {
       var d = 0.0;
       while (d < m.length) {
@@ -483,10 +511,39 @@ class PsCrumbs extends StatelessWidget {
     final kids = <Widget>[];
     for (var i = 0; i < parts.length; i++) {
       final last = i == parts.length - 1;
-      final txt = Text(parts[i], style: GsText.body.copyWith(fontSize: Gs.tMd, fontWeight: FontWeight.w500, color: last ? tk.textSecondary : accent));
+      final txt = Text(parts[i], style: GsText.body.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: last ? tk.textSecondary : accent));
       kids.add(last || i >= routes.length || routes[i] == null ? txt : GsPressable(onTap: routes[i], child: txt));
       if (!last) kids.add(Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: GsIcon('chevron', size: 12, color: tk.textDim)));
     }
     return Padding(padding: const EdgeInsets.fromLTRB(4, 4, 4, 14), child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: kids));
   }
+}
+
+/// css `.slot-empty`: a 26 px circle with a 2 px dashed --border ring (a free place in a game)
+class PsSlot extends StatelessWidget {
+  const PsSlot({super.key, this.size = 26});
+  final double size;
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _SlotPainter(AppTokens.of(context).border));
+}
+
+class _SlotPainter extends CustomPainter {
+  _SlotPainter(this.color);
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = Gs.bwStrong;
+    final path = Path()..addOval((Offset.zero & size).deflate(1));
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 6) {
+        canvas.drawPath(m.extractPath(d, d + 3.5), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SlotPainter o) => o.color != color;
 }

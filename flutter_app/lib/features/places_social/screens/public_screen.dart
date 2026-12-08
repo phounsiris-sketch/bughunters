@@ -73,8 +73,8 @@ class _PublicScreenState extends ConsumerState<PublicScreen> {
   }
 }
 
-/// Page padding of the web `.page`
-const EdgeInsets kPagePad = EdgeInsets.fromLTRB(Gs.s4, Gs.s3, Gs.s4, 110);
+/// Page padding of the web `.page` (the shell already leaves room for the bottom bar)
+const EdgeInsets kPagePad = EdgeInsets.fromLTRB(Gs.s4, Gs.s3, Gs.s4, Gs.s5);
 
 /// The province filter on top of games, buddies, groups and market (js _cityFilterHtml)
 class CityFilter extends ConsumerWidget {
@@ -226,7 +226,7 @@ class OpenGameCard extends ConsumerWidget {
           if (left > 0)
             Row(mainAxisSize: MainAxisSize.min, children: [
               for (var i = 0; i < (left > 6 ? 6 : left); i++)
-                Container(width: 26, height: 26, margin: const EdgeInsets.only(right: 4), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: tk.border, width: Gs.bwStrong))),
+                const Padding(padding: EdgeInsets.only(right: 4), child: PsSlot()),
               if (left > 6) Text('+${left - 6}', style: GsText.small.copyWith(color: tk.textMuted)),
             ]),
         ]),
