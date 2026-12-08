@@ -88,6 +88,9 @@ for path in glob.glob("android/app/src/main/**/MainActivity.*", recursive=True):
 def gradle_plugins(s, kts):
     s = re.sub(r"minSdk\s*=\s*flutter\.minSdkVersion", "minSdk = 23", s)
     s = re.sub(r"minSdkVersion\s+flutter\.minSdkVersion", "minSdkVersion 23", s)
+    # flutter_local_notifications + androidx.core 1.19 need compileSdk 37
+    s = re.sub(r"compileSdk\s*=\s*flutter\.compileSdkVersion", "compileSdk = 37", s)
+    s = re.sub(r"compileSdkVersion\s+flutter\.compileSdkVersion", "compileSdkVersion 37", s)
     if "oreLibraryDesugaring" not in s:
         flag = "isCoreLibraryDesugaringEnabled = true" if kts else "coreLibraryDesugaringEnabled true"
         s = re.sub(r"(compileOptions\s*\{)", lambda m: m.group(1) + "\n        " + flag, s, count=1)
