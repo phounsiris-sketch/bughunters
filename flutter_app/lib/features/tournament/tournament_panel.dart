@@ -50,7 +50,7 @@ class _TournamentPanelState extends ConsumerState<TournamentPanel> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(color: k.surface, border: Border(top: BorderSide(color: k.border, width: Gs.bw))),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: tnGap([
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: tnGap([
         Row(children: [
           const TnTrophyTile(size: 28),
           const SizedBox(width: 12),

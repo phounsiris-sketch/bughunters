@@ -780,7 +780,7 @@ class TnRestCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 () {
                   final pl = games.where((x) => [...(x['a'] as List), ...(x['b'] as List)].contains(p)).length;
-                  return SizedBox(width: 64, child: Text(t('tourPlayRest', {'p': pl, 'r': g - pl}), textAlign: TextAlign.right, style: TextStyle(color: k.textMuted, fontSize: 11)));
+                  return SizedBox(width: 96, child: Text(t('tourPlayRest', {'p': pl, 'r': g - pl}), textAlign: TextAlign.right, style: TextStyle(color: k.textMuted, fontSize: 11)));
                 }(),
               ]),
           ], 5)),

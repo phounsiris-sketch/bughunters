@@ -99,7 +99,7 @@ class TnTrophyTile extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFCD34D), Color(0xFFF59E0B)]),
           borderRadius: BorderRadius.circular(size * 0.3),
-          boxShadow: const [BoxShadow(color: Color(0x40B45309), offset: Offset(0, 2))],
+          boxShadow: const [BoxShadow(color: Color(0x33B45309), offset: Offset(0, 1), blurRadius: 2)],
         ),
         child: GsIcon('trophy', size: size * 0.62, color: Colors.white),
       );

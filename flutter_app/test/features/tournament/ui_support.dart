@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/core/core.dart';
-import 'package:godsmash/features/tournament/controller.dart';
 import 'package:godsmash/features/tournament/engine.dart';
 import 'package:godsmash/features/tournament/store.dart';
 import 'package:godsmash/features/tournament/tn_style.dart';
@@ -11,7 +10,7 @@ import 'package:godsmash/features/tournament/tournament_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'screen_support.dart' show SessBox, sessProvider;
+import 'screen_support.dart' show sessProvider;
 import 'support.dart';
 
 export 'screen_support.dart' show sessProvider;
@@ -51,7 +50,7 @@ J played(int n, {int games = 0, bool draw = false, int seed = 3, bool finish = f
   return t;
 }
 
-Future<ProviderContainer> pumpUi(WidgetTester tester, {required bool dark, int players = 4, J? tourney, bool canRun = true, String? act, Widget Function(Widget screen)? wrap}) async {
+Future<ProviderContainer> pumpUi(WidgetTester tester, {required bool dark, int players = 4, J? tourney, bool canRun = true, String? act, Widget? home}) async {
   tester.view.physicalSize = const Size(780, 1688);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
@@ -80,7 +79,7 @@ Future<ProviderContainer> pumpUi(WidgetTester tester, {required bool dark, int p
   final screen = TournamentScreen(sessionId: 'S1', act: act);
   await tester.pumpWidget(UncontrolledProviderScope(
     container: container,
-    child: MaterialApp(debugShowCheckedModeBanner: false, theme: themeFor(dark), home: wrap == null ? screen : wrap(screen)),
+    child: MaterialApp(debugShowCheckedModeBanner: false, theme: themeFor(dark), home: home ?? screen),
   ));
   await tester.pump();
   return container;

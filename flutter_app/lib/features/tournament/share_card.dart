@@ -11,6 +11,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -18,6 +19,7 @@ import '_contracts.dart';
 import 'controller.dart';
 import 'engine.dart' show J;
 import 'hof.dart';
+import 'tn_style.dart';
 import 'widgets.dart' show hofColor, hofMetal;
 
 class SharePalette {
@@ -79,7 +81,7 @@ class TournamentCardPainter extends CustomPainter {
   // ---- helpers
   void _text(Canvas c, String s, double x, double y, double px, {FontWeight weight = FontWeight.w700, required Color color, TextAlign align = TextAlign.center, double? maxWidth, List<Shadow>? shadows}) {
     final tp = TextPainter(
-      text: TextSpan(text: s, style: TextStyle(color: color, fontSize: px, fontWeight: weight, shadows: shadows, fontFamilyFallback: const ['Noto Sans Lao', 'Noto Sans'])),
+      text: TextSpan(text: s, style: TextStyle(color: color, fontSize: px, fontWeight: weight, shadows: shadows, fontFamily: Gs.fontFamily, fontFamilyFallback: const [...Gs.fontFallback, 'Noto Sans'])),
       textDirection: TextDirection.ltr,
       maxLines: 1,
       ellipsis: '…',
@@ -90,7 +92,7 @@ class TournamentCardPainter extends CustomPainter {
   }
 
   double _measure(String s, double px, FontWeight weight) {
-    final tp = TextPainter(text: TextSpan(text: s, style: TextStyle(fontSize: px, fontWeight: weight)), textDirection: TextDirection.ltr)..layout();
+    final tp = TextPainter(text: TextSpan(text: s, style: TextStyle(fontSize: px, fontWeight: weight, fontFamily: Gs.fontFamily, fontFamilyFallback: Gs.fontFallback)), textDirection: TextDirection.ltr)..layout();
     return tp.width;
   }
 
@@ -359,13 +361,7 @@ Future<void> showRecordShare(BuildContext context, WidgetRef ref, {required J re
 }
 
 Future<void> showShareCardSheet(BuildContext context, {required ShareTournamentData data, String autoTheme = 'default'}) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: AppTokens.of(context).card,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-    builder: (ctx) => _ShareSheet(data: data, autoTheme: autoTheme),
-  );
+  return showGsSheet<void>(context, builder: (ctx) => TnScope(child: _ShareSheet(data: data, autoTheme: autoTheme)));
 }
 
 class _ShareSheet extends StatefulWidget {
@@ -397,43 +393,32 @@ class _ShareSheetState extends State<_ShareSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final k = AppTokens.of(context);
     final painter = TournamentCardPainter(data: widget.data, paletteId: _id, square: square);
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t('hofShareTitle'), style: TextStyle(color: k.text, fontSize: 18, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
+    return GsSheet(
+      title: t('hofShareTitle'),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Center(
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .55),
+              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .45),
               child: AspectRatio(
                 aspectRatio: TournamentCardPainter.w / painter.h,
-                child: ClipRRect(borderRadius: BorderRadius.circular(12), child: CustomPaint(painter: painter)),
+                child: ClipRRect(borderRadius: BorderRadius.circular(Gs.rMd), child: CustomPaint(painter: painter)),
               ),
             ),
           ),
-          const SizedBox(height: 10),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final id in shareThemeIds)
-              ChoiceChip(
-                label: Text(id == 'auto' ? t('scAuto') : (id == 'default' ? t('scDefault') : t(_themeLabelKey[id]!))),
-                selected: theme == id,
-                onSelected: (_) => setState(() => theme = id),
-              ),
+          const SizedBox(height: Gs.s3),
+          GsChips(margin: const EdgeInsets.only(bottom: Gs.s2), children: [
+            for (final id in shareThemeIds) GsChip(id == 'auto' ? t('scAuto') : (id == 'default' ? t('scDefault') : t(_themeLabelKey[id]!)), selected: theme == id, onTap: () => setState(() => theme = id)),
           ]),
-          const SizedBox(height: 8),
-          Wrap(spacing: 8, children: [
-            ChoiceChip(label: Text(t('scStory')), selected: !square, onSelected: (_) => setState(() => square = false)),
-            ChoiceChip(label: Text(t('scSquare')), selected: square, onSelected: (_) => setState(() => square = true)),
+          GsChips(margin: const EdgeInsets.only(bottom: Gs.s3), children: [
+            GsChip(t('scStory'), selected: !square, onTap: () => setState(() => square = false)),
+            GsChip(t('scSquare'), selected: square, onTap: () => setState(() => square = true)),
           ]),
-          const SizedBox(height: 12),
-          Row(children: [
-            Expanded(child: FilledButton.icon(onPressed: busy ? null : _out, icon: const Icon(Icons.ios_share), label: Text(t('shareWord')))),
-            const SizedBox(width: 8),
-            TextButton(onPressed: () => Navigator.pop(context), child: Text(t('close'))),
-          ]),
+          GsButton(label: t('shareWord'), kind: GsButtonKind.share, icon: 'shareOut', onPressed: busy ? null : _out),
+          const SizedBox(height: Gs.s2),
+          GsButton(label: t('close'), kind: GsButtonKind.ghost, onPressed: () => Navigator.pop(context)),
         ]),
       ),
     );
