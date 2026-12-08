@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
 import 'package:godsmash/features/live/engine/live_engine.dart';
 import 'package:godsmash/features/live/ui/live_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -37,7 +38,7 @@ void main() {
   testWidgets('setup: pick 4 players into the slots, then Start opens the count screen', (tester) async {
     final (e, _, _) = await pump(tester);
     expect(find.byKey(const ValueKey('startBtn')), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('startBtn'))).onPressed, isNull, reason: 'not ready');
+    expect(tester.widget<GsButton>(find.byKey(const ValueKey('startBtn'))).onPressed, isNull, reason: 'not ready');
     for (final u in ['a', 'b', 'c', 'd']) {
       await tester.tap(find.byKey(ValueKey('pool$u')));
       await tester.pump();
@@ -100,7 +101,7 @@ void main() {
     expect(find.byKey(const ValueKey('swapTeams')), findsOneWidget);
     expect(find.byKey(const ValueKey('suggest')), findsOneWidget);
     expect(find.byKey(const ValueKey('startBtn')), findsNothing);
-    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('playersDone'))).onPressed, isNull);
+    expect(tester.widget<GsButton>(find.byKey(const ValueKey('playersDone'))).onPressed, isNull);
     await tester.tap(find.byKey(const ValueKey('poole')));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('playersDone')));

@@ -163,3 +163,64 @@ class LsMidRow extends StatelessWidget {
     return Positioned.fill(child: Center(child: row));
   }
 }
+
+/// Dashed capsule / rounded border (css `border: 1.5px dashed`); Flutter has none built in
+class LsDashedBorder extends StatelessWidget {
+  const LsDashedBorder({super.key, required this.color, required this.child, this.radius = 999, this.width = 1.5, this.fill});
+  final Color color;
+  final Widget child;
+  final double radius;
+  final double width;
+  final Color? fill;
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+        foregroundPainter: _DashPainter(color, radius, width),
+        child: DecoratedBox(decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(radius)), child: child),
+      );
+}
+
+class _DashPainter extends CustomPainter {
+  _DashPainter(this.color, this.radius, this.width);
+  final Color color;
+  final double radius;
+  final double width;
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width;
+    final r = RRect.fromRectAndRadius((Offset.zero & s).deflate(width / 2), Radius.circular(math.min(radius, s.shortestSide / 2)));
+    final path = Path()..addRRect(r);
+    for (final m in path.computeMetrics()) {
+      var d = 0.0;
+      while (d < m.length) {
+        canvas.drawPath(m.extractPath(d, math.min(d + 5, m.length)), p);
+        d += 8;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashPainter old) => old.color != color || old.radius != radius || old.width != width;
+}
+
+/// Small rounded colour tile with a white glyph: the flat stand-in of the web 3D icon plates (`.ico-bx`) until core has the packs
+class LsPlate extends StatelessWidget {
+  const LsPlate(this.icon, {super.key, required this.color, this.size = 28});
+  final String icon;
+  final Color color;
+  final double size;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(size * .3),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(color, Colors.white, .25)!, color]),
+          boxShadow: [BoxShadow(color: Color.lerp(color, Colors.black, .35)!, offset: const Offset(0, 2))],
+        ),
+        child: GsIcon(icon, size: size * .58, color: Colors.white),
+      );
+}

@@ -56,6 +56,15 @@ void main() {
         e.tap('A', 1);
       }
     },
+    'live_setup': (e) async {
+      await e.chooseSession('s1');
+      for (final u in ['a', 'b', 'c', 'd']) {
+        e.addPlayer(u);
+      }
+    },
+    'live_setup_empty': (e) async {
+      await e.chooseSession('s1');
+    },
     'live_menu': (e) async {
       await e.startFromPair('s1', ['a', 'b'], ['c', 'd']);
       for (var i = 0; i < 3; i++) {
