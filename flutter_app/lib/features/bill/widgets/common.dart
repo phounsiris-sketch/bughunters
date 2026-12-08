@@ -389,8 +389,7 @@ class FieldBox extends StatelessWidget {
   }
 }
 
-/// css `.seg` with optional wrapping: a --surface track (r12, 1px border, padding 4) of options that grow to fill a
-/// row and wrap to the next; the active one is solid primary. Each option may carry a key (tests, tooltips).
+/// css `.seg` with wrapping: the core GsSegmented (wrap, label size). Each option may carry a key (tests, tooltips).
 class SegWrap<T> extends StatelessWidget {
   const SegWrap({super.key, required this.options, required this.value, required this.onChanged});
 
@@ -400,28 +399,14 @@ class SegWrap<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    final k = AppTokens.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: k.border, width: Gs.bw)),
-      child: Wrap(alignment: WrapAlignment.spaceEvenly, runSpacing: 4, spacing: 4, children: [
-        for (final o in options)
-          GsPressable(
-            key: o.$3,
-            onTap: () => onChanged(o.$1),
-            semanticLabel: o.$2,
-            child: AnimatedContainer(
-              duration: Gs.dur,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(color: o.$1 == value ? k.primary : Colors.transparent, borderRadius: BorderRadius.circular(Gs.rSeg)),
-              child: Text(o.$2, style: GsText.seg.copyWith(fontSize: Gs.tMd - 2, color: o.$1 == value ? Colors.white : k.textSecondary)),
-            ),
-          ),
-      ]),
-    );
-  }
+  Widget build(BuildContext context) => GsSegmented<T>(
+        wrap: true,
+        size: GsSegSize.label,
+        options: {for (final o in options) o.$1: o.$2},
+        itemKeys: {for (final o in options) if (o.$3 != null) o.$1: o.$3!},
+        value: value,
+        onChanged: onChanged,
+      );
 }
 
 /// Session status pill (css `.status-pill` + st-*): solid tone, white 12/700 upper text

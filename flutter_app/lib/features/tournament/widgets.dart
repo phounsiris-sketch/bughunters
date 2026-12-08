@@ -423,7 +423,7 @@ class TnGameCard extends StatelessWidget {
     final deco = BoxDecoration(color: cur ? TnColors.cur : null, borderRadius: BorderRadius.circular(Gs.rMenu), border: dashed ? null : Border.all(color: line, width: Gs.bw));
     return Opacity(
       opacity: v ? 0.7 : ((!d && !cur && !open) ? 0.78 : 1),
-      child: dashed ? TnDashedBox(color: line, radius: Gs.rMenu, fill: cur ? TnColors.cur : null, child: inner) : DecoratedBox(decoration: deco, child: inner),
+      child: dashed ? GsDashedBox(color: line, radius: Gs.rMenu, fill: cur ? TnColors.cur : null, child: inner) : DecoratedBox(decoration: deco, child: inner),
     );
   }
 }
@@ -473,7 +473,7 @@ class _Editor extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SizedBox(height: 1, child: TnDashedBox(color: k.border, width: 1, dash: 4, gap: 3)),
+        SizedBox(height: 1, child: GsDashedBox(color: k.border, width: 1, dash: 4, gap: 3)),
         const SizedBox(height: 10),
         ...tnGap([
           stepper('a', e.sa),
@@ -620,7 +620,7 @@ class TnPairCard extends StatelessWidget {
       children.add(Opacity(
         opacity: out != null ? 0.8 : 1,
         child: out != null
-            ? TnDashedBox(color: k.border, radius: Gs.rMenu, child: inner)
+            ? GsDashedBox(color: k.border, radius: Gs.rMenu, child: inner)
             : DecoratedBox(decoration: BoxDecoration(borderRadius: BorderRadius.circular(Gs.rMenu), border: Border.all(color: k.border, width: Gs.bw)), child: inner),
       ));
     }
@@ -655,7 +655,7 @@ class _OutPanelState extends State<_OutPanel> {
     return Padding(
       padding: const EdgeInsets.only(top: 2),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SizedBox(height: 1, child: TnDashedBox(color: k.border)),
+        SizedBox(height: 1, child: GsDashedBox(color: k.border)),
         const SizedBox(height: 8),
         ...tnGap([
           Text(tnCap(t('tourOutWhy')), style: tnCaption(context, size: 11, weight: FontWeight.w800, spacing: 0.05)),

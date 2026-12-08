@@ -522,7 +522,7 @@ class RivalsTab extends ConsumerWidget {
     final head = RhCard(
       key: const ValueKey('h2hHead'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        RhSelect<String>(
+        GsSelect<String>(
           fieldKey: const ValueKey('h2hUser'),
           value: who,
           leading: RhAvatar(who, size: 28),

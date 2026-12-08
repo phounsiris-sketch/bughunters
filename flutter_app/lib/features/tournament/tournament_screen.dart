@@ -336,7 +336,7 @@ class _CancelBtn extends StatelessWidget {
     return GsPressable(
       onTap: onTap,
       semanticLabel: t('tourCancelBtn'),
-      child: TnDashedBox(
+      child: GsDashedBox(
         color: k.red,
         radius: Gs.rMd,
         width: 1.5,
@@ -447,7 +447,7 @@ class _Circle extends StatelessWidget {
     if (done) {
       face = Container(width: size, height: size, alignment: Alignment.center, decoration: BoxDecoration(color: k.primary, shape: BoxShape.circle, border: Border.all(color: k.primary, width: 2.5)), child: TnTick(size: size * 0.5));
     } else if (locked) {
-      face = TnDashedBox(color: k.textMuted, circle: true, width: 2, dash: 4, gap: 3, fill: k.card, child: SizedBox(width: size, height: size, child: Center(child: Text('$n', style: _num(k.textMuted)))));
+      face = GsDashedBox(color: k.textMuted, circle: true, width: 2, dash: 4, gap: 3, fill: k.card, child: SizedBox(width: size, height: size, child: Center(child: Text('$n', style: _num(k.textMuted)))));
     } else {
       face = Container(width: size, height: size, alignment: Alignment.center, decoration: BoxDecoration(color: k.card, shape: BoxShape.circle, border: Border.all(color: ring, width: 3)), child: Text('$n', style: _num(ring)));
     }
@@ -641,7 +641,7 @@ class _TnDrawCardState extends State<TnDrawCard> {
   /// css `.tn-slot`: 2px dashed primary-light, r14, centred
   Widget _slot(AppTokens k, Widget child) => ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 120, minHeight: 70),
-        child: TnDashedBox(color: k.primaryLight, radius: Gs.rMenu, width: 2, dash: 5, gap: 3, child: Padding(padding: const EdgeInsets.all(10), child: Center(widthFactor: 1, child: child))),
+        child: GsDashedBox(color: k.primaryLight, radius: Gs.rMenu, width: 2, dash: 5, gap: 3, child: Padding(padding: const EdgeInsets.all(10), child: Center(widthFactor: 1, child: child))),
       );
 }
 

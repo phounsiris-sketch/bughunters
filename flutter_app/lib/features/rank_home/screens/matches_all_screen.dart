@@ -47,7 +47,7 @@ class MatchesAllScreen extends ConsumerWidget {
     final oppOpts = people(true, context.t('maOppAll'));
     if (st.oppPair.isNotEmpty) oppOpts.insert(1, ('pair:${st.oppPair}', st.oppPair.split('+').map(nameOf).join(' + ')));
     Widget select(String label, String value, List<(String, String)> opts, ValueChanged<String> on, {String? caption}) => Expanded(
-          child: RhSelect<String>(
+          child: GsSelect<String>(
             fieldKey: ValueKey('ma-$label'),
             label: caption ?? label,
             value: opts.any((o) => o.$1 == value) ? value : opts.first.$1,
@@ -58,7 +58,7 @@ class MatchesAllScreen extends ConsumerWidget {
     final header = RhCard(
       key: const ValueKey('maFilters'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        RhSelect<String>(
+        GsSelect<String>(
           fieldKey: const ValueKey('ma-user'),
           value: uid,
           leading: RhAvatar(uid, size: 28),

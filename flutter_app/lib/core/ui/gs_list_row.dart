@@ -16,6 +16,7 @@ class GsListRow extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.subtitleWidget,
     this.leading,
     this.icon,
     this.trailing,
@@ -27,6 +28,9 @@ class GsListRow extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
+  /// a free widget instead of the muted [subtitle] line (chips, avatars, mixed styles)
+  final Widget? subtitleWidget;
   final Widget? leading;
   final String? icon;
   final Widget? trailing;
@@ -47,7 +51,7 @@ class GsListRow extends StatelessWidget {
         height: 40,
         alignment: Alignment.center,
         decoration: BoxDecoration(color: t.chipBg, borderRadius: BorderRadius.circular(Gs.rMd)),
-        child: GsIcon(icon!, size: 22, color: t.accent),
+        child: GsIcon.auto(icon!, size: 22, color: t.accent),
       );
     }
     final row = Row(children: [
@@ -55,7 +59,10 @@ class GsListRow extends StatelessWidget {
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Text(title, style: GsText.bodyMedium.copyWith(color: t.text)),
-          if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(subtitle!, style: GsText.small.copyWith(color: t.textMuted))),
+          if (subtitleWidget != null)
+            Padding(padding: const EdgeInsets.only(top: 2), child: subtitleWidget!)
+          else if (subtitle != null)
+            Padding(padding: const EdgeInsets.only(top: 2), child: Text(subtitle!, style: GsText.small.copyWith(color: t.textMuted))),
         ]),
       ),
       if (trailing != null) ...[const SizedBox(width: Gs.s2), trailing!],

@@ -20,3 +20,6 @@ export 'gs_segmented.dart';
 export 'gs_sheet.dart';
 export 'gs_stepper.dart';
 export 'gs_toast.dart';
+export 'gs_select.dart';
+export 'gs_dashed_box.dart';
+export 'gs_toggle.dart';

@@ -111,7 +111,7 @@ class _ProgressBodyState extends ConsumerState<ProgressBody> {
     final children = <Widget>[
       RhCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          RhSelect<String>(
+          GsSelect<String>(
             fieldKey: const ValueKey('progressPlayer'),
             value: uid,
             items: [for (final u in uids) (u, nameOf(u))],

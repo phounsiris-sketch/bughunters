@@ -117,48 +117,7 @@ class PageTitle extends StatelessWidget {
   }
 }
 
-/// css .form-select: a bordered r10 box with the chosen value and a chevron. [label] sits above (css .form-label).
-class RhSelect<T> extends StatelessWidget {
-  const RhSelect({super.key, required this.value, required this.items, required this.onChanged, this.label, this.leading, this.fieldKey});
-  final T value;
-  final List<(T, String)> items;
-  final ValueChanged<T?> onChanged;
-  final String? label;
-  final Widget? leading;
-  final Key? fieldKey;
-  @override
-  Widget build(BuildContext context) {
-    final k = AppTokens.of(context);
-    final box = Container(
-      constraints: const BoxConstraints(minHeight: 46),
-      padding: const EdgeInsets.symmetric(horizontal: Gs.s3),
-      decoration: BoxDecoration(color: k.inputBg, borderRadius: BorderRadius.circular(Gs.rInput), border: Border.all(color: k.controlBorder, width: Gs.bw)),
-      child: Row(children: [
-        if (leading != null) ...[leading!, const SizedBox(width: Gs.s3)],
-        Expanded(
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<T>(
-              key: fieldKey,
-              value: value,
-              isExpanded: true,
-              dropdownColor: k.card,
-              borderRadius: BorderRadius.circular(Gs.rMenu),
-              icon: Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 18, color: k.textMuted)),
-              style: GsText.body.copyWith(color: k.text, fontSize: 16, fontWeight: FontWeight.w600, fontFamily: Gs.fontFamily, fontFamilyFallback: Gs.fontFallback),
-              items: [for (final i in items) DropdownMenuItem<T>(value: i.$1, child: Text(i.$2, maxLines: 1, overflow: TextOverflow.ellipsis))],
-              onChanged: onChanged,
-            ),
-          ),
-        ),
-      ]),
-    );
-    if (label == null) return box;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(padding: const EdgeInsets.only(bottom: 4, left: 2), child: Text(label!, style: GsText.formLabel.copyWith(color: k.textMuted, fontWeight: FontWeight.w500))),
-      box,
-    ]);
-  }
-}
+
 
 /// js calPageHtml (v288): a calendar page with the month and the year on the top band, the day big, the weekday under it.
 /// [onGradient] = the glass version on the gradient "Next session" card (.home-next-date).
@@ -228,8 +187,7 @@ class TrendText extends StatelessWidget {
   }
 }
 
-/// Segmented control (js .seg / .dash-tab). Segments grow with their label like the web (flex 1 1 auto), so "This month" is not cut
-/// when "All" sits beside it. [tabs] = the dash-tab look (muted labels, primary active r10); else .seg (r9).
+/// Segmented control (js .seg / .dash-tab): the core GsSegmented, segments growing with their label like the web (flex 1 1 auto).
 class SegChips<T> extends StatelessWidget {
   const SegChips({super.key, required this.value, required this.options, required this.onChanged, this.tabs = false});
   final T value;
@@ -237,35 +195,7 @@ class SegChips<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final bool tabs;
   @override
-  Widget build(BuildContext context) {
-    final k = AppTokens.of(context);
-    return Container(
-      padding: const EdgeInsets.all(Gs.s1),
-      decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: k.border, width: Gs.bw)),
-      child: Row(children: [
-        for (final o in options) ...[
-          if (o != options.first) const SizedBox(width: Gs.s1),
-          Expanded(
-            flex: tabs ? (o.$2.runes.length < 4 ? 4 : o.$2.runes.length) : 1,
-            child: Semantics(
-              button: true,
-              selected: o.$1 == value,
-              child: GsPressable(
-                onTap: () => onChanged(o.$1),
-                child: AnimatedContainer(
-                  duration: Gs.dur,
-                  alignment: Alignment.center,
-                  padding: tabs ? const EdgeInsets.symmetric(horizontal: Gs.s2, vertical: Gs.s2) : const EdgeInsets.symmetric(horizontal: Gs.s2, vertical: 9),
-                  decoration: BoxDecoration(color: o.$1 == value ? k.primary : Colors.transparent, borderRadius: BorderRadius.circular(tabs ? Gs.rInput : Gs.rSeg)),
-                  child: Text(o.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: (tabs ? GsText.tab : GsText.seg).copyWith(color: o.$1 == value ? Colors.white : (tabs ? k.textMuted : k.textSecondary), fontWeight: o.$1 == value ? FontWeight.w600 : (tabs ? FontWeight.w500 : FontWeight.w600))),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ]),
-    );
-  }
+  Widget build(BuildContext context) => GsSegmented<T>(tabs: tabs, grow: tabs, options: {for (final o in options) o.$1: o.$2}, value: value, onChanged: onChanged);
 }
 
 /// Line chart of numbers (js _sparkline); [startHollow] draws the first dot hollow, a dashed [baseline] is optional
