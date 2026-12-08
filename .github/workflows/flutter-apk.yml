@@ -4,16 +4,6 @@ on:
   push:
     branches: [flutter-app, 'flutter-*']
   workflow_dispatch:
-    inputs:
-      env:
-        description: "Firebase project of the APK. test = godsmash-test (default, cannot write to live). live = the real data."
-        type: choice
-        options: [test, live]
-        default: test
-      allow_live_writes:
-        description: "Only with env=live: let the APK WRITE to the live database (GS_ALLOW_LIVE_WRITES). Default off = read only."
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -47,31 +37,16 @@ jobs:
           V=$(grep -o 'APP_VERSION = "v[0-9]*"' js/app.js | grep -o 'v[0-9]*')
           [ -n "$V" ] || { echo "APP_VERSION not found in js/app.js"; exit 1; }
           STAMP=$(TZ=Asia/Vientiane date +%Y%m%d-%H%M)
-          NAME="godsmash-flutter-${V}-${STAMP}-${GITHUB_SHA::7}"   # a live build gets -live / -livewrite added below
+          NAME="godsmash-flutter-${V}-${STAMP}-${GITHUB_SHA::7}"   # suffix -test / -live-readonly added below
           echo "app=$V" >> "$GITHUB_OUTPUT"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "code=$((2000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
           flutter --version
 
-      - name: Environment of this APK
-        id: env
-        env:
-          IN_ENV: ${{ github.event.inputs.env }}
-          IN_WRITES: ${{ github.event.inputs.allow_live_writes }}
+      - name: Test-config check
         run: |
-          # push builds: no inputs, so the default is env=test (an APK that cannot write to live)
-          ENV="${IN_ENV:-test}"
-          WRITES="${IN_WRITES:-false}"
-          [ "$ENV" = "live" ] || WRITES=false
-          echo "gs_env=$ENV" >> "$GITHUB_OUTPUT"
-          echo "gs_writes=$WRITES" >> "$GITHUB_OUTPUT"
-          SUFFIX=""
-          [ "$ENV" = "live" ] && SUFFIX="-live"
-          [ "$WRITES" = "true" ] && SUFFIX="-livewrite"
-          echo "suffix=$SUFFIX" >> "$GITHUB_OUTPUT"
-          echo "### APK environment: GS_ENV=$ENV, GS_ALLOW_LIVE_WRITES=$WRITES" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$ENV" = "test" ] && { [ -z "$GS_TEST_API_KEY" ] || [ -z "$GS_TEST_APP_ID" ] || [ -z "$GS_TEST_SENDER_ID" ]; }; then
-            echo "::warning title=godsmash-test web config missing::GS_TEST_API_KEY / GS_TEST_APP_ID / GS_TEST_SENDER_ID are not set in the repository variables or secrets, so the test APK will open a 'Build configuration missing' screen. Register a Web app in the godsmash-test Firebase project and add them."
+          if [ -z "$GS_TEST_API_KEY" ] || [ -z "$GS_TEST_APP_ID" ] || [ -z "$GS_TEST_SENDER_ID" ]; then
+            echo "::warning title=godsmash-test web config missing::GS_TEST_API_KEY / GS_TEST_APP_ID / GS_TEST_SENDER_ID are not set, so the -test APK will open a 'Build configuration missing' screen."
           fi
 
       - name: Log helper
@@ -117,27 +92,42 @@ jobs:
         working-directory: flutter_app
         run: $RUNNER_TEMP/runlog.sh flutter test
 
-      - name: Build release APK (debug signing, no keystore yet; env=test unless the run asked for live)
+      - name: Build release APK (test, godsmash-test Firebase, debug signing)
         working-directory: flutter_app
         run: |
           $RUNNER_TEMP/runlog.sh flutter build apk --release \
             --build-name="${{ steps.ver.outputs.app }}-flutter" \
             --build-number="${{ steps.ver.outputs.code }}" \
-            --dart-define=GS_ENV="${{ steps.env.outputs.gs_env }}" \
-            --dart-define=GS_ALLOW_LIVE_WRITES="${{ steps.env.outputs.gs_writes }}" \
+            --dart-define=GS_ENV=test \
             --dart-define=GS_TEST_API_KEY="$GS_TEST_API_KEY" \
             --dart-define=GS_TEST_APP_ID="$GS_TEST_APP_ID" \
             --dart-define=GS_TEST_SENDER_ID="$GS_TEST_SENDER_ID"
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/test.apk"
 
-      - name: Rename APK
+      - name: Build release APK (live, read only: GS_ALLOW_LIVE_WRITES not set)
+        working-directory: flutter_app
         run: |
-          APK="${{ steps.ver.outputs.name }}${{ steps.env.outputs.suffix }}.apk"
-          cp flutter_app/build/app/outputs/flutter-apk/app-release.apk "$APK"
-          ls -l "$APK"
-          echo "apk=$APK" >> "$GITHUB_ENV"
+          $RUNNER_TEMP/runlog.sh flutter build apk --release \
+            --build-name="${{ steps.ver.outputs.app }}-flutter" \
+            --build-number="${{ steps.ver.outputs.code }}" \
+            --dart-define=GS_ENV=live \
+            --dart-define=FIREBASE_ANDROID_APP_ID=1:433540643983:android:4f4c01f6cfc8a1a58204fa
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/live.apk"
+
+      - name: Name the APKs
+        run: |
+          cp "$RUNNER_TEMP/test.apk" "${{ steps.ver.outputs.name }}-test.apk"
+          cp "$RUNNER_TEMP/live.apk" "${{ steps.ver.outputs.name }}-live-readonly.apk"
+          ls -l godsmash-flutter-*.apk
 
       - uses: actions/upload-artifact@v5
         with:
-          name: ${{ steps.ver.outputs.name }}${{ steps.env.outputs.suffix }}
-          path: ${{ steps.ver.outputs.name }}${{ steps.env.outputs.suffix }}.apk
+          name: ${{ steps.ver.outputs.name }}-test
+          path: ${{ steps.ver.outputs.name }}-test.apk
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ steps.ver.outputs.name }}-live-readonly
+          path: ${{ steps.ver.outputs.name }}-live-readonly.apk
           retention-days: 14
