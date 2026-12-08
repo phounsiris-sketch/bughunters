@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/core/core.dart';
-import 'package:godsmash/core/theme/gs_theme.dart';
 import 'package:godsmash/core/ui/ui.dart';
 import 'package:godsmash/features/account/data/auth_api.dart';
 import 'package:godsmash/features/account/state/providers.dart' show myPrivateProvider, myProfileProvider;

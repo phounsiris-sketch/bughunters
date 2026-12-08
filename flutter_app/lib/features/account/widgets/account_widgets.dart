@@ -9,6 +9,7 @@ import '../../../core/core.dart';
 import '../../../core/ui/gs_text_util.dart';
 import '../../../core/ui/ui.dart';
 import '../state/providers.dart';
+import 'level_widgets.dart';
 
 /// js _permError: a readable text for a failed write
 String permError(Object e) {
@@ -579,6 +580,68 @@ class RoleChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(Gs.rPill), border: Border.all(color: strong ? tk.primaryLight : tk.controlBorder, width: Gs.bw)),
       child: Text(text, style: GsText.chip.copyWith(color: c)),
+    );
+  }
+}
+
+/// A person row of the member and player lists: avatar, name with the level badge, the role chips below, an optional action
+class PersonRow extends StatelessWidget {
+  const PersonRow({super.key, required this.avatar, required this.name, this.level, this.badges, required this.last, this.onTap, this.action});
+  final Widget avatar;
+  final String name;
+  final Level? level;
+  final Widget? badges;
+  final bool last;
+  final VoidCallback? onTap;
+  final Widget? action;
+  @override
+  Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
+    final row = Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: tk.border, width: Gs.bw))),
+      child: Row(children: [
+        avatar,
+        const SizedBox(width: Gs.s3),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [Flexible(child: Text(name, style: GsText.bodyMedium.copyWith(color: tk.text))), if (level != null) ...[const SizedBox(width: 6), LevelBadge(level: level)]]),
+            if (badges != null) ...[const SizedBox(height: 4), badges!],
+          ]),
+        ),
+        if (action != null) ...[const SizedBox(width: Gs.s2), action!],
+      ]),
+    );
+    return onTap == null ? row : GsPressable(onTap: onTap, child: row);
+  }
+}
+
+
+/// A 40 px icon-only row button (web `.edit-btn` / `.delete-btn` with a glyph); [danger] = red outline
+class IconBtn extends StatelessWidget {
+  const IconBtn(this.icon, {super.key, required this.label, required this.onTap, this.danger = false});
+  final String icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool danger;
+  @override
+  Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
+    final b = Theme.of(context).brightness;
+    return GsPressable(
+      semanticLabel: label,
+      onTap: onTap,
+      child: Container(
+        width: Gs.btnHSm,
+        height: Gs.btnHSm,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: danger ? null : tk.surface,
+          borderRadius: BorderRadius.circular(Gs.rMd),
+          border: Border.all(color: danger ? tk.red : tk.border, width: Gs.bw),
+        ),
+        child: GsIcon(icon, size: 18, color: danger ? tk.dangerText(b) : tk.text),
+      ),
     );
   }
 }

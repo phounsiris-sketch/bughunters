@@ -537,7 +537,7 @@ class GroupMembersScreen extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
         child: Column(children: [
           for (var i = 0; i < active.length; i++)
-            _MemberRow(
+            PersonRow(
               key: ValueKey('member_${active[i].uid}'),
               last: i == active.length - 1,
               avatar: AccountAvatar(uid: active[i].uid, size: 40),
@@ -575,39 +575,6 @@ class GroupMembersScreen extends ConsumerWidget {
           }
         }),
     ]);
-  }
-}
-
-/// A person row of the members list: avatar, name with the level badge, the role chips below, an optional action
-class _MemberRow extends StatelessWidget {
-  const _MemberRow({super.key, required this.avatar, required this.name, required this.level, required this.badges, required this.last, this.onTap, this.action});
-  final Widget avatar;
-  final String name;
-  final Level? level;
-  final Widget badges;
-  final bool last;
-  final VoidCallback? onTap;
-  final Widget? action;
-  @override
-  Widget build(BuildContext context) {
-    final tk = AppTokens.of(context);
-    final row = Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: tk.border, width: Gs.bw))),
-      child: Row(children: [
-        avatar,
-        const SizedBox(width: Gs.s3),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [Flexible(child: Text(name, style: GsText.bodyMedium.copyWith(color: tk.text))), const SizedBox(width: 6), LevelBadge(level: level)]),
-            const SizedBox(height: 4),
-            badges,
-          ]),
-        ),
-        if (action != null) ...[const SizedBox(width: Gs.s2), action!],
-      ]),
-    );
-    return onTap == null ? row : GsPressable(onTap: onTap, child: row);
   }
 }
 

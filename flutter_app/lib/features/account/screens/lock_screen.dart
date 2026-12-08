@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../data/auth_api.dart';
 import '../state/lock_controller.dart';
 
@@ -44,41 +45,50 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       backgroundColor: tk.bg,
       body: SafeArea(
         child: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 96, height: 96, decoration: BoxDecoration(color: tk.primary, borderRadius: BorderRadius.circular(24)), child: const Icon(Icons.sports_tennis, color: Colors.white, size: 52)),
-            const SizedBox(height: 16),
-            Text('Godsmash', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: tk.text)),
-            const SizedBox(height: 6),
-            Text(t('lockedSub'), style: TextStyle(color: tk.textSecondary)),
-            const SizedBox(height: 28),
-            FilledButton.icon(
-              key: const ValueKey('lockUnlock'),
-              onPressed: () => ctl.unlock(t('lockedSub')),
-              icon: const Icon(Icons.face_unlock_outlined),
-              label: Text(t('lockUnlock')),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 320),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Gs.s4),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Text('\u{1F3F8}', style: TextStyle(fontSize: 56)),
+                const SizedBox(height: 20),
+                Text('Godsmash', style: TextStyle(fontSize: Gs.tXl - 4, fontWeight: FontWeight.w700, color: tk.text)),
+                const SizedBox(height: Gs.s2),
+                Text(t('lockedSub'), textAlign: TextAlign.center, style: GsText.body.copyWith(color: tk.textSecondary)),
+                const SizedBox(height: 32),
+                GsButton(key: const ValueKey('lockUnlock'), label: t('lockUnlock'), icon: 'lock', onPressed: () => ctl.unlock(t('lockedSub'))),
+                if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: Gs.s3), child: Text(msg, key: const ValueKey('lockMsg'), textAlign: TextAlign.center, style: GsText.body.copyWith(color: tk.dangerText(Theme.of(context).brightness)))),
+                if (st.fails >= 2)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Gs.s2),
+                    child: GsButton(
+                      key: const ValueKey('lockReset'),
+                      label: t('lockReset'),
+                      kind: GsButtonKind.ghost,
+                      onPressed: () async {
+                        if (await askYes(context, t('lockResetAsk'), yes: t('lockResetYes'))) {
+                          await ctl.clearAndUnlock();
+                          await ref.read(authApiProvider).signOut();
+                        }
+                      },
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(top: Gs.s2),
+                  child: GsButton(
+                    label: t('logout'),
+                    kind: GsButtonKind.ghost,
+                    onPressed: () async {
+                      if (await askYes(context, t('confirmSignOut'), yes: t('logout'))) {
+                        await ctl.clearAndUnlock();
+                        await ref.read(authApiProvider).signOut();
+                      }
+                    },
+                  ),
+                ),
+              ]),
             ),
-            if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: Text(msg, key: const ValueKey('lockMsg'), style: TextStyle(color: tk.red))),
-            if (st.fails >= 2)
-              TextButton(
-                key: const ValueKey('lockReset'),
-                onPressed: () async {
-                  if (await askYes(context, t('lockResetAsk'), yes: t('lockResetYes'))) {
-                    await ctl.clearAndUnlock();
-                    await ref.read(authApiProvider).signOut();
-                  }
-                },
-                child: Text(t('lockReset')),
-              ),
-            TextButton(
-              onPressed: () async {
-                if (await askYes(context, t('confirmSignOut'), yes: t('logout'))) {
-                  await ctl.clearAndUnlock();
-                  await ref.read(authApiProvider).signOut();
-                }
-              },
-              child: Text(t('logout')),
-            ),
-          ]),
+          ),
         ),
       ),
     );
