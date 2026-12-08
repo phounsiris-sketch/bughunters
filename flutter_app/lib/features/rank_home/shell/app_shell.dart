@@ -123,9 +123,6 @@ class _Fab extends StatelessWidget {
   }
 }
 
-// Community zone header: #7c3aed to #db2777 (the avatar palette holds both). Core change wanted: GsGradients.community.
-final _communityGradient = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [kGsAvatarColors[4], kGsAvatarColors[6]]);
-
 class _AppHeader extends ConsumerWidget {
   const _AppHeader();
 
@@ -148,7 +145,7 @@ class _AppHeader extends ConsumerWidget {
     final zone = specForLocation(loc)?.publicZone ?? false;
     const titleStyle = TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: 0.5);
     return Container(
-      decoration: BoxDecoration(gradient: zone ? _communityGradient : GsGradients.brand(k)),
+      decoration: BoxDecoration(gradient: zone ? GsGradients.community : GsGradients.brand(k)),
       padding: EdgeInsets.fromLTRB(Gs.s4, MediaQuery.of(context).padding.top + 6, Gs.s4, 6),
       child: Row(children: [
         if (showBack) ...[

@@ -41,13 +41,14 @@ class SetupView extends StatelessWidget {
       body: Column(children: [
         // css `.ls-bar`: brand gradient, back chevron, title + subline
         GsHeader(
+          bar: true,
           title: editor ? t('lsPlayers') : t('lsTitle'),
           subtitle: sub,
           leading: GsPressable(
             key: const ValueKey('setupBack'),
             onTap: onBack,
             semanticLabel: t('back'),
-            child: const SizedBox(width: 32, height: 40, child: Center(child: GsIcon('back', size: 24, color: Colors.white))),
+            child: const SizedBox(width: 44, height: 44, child: Center(child: GsIcon('back', size: 24, color: Colors.white))),
           ),
         ),
         Expanded(

@@ -10,7 +10,7 @@ import 'gs_pressable.dart';
 /// css `.header`: brand gradient (135deg, primary to blue), white text, padding 12 16 (plus the status bar inset),
 /// title 18/700 +.5 spacing, optional `.header-sub` (12, opacity .85, margin-top 4), controls on the right (gap 8).
 class GsHeader extends StatelessWidget {
-  const GsHeader({super.key, required this.title, this.subtitle, this.leading, this.actions = const [], this.safeTop = true});
+  const GsHeader({super.key, required this.title, this.subtitle, this.leading, this.actions = const [], this.safeTop = true, this.bar = false});
 
   final String title;
   final String? subtitle;
@@ -18,16 +18,20 @@ class GsHeader extends StatelessWidget {
   final List<Widget> actions;
   final bool safeTop;
 
+  /// css `.ls-bar` (live screens): padding 10 x 8, gap 4, min-height 60 (+ status bar inset), 44 x 44 back button
+  final bool bar;
+
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final top = safeTop ? MediaQuery.of(context).padding.top : 0.0;
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(Gs.s4, Gs.s3 + top, Gs.s4, Gs.s3),
+      constraints: bar ? BoxConstraints(minHeight: 60 + top) : null,
+      padding: bar ? EdgeInsets.fromLTRB(8, 10 + top, 8, 10) : EdgeInsets.fromLTRB(Gs.s4, Gs.s3 + top, Gs.s4, Gs.s3),
       decoration: BoxDecoration(gradient: GsGradients.brand(t)),
       child: Row(children: [
-        if (leading != null) ...[leading!, const SizedBox(width: Gs.s2)],
+        if (leading != null) ...[leading!, SizedBox(width: bar ? 4 : Gs.s2)],
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.header.copyWith(color: Colors.white)),

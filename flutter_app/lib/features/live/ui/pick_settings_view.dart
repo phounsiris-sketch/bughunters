@@ -12,12 +12,13 @@ const _days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
 /// css `.ls-bar`: brand gradient, back chevron, title + subline (shared by pick and settings)
 Widget _bar(BuildContext context, {required String title, String? sub, required VoidCallback onBack, String? backLabel}) => GsHeader(
+      bar: true,
       title: title,
       subtitle: sub,
       leading: GsPressable(
         onTap: onBack,
         semanticLabel: backLabel,
-        child: const SizedBox(width: 32, height: 40, child: Center(child: GsIcon('back', size: 24, color: Colors.white))),
+        child: const SizedBox(width: 44, height: 44, child: Center(child: GsIcon('back', size: 24, color: Colors.white))),
       ),
     );
 

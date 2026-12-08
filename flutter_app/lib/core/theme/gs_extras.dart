@@ -29,4 +29,11 @@ class GsGradients {
         end: Alignment.bottomRight,
         colors: [t.primary, t.blue],
       );
+
+  /// css community zone header (`body.zone-public .header`): linear-gradient(135deg, #7c3aed, #db2777)
+  static const LinearGradient community = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF7C3AED), Color(0xFFDB2777)],
+  );
 }
