@@ -65,10 +65,7 @@ String fmtHours(num n) => numStr(n) + t('hShort');
 
 /// "2026-10-01" -> "1 Oct 2026"
 String fmtDate(String? iso) {
-  if (iso == null || iso.isEmpty) return '';
-  final d = DateTime.tryParse('${iso}T00:00:00');
-  if (d == null) return iso;
-  return '${d.day} ${monthShort(d.month - 1)} ${d.year}';
+  return gsFmtDate(iso);
 }
 
 /// Local calendar date of [now] as yyyy-mm-dd (js _todayIso)

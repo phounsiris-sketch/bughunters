@@ -35,7 +35,7 @@ class SetupView extends StatelessWidget {
             : g.saved > 0
                 ? (t('lsSamePlayers'), false)
                 : null;
-    final sub = editor ? t('lsPeScore', {'a': g.sa, 'b': g.sb}) : (g.test ? t('lsTestBadge') : '${s?.date ?? ''} · ${s?.courtName ?? ''}');
+    final sub = editor ? t('lsPeScore', {'a': g.sa, 'b': g.sb}) : (g.test ? t('lsTestBadge') : '${gsFmtDate(s?.date)} · ${s?.courtName ?? ''}');
     return Scaffold(
       backgroundColor: tk.bg,
       body: Column(children: [
@@ -69,7 +69,7 @@ class SetupView extends StatelessWidget {
                       child: Text(s?.courtName.isNotEmpty == true ? s!.courtName : '–', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: tk.text, fontSize: 14, fontWeight: FontWeight.w700)),
                     ),
                     const SizedBox(width: 8),
-                    Expanded(child: Text('${t('lsCurrentGame')} · ${s?.date ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: tk.textMuted, fontSize: 12))),
+                    Expanded(child: Text('${t('lsCurrentGame')} · ${gsFmtDate(s?.date)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: tk.textMuted, fontSize: 12))),
                     const SizedBox(width: 8),
                     Text(t('lsChange'), style: TextStyle(color: tk.accentText(Theme.of(context).brightness), fontSize: 13, fontWeight: FontWeight.w700)),
                   ]),

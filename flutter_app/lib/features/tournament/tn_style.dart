@@ -28,14 +28,7 @@ class TnColors {
 DateTime Function() tnNow = DateTime.now;
 
 /// "2026-12-05" to "5 Dec 2026" (js fmtDate)
-String tnFmtDate(String? iso) {
-  if (iso == null || iso.isEmpty) return '';
-  final d = DateTime.tryParse('${iso}T00:00:00');
-  if (d == null) return iso;
-  const en = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const la = ['ມັງກອນ', 'ກຸມພາ', 'ມີນາ', 'ເມສາ', 'ພຶດສະພາ', 'ມິຖຸນາ', 'ກໍລະກົດ', 'ສິງຫາ', 'ກັນຍາ', 'ຕຸລາ', 'ພະຈິກ', 'ທັນວາ'];
-  return '${d.day} ${(I18n.instance.isLao ? la : en)[d.month - 1]} ${d.year}';
-}
+String tnFmtDate(String? iso) => gsFmtDate(iso);
 
 
 

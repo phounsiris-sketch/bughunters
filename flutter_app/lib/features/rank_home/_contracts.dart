@@ -34,10 +34,7 @@ String weekdayShortOf(int wd, {String? lang}) => _la(lang) ? _wdLa[wd] : _wdEn[w
 
 /// js fmtDate: "2026-10-01" -> "1 Oct 2026"
 String fmtDateIso(String iso, {String? lang}) {
-  if (iso.isEmpty) return '';
-  final d = DateTime.tryParse('${iso}T00:00:00');
-  if (d == null) return iso;
-  return '${d.day} ${monthShortOf(d.month - 1, lang: lang)} ${d.year}';
+  return gsFmtDate(iso, lang: lang);
 }
 
 /// js fmtShort: 930000 -> "930K", 1250000 -> "1.25M" (symbol added by the caller)

@@ -216,7 +216,7 @@ class SettingsView extends StatelessWidget {
                           child: Row(children: [
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(s.date, style: TextStyle(color: tk.text, fontSize: 14, fontWeight: FontWeight.w700)),
+                                Text(gsFmtDate(s.date), style: TextStyle(color: tk.text, fontSize: 14, fontWeight: FontWeight.w700)),
                                 Text('${s.courtName} · ${s.players.length} ${t('playersWord')}', style: TextStyle(color: tk.textMuted, fontSize: 12)),
                               ]),
                             ),

@@ -19,6 +19,7 @@ export 'data/write_guard.dart';
 export 'data/write_ops.dart';
 export 'env/app_env.dart';
 export 'env/env_banner.dart';
+export 'i18n/dates.dart';
 export 'i18n/i18n.dart';
 export 'logic/elo.dart';
 export 'logic/js_compat.dart';

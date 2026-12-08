@@ -17,9 +17,7 @@ String monthShort(int m0) => _la ? _monthsLa[m0] : _monthsEn[m0].substring(0, 3)
 
 /// "2026-10-01" -> "1 Oct 2026" (js fmtDate)
 String fmtDate(String iso) {
-  if (iso.length < 10) return iso;
-  final p = iso.split('-').map(int.parse).toList();
-  return '${p[2]} ${monthShort(p[1] - 1)} ${p[0]}';
+  return gsFmtDate(iso);
 }
 
 /// "18:00 – 20:00"
