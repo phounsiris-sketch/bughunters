@@ -90,6 +90,7 @@ void main() {
           await t.tap(find.byKey(const ValueKey('delete_s1')));
           await t.pumpAndSettle();
         }));
+    testWidgets('bill edit form $mode', (t) => shot(t, 'bill_edit_form', mode, path: '/session/s2?tab=bill&edit=1'));
     testWidgets('session detail bill $mode', (t) => shot(t, 'session_detail_bill', mode, path: '/session/s1?tab=bill'));
   }
 }

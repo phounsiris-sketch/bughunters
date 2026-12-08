@@ -108,7 +108,7 @@ class _State extends ConsumerState<DashboardScreen> {
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           tilePadding: EdgeInsets.zero,
-          trailing: Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 16, color: k.textMuted)),
+          trailing: dropChevron(k.textMuted),
           title: Text(t('lbMore'), style: TextStyle(color: k.textSecondary)),
           children: [
             LeaderCard(keyName: 'lbNoShow', title: t('lbNoShow'), icon: 'noshow', rows: rankRows(l.noShow), fmt: (v) => '${v.toInt()}×', warn: true, onOpen: _openUser),

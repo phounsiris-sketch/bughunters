@@ -533,7 +533,7 @@ class PillSelect extends StatelessWidget {
           key: fieldKey,
           isExpanded: true,
           initialValue: value,
-          icon: Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 16, color: k.textSecondary)),
+          icon: dropChevron(k.textSecondary),
           borderRadius: BorderRadius.circular(Gs.rMenu),
           dropdownColor: k.card,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: k.textMuted, fontSize: Gs.tMd - 1),
@@ -545,6 +545,34 @@ class PillSelect extends StatelessWidget {
     );
   }
 }
+
+/// The down chevron of a select or a fold (the web chevron turned 90 degrees); hidden from screen readers
+Widget dropChevron(Color color) => ExcludeSemantics(child: Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 16, color: color)));
+
+/// A bare 36 px glyph button (minus / plus / close inside a row); [onTap] null = disabled
+class MiniIconButton extends StatelessWidget {
+  const MiniIconButton({super.key, required this.icon, required this.onTap, this.tooltip});
+  final String icon;
+  final VoidCallback? onTap;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    return Tooltip(
+      message: tooltip ?? '',
+      child: GsPressable(
+        onTap: onTap,
+        semanticLabel: tooltip ?? icon,
+        child: Opacity(opacity: onTap == null ? Gs.opDisabled : 1, child: SizedBox(width: 36, height: 36, child: Center(child: GsIcon(icon, size: 18, color: k.textSecondary)))),
+      ),
+    );
+  }
+}
+
+/// A button wrapped in a keyed box so tests and callers can find it
+Widget keyedBtn(String key, String label, VoidCallback? onTap, {GsButtonKind kind = GsButtonKind.primary, String? icon, bool expand = true}) =>
+    KeyedSubtree(key: ValueKey(key), child: GsButton(label: label, kind: kind, icon: icon, expand: expand, onPressed: onTap));
 
 /// A round 36 px icon button (css `.icon-btn`): edit = border, delete = red border
 class RoundIconButton extends StatelessWidget {

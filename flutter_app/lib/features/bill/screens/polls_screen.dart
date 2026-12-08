@@ -255,7 +255,7 @@ class PollCard extends ConsumerWidget {
                 ),
               ),
           ]),
-          Theme(data: Theme.of(context).copyWith(dividerColor: Colors.transparent), child: ExpansionTile(tilePadding: EdgeInsets.zero, trailing: Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 16, color: k.textMuted)), title: Text(t('pollWho'), style: TextStyle(fontSize: Gs.tSm, color: k.textSecondary)), children: [_WhoList(np: np, minPlayers: minPlayers)])),
+          Theme(data: Theme.of(context).copyWith(dividerColor: Colors.transparent), child: ExpansionTile(tilePadding: EdgeInsets.zero, trailing: dropChevron(k.textMuted), title: Text(t('pollWho'), style: TextStyle(fontSize: Gs.tSm, color: k.textSecondary)), children: [_WhoList(np: np, minPlayers: minPlayers)])),
         ] else
           Padding(padding: const EdgeInsets.only(top: Gs.s2), child: _WhoList(np: np, minPlayers: minPlayers)),
         // ---- confirm
@@ -276,7 +276,7 @@ class PollCard extends ConsumerWidget {
               key: ValueKey('manage_${p.id}'),
               tilePadding: const EdgeInsets.symmetric(horizontal: 8),
               childrenPadding: EdgeInsets.zero,
-              trailing: Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 16, color: k.textMuted)),
+              trailing: dropChevron(k.textMuted),
               title: Row(children: [GsIcon('settings', size: 18, color: k.textSecondary), const SizedBox(width: 10), Text(t('pollManage'), style: TextStyle(fontSize: Gs.tMd, fontWeight: FontWeight.w600, color: k.textSecondary))]),
               children: [
                 Align(

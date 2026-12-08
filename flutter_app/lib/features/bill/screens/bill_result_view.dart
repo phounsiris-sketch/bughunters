@@ -104,7 +104,7 @@ class BillResultView extends ConsumerWidget {
           key: ValueKey('howCalc_$editor'),
           initiallyExpanded: editor,
           tilePadding: EdgeInsets.zero,
-          trailing: Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 16, color: k.textMuted)),
+          trailing: dropChevron(k.textMuted),
           title: Row(children: [GsIcon('calc', size: 18, color: k.textSecondary), const SizedBox(width: 8), Text(t('howCalc'), style: TextStyle(color: k.textSecondary, fontWeight: FontWeight.w600))]),
           children: [
             _CostBreakdown(session: s, ledger: l, symbol: sym, nameOf: nm),
@@ -499,7 +499,7 @@ class _MessengerBox extends ConsumerWidget {
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           tilePadding: EdgeInsets.zero,
-          trailing: Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 16, color: k.textMuted)),
+          trailing: dropChevron(k.textMuted),
           title: Text(t('msgPreview'), style: TextStyle(fontSize: Gs.tSm, color: k.textSecondary)),
           children: [Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(Gs.rMd)), child: SelectableText(text, key: const ValueKey('messengerPreview'), style: const TextStyle(fontSize: 13, height: 1.35)))],
         ),

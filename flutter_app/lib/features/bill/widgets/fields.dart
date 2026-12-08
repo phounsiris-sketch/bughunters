@@ -32,7 +32,7 @@ class DateField extends StatelessWidget {
         key: fieldKey,
         child: FieldBox(
           leading: IconPlate('calendar', size: 28, color: k.shareGreen),
-          child: Text(value.isEmpty ? '' : _longDate(value), maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.input.copyWith(fontSize: Gs.tMd - 3, color: k.text)),
+          child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value.isEmpty ? '' : _longDate(value), maxLines: 1, style: GsText.input.copyWith(fontSize: Gs.tMd - 2, color: k.text))),
           onTap: () async {
         final now = DateTime.now();
         final cur = DateTime.tryParse('${value}T00:00:00') ?? now;
@@ -155,7 +155,7 @@ class CourtField extends ConsumerWidget {
       key: ValueKey('courtField_$selected'),
       isExpanded: true,
       initialValue: selected,
-      icon: Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 16, color: k.textSecondary)),
+      icon: dropChevron(k.textSecondary),
       dropdownColor: k.card,
       borderRadius: BorderRadius.circular(Gs.rMenu),
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: k.text, fontSize: Gs.tMd),
