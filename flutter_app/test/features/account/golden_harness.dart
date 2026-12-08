@@ -11,6 +11,7 @@ import 'package:godsmash/core/core.dart';
 import 'package:godsmash/core/theme/gs_theme.dart';
 import 'package:godsmash/core/ui/ui.dart';
 import 'package:godsmash/features/account/data/auth_api.dart';
+import 'package:godsmash/features/account/state/providers.dart' show myProfileProvider;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,6 +33,25 @@ class GoldenAuth implements AuthApi {
   @override
   Future<void> signOut() async {}
 }
+
+/// The mock world of the web reference screenshots: me, 5 players, one group where I am the owner
+final demoUsers = <UserDoc>[
+  UserDoc('u1', {'displayName': 'Me', 'email': 'me@example.com'}),
+  UserDoc('u2', {'displayName': 'John', 'email': 'john@example.com'}),
+  UserDoc('u3', {'displayName': 'Ton', 'email': 'ton@example.com'}),
+  UserDoc('u4', {'displayName': 'Mike', 'email': 'mike@example.com'}),
+];
+final demoMember = MemberDoc('g1_u1', {'gid': 'g1', 'uid': 'u1', 'role': 'owner', 'status': 'active'});
+final demoGroup = GroupDoc('g1', {'name': 'Godsmash Club', 'ownerId': 'u1'});
+
+List<Override> demoOverrides() => [
+      currentUidProvider.overrideWithValue('u1'),
+      usersProvider.overrideWith((ref) => Stream.value(demoUsers)),
+      myProfileProvider.overrideWith((ref) => Stream.value(demoUsers.first)),
+      myMembershipsProvider.overrideWith((ref) => Stream.value([demoMember])),
+      myGroupsProvider.overrideWith((ref) async => [demoGroup]),
+      groupMembersProvider.overrideWith((ref, gid) => Stream.value([demoMember, MemberDoc('g1_u2', {'gid': 'g1', 'uid': 'u2', 'role': 'member', 'status': 'active'})])),
+    ];
 
 Future<void> loadGoldenFonts() async {
   Future<void> load(String family, List<String> files) async {

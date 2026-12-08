@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/gs_text_util.dart';
 import '../../../core/ui/ui.dart';
 import '../state/providers.dart';
 
@@ -24,11 +25,11 @@ Future<String?> askText(BuildContext context, {required String title, String? hi
     context,
     builder: (ctx) => GsSheet(
       title: title,
-      child: GsInput(controller: c, hint: hint, keyboardType: keyboard, group: false),
       actions: [
         GsButton(label: yes ?? t('confirm'), onPressed: () => Navigator.pop(ctx, c.text.trim())),
         GsButton(label: t('cancel'), kind: GsButtonKind.ghost, onPressed: () => Navigator.pop(ctx)),
       ],
+      child: GsInput(controller: c, hint: hint, keyboardType: keyboard, group: false),
     ),
   );
 }
@@ -353,5 +354,208 @@ class NavCard extends StatelessWidget {
           ),
       ]),
     );
+  }
+}
+
+/// web `.settings-section`: a muted uppercase caption between cards (Lao: no uppercase, no spacing)
+class SettingsSection extends StatelessWidget {
+  const SettingsSection(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
+    final lao = hasLao(text);
+    final style = (lao ? GsText.lao(GsText.cardTitle) : GsText.cardTitle).copyWith(color: tk.textMuted, letterSpacing: lao ? 0 : .72);
+    return Padding(padding: const EdgeInsets.fromLTRB(4, 20, 4, 8), child: Text(lao ? text : text.toUpperCase(), style: style));
+  }
+}
+
+/// web `.tgl`: the 50 x 30 switch (--border track, --primary when on, white knob)
+class Toggle extends StatelessWidget {
+  const Toggle({super.key, required this.value, required this.onChanged});
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  @override
+  Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
+    return Semantics(
+      toggled: value,
+      enabled: onChanged != null,
+      child: GsPressable(
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        child: Opacity(
+          opacity: onChanged == null ? .45 : 1,
+          child: AnimatedContainer(
+            duration: Gs.dur,
+            width: 50,
+            height: 30,
+            decoration: BoxDecoration(color: value ? tk.primary : tk.border, borderRadius: BorderRadius.circular(15)),
+            child: AnimatedAlign(
+              duration: Gs.dur,
+              curve: Gs.easeOut,
+              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+              child: Container(
+                margin: const EdgeInsets.all(3),
+                width: 24,
+                height: 24,
+                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x4D000000), blurRadius: 3, offset: Offset(0, 1))]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A toggle row: title, hint, switch (web `.nav-row` + `.tgl`, or `.look-anim` when [boxed])
+class ToggleRow extends StatelessWidget {
+  const ToggleRow({super.key, required this.title, required this.value, required this.onChanged, this.hint, this.icon, this.boxed = false, this.toggleKey});
+  final String title;
+  final String? hint;
+  final String? icon;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final bool boxed;
+  final Key? toggleKey;
+  @override
+  Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
+    final row = Row(children: [
+      if (icon != null) ...[
+        Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: tk.chipBg, borderRadius: BorderRadius.circular(Gs.rMd)), child: GsIcon(icon!, size: 22, color: tk.accent)),
+        const SizedBox(width: Gs.s3),
+      ],
+      Expanded(
+        child: Opacity(
+          opacity: boxed && onChanged == null ? .6 : 1,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: GsText.body.copyWith(fontWeight: FontWeight.w600, color: tk.text)),
+            if (hint != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(hint!, style: GsText.small.copyWith(color: boxed ? tk.textSecondary : tk.textMuted))),
+          ]),
+        ),
+      ),
+      const SizedBox(width: Gs.s3),
+      Toggle(key: toggleKey, value: value, onChanged: onChanged),
+    ]);
+    if (boxed) {
+      return Container(
+        margin: const EdgeInsets.only(top: Gs.groupGap),
+        padding: const EdgeInsets.symmetric(horizontal: Gs.s3, vertical: 10),
+        decoration: BoxDecoration(color: tk.chipBg, borderRadius: BorderRadius.circular(Gs.rMenu)),
+        child: row,
+      );
+    }
+    return Padding(padding: const EdgeInsets.symmetric(vertical: 11), child: row);
+  }
+}
+
+/// web `.set-fold`: a card whose summary row (icon, title, current value, chevron) opens its body
+class SetFold extends StatefulWidget {
+  const SetFold({super.key, required this.title, required this.value, required this.icon, required this.child, this.open = false});
+  final String title;
+  final String value;
+  final String icon;
+  final Widget child;
+  final bool open;
+  @override
+  State<SetFold> createState() => _SetFoldState();
+}
+
+class _SetFoldState extends State<SetFold> {
+  late bool _open = widget.open;
+  @override
+  Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
+    return GsCard(
+      padding: EdgeInsets.zero,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        GsPressable(
+          onTap: () => setState(() => _open = !_open),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Gs.s4, vertical: 14),
+              child: Row(children: [
+                GsIcon(widget.icon, size: 20, color: tk.text),
+                const SizedBox(width: 10),
+                Expanded(child: Text(widget.title, style: GsText.btn.copyWith(color: tk.text))),
+                Flexible(child: Text(widget.value, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: TextStyle(fontSize: 13, color: tk.textMuted))),
+                const SizedBox(width: 10),
+                AnimatedRotation(turns: _open ? .25 : 0, duration: Gs.dur, child: GsIcon('chevron', size: 18, color: tk.textDim)),
+              ]),
+            ),
+          ),
+        ),
+        if (_open) Padding(padding: const EdgeInsets.fromLTRB(Gs.s4, 0, Gs.s4, Gs.s4), child: widget.child),
+      ]),
+    );
+  }
+}
+
+/// web `.palette-opt`: a swatch strip (4 colours) and the name; the active one has the primary-light border and a check
+class PaletteOption extends StatelessWidget {
+  const PaletteOption({super.key, required this.name, required this.colors, required this.active, required this.onTap});
+  final String name;
+  final List<Color> colors;
+  final bool active;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
+    return GsPressable(
+      onTap: onTap,
+      semanticLabel: name,
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: tk.surface,
+          borderRadius: BorderRadius.circular(Gs.rMd),
+          border: Border.all(color: active ? tk.primaryLight : tk.border, width: Gs.bwStrong),
+          boxShadow: active ? [BoxShadow(color: tk.accent.withValues(alpha: .25), spreadRadius: 2)] : null,
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(7),
+            child: SizedBox(
+              height: 24,
+              child: Stack(fit: StackFit.expand, children: [
+                Row(children: [for (final c in colors) Expanded(child: ColoredBox(color: c, child: const SizedBox.expand()))]),
+                if (active) ColoredBox(color: const Color(0x59000000), child: Center(child: GsIcon('check', size: 14, color: Colors.white))),
+              ]),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(name, textAlign: TextAlign.center, style: GsText.small.copyWith(fontWeight: FontWeight.w600, height: 1.25, color: tk.text)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A grid of [cols] equal columns with [gap] spacing (css grid-template-columns: repeat(n, minmax(0, 1fr)))
+class EvenGrid extends StatelessWidget {
+  const EvenGrid({super.key, required this.cols, required this.children, this.gap = 6});
+  final int cols;
+  final double gap;
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < children.length; i += cols) {
+      final slice = children.sublist(i, i + cols > children.length ? children.length : i + cols);
+      rows.add(Padding(
+        padding: EdgeInsets.only(top: i == 0 ? 0 : gap),
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (var j = 0; j < cols; j++) ...[
+              if (j > 0) SizedBox(width: gap),
+              Expanded(child: j < slice.length ? slice[j] : const SizedBox.shrink()),
+            ],
+          ]),
+        ),
+      ));
+    }
+    return Column(children: rows);
   }
 }
