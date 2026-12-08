@@ -51,7 +51,7 @@ class GsListRow extends StatelessWidget {
         height: 40,
         alignment: Alignment.center,
         decoration: BoxDecoration(color: t.chipBg, borderRadius: BorderRadius.circular(Gs.rMd)),
-        child: GsIcon.auto(icon!, size: 22, color: t.accent),
+        child: GsIcon(icon!, size: 22, color: t.accent), // web nav-row-ico: a flat tinted tile, not an icon-style plate
       );
     }
     final row = Row(children: [

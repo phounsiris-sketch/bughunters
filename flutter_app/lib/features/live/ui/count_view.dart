@@ -465,10 +465,10 @@ class _MidBar extends StatelessWidget {
       if (multi) label.write(' · ${boLabel(g.bo)} (${g.swA}–${g.swB})');
     }
     return LsMidRow(children: [
-      LsMidButton(key: const ValueKey('undoBtn'), tooltip: t('lsUndo'), onPressed: engine.undo, child: const GsIcon('history', size: 22)),
+      LsMidButton(key: const ValueKey('undoBtn'), tooltip: t('lsUndo'), onPressed: engine.undo, child: const GsIcon('history', size: 22, color: Colors.white)),
       LsPill(label.toString(), textKey: const ValueKey('pill')),
       LsMidButton(key: const ValueKey('swapBtn'), tooltip: t('lsSwap'), size: 56, ring: true, on: engine.swapped, onPressed: () => engine.swapSides(), child: const LsSwapIcon()),
-      LsMidButton(key: const ValueKey('menuBtn'), tooltip: t('lsMenu'), onPressed: () => engine.menu(true), child: const GsIcon('settings', size: 22)),
+      LsMidButton(key: const ValueKey('menuBtn'), tooltip: t('lsMenu'), onPressed: () => engine.menu(true), child: const GsIcon('settings', size: 22, bold: true, color: Colors.white)),
     ]);
   }
 }

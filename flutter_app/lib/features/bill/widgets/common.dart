@@ -348,7 +348,7 @@ class IconPlate extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) => GsIcon.auto(name, size: (size / 1.7).roundToDouble(), color: color);
+  Widget build(BuildContext context) => GsIcon.auto(name, size: (size * .47).roundToDouble(), color: color);
 }
 
 /// css `.form-label` above a field (13/600 --text-secondary, margin-bottom 6)
