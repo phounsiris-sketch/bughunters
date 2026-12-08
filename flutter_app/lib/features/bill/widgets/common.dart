@@ -311,9 +311,12 @@ class BillCard extends StatelessWidget {
 
 /// The small rounded icon plate beside a card title (web `.ico-bx`): brand-tinted square, white glyph
 class IconPlate extends StatelessWidget {
-  const IconPlate(this.name, {super.key, this.size = 32});
+  const IconPlate(this.name, {super.key, this.size = 32, this.color});
   final String name;
   final double size;
+
+  /// null = the brand teal; else a gradient of this colour (calendar green, clock red ...)
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -322,8 +325,72 @@ class IconPlate extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [k.primaryLight, k.primary]), borderRadius: BorderRadius.circular(size * .3)),
+      decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: color == null ? [k.primaryLight, k.primary] : [Color.lerp(color, Colors.white, .22)!, color!]), borderRadius: BorderRadius.circular(size * .3)),
       child: GsIcon(name, size: size * .56, color: Colors.white),
+    );
+  }
+}
+
+/// css `.form-label` above a field (13/600 --text-secondary, margin-bottom 6)
+class FieldLabel extends StatelessWidget {
+  const FieldLabel(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.formLabel.copyWith(color: AppTokens.of(context).textSecondary)));
+}
+
+/// css `.form-input` box (r10, --input-bg, 1px --control-border) with an optional leading icon plate; tap = [onTap]
+class FieldBox extends StatelessWidget {
+  const FieldBox({super.key, required this.child, this.leading, this.onTap});
+  final Widget child;
+  final Widget? leading;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    final box = Container(
+      constraints: const BoxConstraints(minHeight: 46),
+      padding: EdgeInsets.fromLTRB(leading == null ? Gs.s3 : 10, 6, Gs.s3, 6),
+      decoration: BoxDecoration(color: k.inputBg, borderRadius: BorderRadius.circular(Gs.rInput), border: Border.all(color: k.controlBorder, width: Gs.bw)),
+      child: Row(children: [if (leading != null) ...[leading!, const SizedBox(width: 10)], Expanded(child: child)]),
+    );
+    return onTap == null ? box : GsPressable(onTap: onTap, scale: 1, child: box);
+  }
+}
+
+/// css `.seg` with optional wrapping: a --surface track (r12, 1px border, padding 4) of options that grow to fill a
+/// row and wrap to the next; the active one is solid primary. Each option may carry a key (tests, tooltips).
+class SegWrap<T> extends StatelessWidget {
+  const SegWrap({super.key, required this.options, required this.value, required this.onChanged});
+
+  /// (value, label, key)
+  final List<(T, String, Key?)> options;
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: k.border, width: Gs.bw)),
+      child: Wrap(alignment: WrapAlignment.spaceEvenly, runSpacing: 4, spacing: 4, children: [
+        for (final o in options)
+          GsPressable(
+            key: o.$3,
+            onTap: () => onChanged(o.$1),
+            semanticLabel: o.$2,
+            child: AnimatedContainer(
+              duration: Gs.dur,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(color: o.$1 == value ? k.primary : Colors.transparent, borderRadius: BorderRadius.circular(Gs.rSeg)),
+              child: Text(o.$2, style: GsText.seg.copyWith(fontSize: Gs.tMd - 2, color: o.$1 == value ? Colors.white : k.textSecondary)),
+            ),
+          ),
+      ]),
     );
   }
 }

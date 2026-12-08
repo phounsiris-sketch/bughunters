@@ -1,12 +1,19 @@
 // Form fields shared by the poll and session forms (date, time, court, duration, play mode, repeat, player picker).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../_contracts.dart';
 import '../logic/format.dart';
 import '../state/bill_providers.dart';
 import 'common.dart';
+
+/// "Tue, 8 Dec 2026"
+String _longDate(String iso) {
+  final d = DateTime.tryParse('${iso}T00:00:00');
+  return d == null ? fmtDate(iso) : '${weekdayShort(d.weekday % 7)}, ${fmtDate(iso)}';
+}
 
 /// Tap to pick a date (an in-app picker). [value] and the result are yyyy-mm-dd.
 class DateField extends StatelessWidget {
@@ -18,16 +25,23 @@ class DateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      key: fieldKey,
-      onTap: () async {
+    final k = AppTokens.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      FieldLabel(label),
+      KeyedSubtree(
+        key: fieldKey,
+        child: FieldBox(
+          leading: IconPlate('calendar', size: 28, color: k.shareGreen),
+          child: Text(value.isEmpty ? '' : _longDate(value), maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.input.copyWith(fontSize: Gs.tMd - 3, color: k.text)),
+          onTap: () async {
         final now = DateTime.now();
         final cur = DateTime.tryParse('${value}T00:00:00') ?? now;
         final d = await showDatePicker(context: context, initialDate: cur, firstDate: DateTime(now.year - 2), lastDate: DateTime(now.year + 3));
         if (d != null) onChanged(todayIso(d));
-      },
-      child: InputDecorator(decoration: InputDecoration(labelText: label, suffixIcon: const Icon(Icons.calendar_today_outlined, size: 18)), child: Text(fmtDate(value))),
-    );
+          },
+        ),
+      ),
+    ]);
   }
 }
 
@@ -40,16 +54,23 @@ class TimeField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      key: fieldKey,
-      onTap: () async {
+    final k = AppTokens.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      FieldLabel(label),
+      KeyedSubtree(
+        key: fieldKey,
+        child: FieldBox(
+          leading: IconPlate('clock', size: 30, color: k.red),
+          child: Text(value.isEmpty ? '--:--' : value, style: GsText.input.copyWith(fontSize: Gs.tMd, color: k.text)),
+          onTap: () async {
         final p = value.split(':');
         final init = TimeOfDay(hour: int.tryParse(p.first) ?? 18, minute: p.length > 1 ? int.tryParse(p[1]) ?? 0 : 0);
         final r = await showTimePicker(context: context, initialTime: init, builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: true), child: w!));
         if (r != null) onChanged('${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}');
-      },
-      child: InputDecorator(decoration: InputDecoration(labelText: label, suffixIcon: const Icon(Icons.schedule, size: 18)), child: Text(value.isEmpty ? '--:--' : value)),
-    );
+          },
+        ),
+      ),
+    ]);
   }
 }
 
@@ -62,14 +83,22 @@ class DurationField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InputDecorator(
-      decoration: InputDecoration(labelText: '${t('duration')} (h)'),
-      child: Row(children: [
-        IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.remove), tooltip: '-0.5', onPressed: value > 0.5 ? () => onChanged(value - 0.5) : null),
-        Expanded(child: Text(numStr(value), textAlign: TextAlign.center, key: const ValueKey('durationValue'))),
-        IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.add), tooltip: '+0.5', onPressed: value < max ? () => onChanged(value + 0.5) : null),
-      ]),
-    );
+    final k = AppTokens.of(context);
+    Widget btn(String icon, String tip, VoidCallback? onTap) => GsPressable(
+          onTap: onTap,
+          semanticLabel: tip,
+          child: Opacity(opacity: onTap == null ? Gs.opDisabled : 1, child: SizedBox(width: 30, height: 34, child: Center(child: GsIcon(icon, size: 16, color: k.textSecondary)))),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      FieldLabel('${t('duration')} (h)'),
+      FieldBox(
+        child: Row(children: [
+          btn('minus', '-0.5', value > 0.5 ? () => onChanged(value - 0.5) : null),
+          Expanded(child: Text(numStr(value), textAlign: TextAlign.center, key: const ValueKey('durationValue'), style: GsText.input.copyWith(fontSize: Gs.tMd, color: k.text))),
+          btn('plus', '+0.5', value < max ? () => onChanged(value + 0.5) : null),
+        ]),
+      ),
+    ]);
   }
 }
 
@@ -88,11 +117,18 @@ class CourtField extends ConsumerWidget {
     final custom = ref.watch(courtPickerBuilderProvider);
     if (custom != null) return custom(context, courts, value, onChanged);
     final selected = courts.any((c) => c.id == value) ? value : null;
-    return DropdownButtonFormField<String>(
+    final k = AppTokens.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      FieldLabel(t('court')),
+      DropdownButtonFormField<String>(
       key: ValueKey('courtField_$selected'),
       isExpanded: true,
       initialValue: selected,
-      decoration: InputDecoration(labelText: t('court')),
+      icon: Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 16, color: k.textSecondary)),
+      dropdownColor: k.card,
+      borderRadius: BorderRadius.circular(Gs.rMenu),
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: k.text, fontSize: Gs.tMd),
+      decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: Gs.s3, vertical: 13)),
       items: [
         for (final c in courts)
           DropdownMenuItem(
@@ -106,7 +142,8 @@ class CourtField extends ConsumerWidget {
       onChanged: (v) {
         if (v != null) onChanged(v);
       },
-    );
+    ),
+    ]);
   }
 }
 
@@ -122,29 +159,27 @@ class DayStrip extends StatelessWidget {
     final base = DateTime.now();
     final days = [for (var i = 0; i < 7; i++) todayIso(base.add(Duration(days: i)))];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(children: [
-          for (final iso in days)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: InkWell(
-                key: ValueKey('day_$iso'),
-                borderRadius: BorderRadius.circular(Gs.rMd),
-                onTap: () => onPick(iso),
-                child: Container(
-                  width: 52,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(color: iso == selected ? k.primary : k.chipBg, borderRadius: BorderRadius.circular(Gs.rMd)),
-                  child: Column(children: [
-                    Text(weekdayShort(DateTime.parse('${iso}T00:00:00').weekday % 7), style: TextStyle(fontSize: 11, color: iso == selected ? Colors.white70 : k.textMuted)),
-                    Text('${DateTime.parse('${iso}T00:00:00').day}', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: iso == selected ? Colors.white : k.text)),
-                  ]),
-                ),
+      Row(children: [
+        for (final iso in days) ...[
+          if (iso != days.first) const SizedBox(width: 6),
+          Expanded(
+            child: GsPressable(
+              key: ValueKey('day_$iso'),
+              onTap: () => onPick(iso),
+              child: AnimatedContainer(
+                duration: Gs.dur,
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(color: iso == selected ? k.primary : Colors.transparent, borderRadius: BorderRadius.circular(Gs.rMenu), border: Border.all(color: iso == selected ? k.primary : k.border, width: Gs.bw)),
+                child: Column(children: [
+                  Text(weekdayShort(DateTime.parse('${iso}T00:00:00').weekday % 7), style: TextStyle(fontSize: Gs.tSm, fontWeight: FontWeight.w500, color: iso == selected ? Colors.white : k.textMuted)),
+                  const SizedBox(height: 2),
+                  Text('${DateTime.parse('${iso}T00:00:00').day}', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20, color: iso == selected ? Colors.white : k.text)),
+                ]),
               ),
             ),
-        ]),
-      ),
+          ),
+        ],
+      ]),
       if (!days.contains(selected) && selected.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(fmtDate(selected), style: TextStyle(fontSize: Gs.tXs, color: k.textMuted))),
     ]);
   }
@@ -163,19 +198,20 @@ class PlayModeFields extends StatelessWidget {
     final k = AppTokens.of(context);
     return BillCard(
       title: t('playMode'),
-      icon: Icons.emoji_events_outlined,
+      icon: 'scoreboard',
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final m in const ['fun', 'exercise', 'competition'])
-            ChoiceChip(key: ValueKey('mode_$m'), label: Text(t('mode_$m')), selected: mode == m, onSelected: (_) => onMode(m)),
-        ]),
-        Padding(padding: const EdgeInsets.only(top: 6, bottom: 10), child: Text(t('modeHint_${mode.isEmpty ? 'competition' : mode}'), style: TextStyle(fontSize: Gs.tXs, color: k.textMuted))),
-        Text(t('gameType'), style: TextStyle(fontSize: Gs.tXs, color: k.textSecondary)),
-        const SizedBox(height: 6),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final g in const ['md', 'wd', 'xd', 'singles', 'any'])
-            ChoiceChip(key: ValueKey('gameType_$g'), label: Text(t('gameType_$g')), selected: gameType == g, onSelected: (_) => onGameType(g)),
-        ]),
+        SegWrap<String>(
+          options: [for (final m in const ['fun', 'exercise', 'competition']) (m, t('mode_$m'), ValueKey('mode_$m'))],
+          value: mode,
+          onChanged: onMode,
+        ),
+        Padding(padding: const EdgeInsets.only(top: 6, bottom: 10), child: Text(t('modeHint_${mode.isEmpty ? 'competition' : mode}'), style: TextStyle(fontSize: Gs.tSm, color: k.textMuted))),
+        FieldLabel(t('gameType')),
+        SegWrap<String>(
+          options: [for (final g in const ['md', 'wd', 'xd', 'singles', 'any']) (g, t('gameType_$g'), ValueKey('gameType_$g'))],
+          value: gameType,
+          onChanged: onGameType,
+        ),
       ]),
     );
   }
@@ -194,19 +230,37 @@ class RepeatField extends StatelessWidget {
     final weekly = repeat == 'weekly';
     return BillCard(
       title: t('repeatLabel'),
-      icon: Icons.repeat,
+      icon: 'history',
       child: Column(children: [
         SegRow<String>(options: [('none', t('repeatNone')), ('weekly', t('repeatWeekly'))], value: repeat, onChanged: onRepeat),
         if (weekly)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              IconButton(key: const ValueKey('repeatMinus'), icon: const Icon(Icons.remove), onPressed: repeatN > 2 ? () => onN(repeatN - 1) : null),
-              Text(t('repeatTimes', {'n': repeatN}), key: const ValueKey('repeatTimes'), style: const TextStyle(fontWeight: FontWeight.w700)),
-              IconButton(key: const ValueKey('repeatPlus'), icon: const Icon(Icons.add), onPressed: repeatN < 12 ? () => onN(repeatN + 1) : null),
+              KeyedSubtree(key: const ValueKey('repeatMinus'), child: _RoundBtn('minus', repeatN > 2 ? () => onN(repeatN - 1) : null)),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: Gs.s4), child: Text(t('repeatTimes', {'n': repeatN}), key: const ValueKey('repeatTimes'), style: GsText.stepperNum.copyWith(fontSize: Gs.tMd, color: AppTokens.of(context).text))),
+              KeyedSubtree(key: const ValueKey('repeatPlus'), child: _RoundBtn('plus', repeatN < 12 ? () => onN(repeatN + 1) : null)),
             ]),
           ),
       ]),
+    );
+  }
+}
+
+class _RoundBtn extends StatelessWidget {
+  const _RoundBtn(this.icon, this.onTap);
+  final String icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    return GsPressable(
+      onTap: onTap,
+      child: Opacity(
+        opacity: onTap == null ? Gs.opDisabled : 1,
+        child: Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: k.chipBg, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: k.border, width: Gs.bw)), child: GsIcon(icon, size: 18, color: k.text)),
+      ),
     );
   }
 }

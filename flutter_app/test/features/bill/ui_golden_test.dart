@@ -40,12 +40,13 @@ void main() {
   setUpAll(_loadFonts);
   final themes = {'light': GsTheme.build(AppPalettes.mint, dark: false), 'dark': GsTheme.build(AppPalettes.navy, dark: true)};
 
-  Future<void> shot(WidgetTester tester, String name, String mode, {required String path, List<SessionDoc>? sessions}) async {
+  Future<void> shot(WidgetTester tester, String name, String mode, {required String path, List<SessionDoc>? sessions, Future<void> Function(WidgetTester)? before}) async {
     tester.view.physicalSize = const Size(780, 1688);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     final h = BillHarness(users: _users, sessions: sessions ?? _sessions());
     await h.pump(tester, const SizedBox(), initial: path, theme: themes[mode]);
+    if (before != null) await before(tester);
     if (Platform.isMacOS) {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${name}_$mode.png'));
     }
@@ -54,6 +55,13 @@ void main() {
   for (final mode in ['light', 'dark']) {
     testWidgets('sessions list $mode', (t) => shot(t, 'sessions_list', mode, path: '/sessions'));
     testWidgets('session detail games $mode', (t) => shot(t, 'session_detail_games', mode, path: '/session/s2'));
+    testWidgets('session create step 1 $mode', (t) => shot(t, 'session_create', mode, path: '/session-create'));
+    testWidgets('session create step 2 $mode', (t) async {
+      await shot(t, 'session_create_step2', mode, path: '/session-create', before: (t) async {
+        await t.tap(find.byKey(const ValueKey('wizNext')));
+        await t.pumpAndSettle();
+      });
+    });
     testWidgets('session detail bill $mode', (t) => shot(t, 'session_detail_bill', mode, path: '/session/s1?tab=bill'));
   }
 }
