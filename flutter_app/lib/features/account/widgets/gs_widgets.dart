@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../data/account_service.dart' show AccountWriteRefused;
 import '../state/providers.dart';
 
 const List<Color> avatarColors = [
@@ -36,11 +37,16 @@ void gsToast(BuildContext context, String msg) {
   m?.showSnackBar(SnackBar(content: Text(msg), duration: const Duration(seconds: 3)));
 }
 
+/// A string that may not be in the i18n files yet (TEMP until P0 adds the fl_ key): uses the key when it exists.
+String xt(String key, String en, String la) => I18n.instance.has(key) ? t(key) : (I18n.instance.lang == 'la' ? la : en);
+
 /// js _permError: a readable text for a failed write
 String permError(Object e) {
   final s = e.toString();
-  if (s.contains('permission-denied')) return t('permissionDenied');
-  if (e is LiveWriteBlocked) return t('fl_liveReadOnly');
+  if (s.contains('permission-denied')) return xt('permissionDenied', 'You do not have permission for this.', 'ທ່ານບໍ່ມີສິດເຮັດສິ່ງນີ້');
+  if (e is LiveWriteBlocked || e is AccountWriteRefused) {
+    return xt('fl_liveReadOnly', 'This build only reads the live data and cannot save.', 'ສະບັບນີ້ອ່ານຂໍ້ມູນຈິງໄດ້ຢ່າງດຽວ ບັນທຶກບໍ່ໄດ້');
+  }
   return s.replaceFirst('Exception: ', '');
 }
 
