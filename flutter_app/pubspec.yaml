@@ -17,6 +17,16 @@ dependencies:
   # P0 core: router and local preferences (lower bound only: the newest release that fits the SDK is taken)
   go_router: ">=14.0.0"
   shared_preferences: ">=2.2.0"
+  image: ^4.13.1
+  image_picker: ^1.2.4
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
+  geolocator: ^14.1.2
+  url_launcher: ^6.3.3
+  http: ^1.6.0
+  firebase_messaging: ^17.1.0
+  flutter_local_notifications: ^23.0.4
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:
