@@ -4,6 +4,8 @@ import 'package:godsmash/features/rank_home/logic/stat_match.dart';
 import 'package:godsmash/features/rank_home/logic/stats_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:godsmash/features/rank_home/screens/stats_screen.dart';
+
 import 'harness.dart';
 
 const names = {'me': 'Me', 'ton': 'Ton', 'al': 'Al', 'bo': 'Bo', 'cy': 'Cy'};
@@ -60,11 +62,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('seeAll-pairs')), findsOneWidget);
     expect(find.textContaining('· · ·'), findsWidgets);
-    final before = find.descendant(of: find.byKey(const ValueKey('pairRank')), matching: find.byType(InkWell)).evaluate().length;
+    final before = find.descendant(of: find.byKey(const ValueKey('pairRank')), matching: find.byType(RankRow)).evaluate().length;
     await tester.ensureVisible(find.byKey(const ValueKey('seeAll-pairs')));
     await tester.tap(find.byKey(const ValueKey('seeAll-pairs')));
     await tester.pumpAndSettle();
-    final after = find.descendant(of: find.byKey(const ValueKey('pairRank')), matching: find.byType(InkWell)).evaluate().length;
+    final after = find.descendant(of: find.byKey(const ValueKey('pairRank')), matching: find.byType(RankRow)).evaluate().length;
     expect(after, greaterThan(before));
     expect(find.text(t('seeLess')), findsWidgets);
   });

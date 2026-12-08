@@ -6,7 +6,6 @@ import '../../core/core.dart';
 import '../../core/ui/ui.dart';
 import 'logic/poll_util.dart';
 import 'state/providers.dart';
-import 'widgets/rh_widgets.dart';
 
 /// js homeAddScore: add a score to my most recent running session. Returns false when there is none.
 bool homeAddScore(BuildContext context, WidgetRef ref) {
@@ -37,56 +36,57 @@ void openLiveScore(BuildContext context, WidgetRef ref, [String? sid]) {
   context.push(Routes.livePath(id));
 }
 
-/// js showCreateSheet: what do you want to start?
+/// js showCreateSheet: what do you want to start? (css .modal-card: centred, radius 20, card fill, title 22/700, Cancel)
 Future<void> showCreateSheet(BuildContext context, WidgetRef ref) {
-  return showRhSheet<void>(
-    context,
-    title: context.t('homeCreate'),
-    full: false,
+  return showDialog<void>(
+    context: context,
+    useRootNavigator: true,
+    barrierColor: const Color(0x80000000),
     builder: (ctx) {
       final k = AppTokens.of(ctx);
-      Widget big(String ic, String label, String sub, Color c, VoidCallback go) => Expanded(
-            child: GsCard(
-              margin: EdgeInsets.zero,
-              onTap: () {
-                Navigator.of(ctx).pop();
-                go();
-              },
-              child: Column(children: [
-                Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: c.withValues(alpha: 0.18)), child: GsIcon(ic, size: 26, color: c)),
-                const SizedBox(height: Gs.s2),
-                Text(label, style: GsText.bodyMedium.copyWith(color: k.text, fontWeight: FontWeight.w700)),
-                Text(sub, textAlign: TextAlign.center, style: GsText.small.copyWith(color: k.textMuted)),
+      void run(VoidCallback go) {
+        Navigator.of(ctx).pop();
+        go();
+      }
+
+      Widget tile(Widget lead, String label, String? sub, VoidCallback go, {Key? key}) => GsPressable(
+            key: key,
+            onTap: () => run(go),
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: Gs.s3, vertical: sub == null ? Gs.s3 : Gs.s4),
+              decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(Gs.rMenu), border: Border.all(color: k.border, width: Gs.bw)),
+              child: sub == null
+                  ? Row(children: [lead, const SizedBox(width: Gs.s3), Expanded(child: Text(label, style: GsText.bodyMedium.copyWith(color: k.text, fontWeight: FontWeight.w600, fontSize: 14)))])
+                  : Column(children: [lead, const SizedBox(height: Gs.s2), Text(label, style: GsText.bodyMedium.copyWith(color: k.text, fontWeight: FontWeight.w700, fontSize: 13)), const SizedBox(height: 2), Text(sub, textAlign: TextAlign.center, style: GsText.small.copyWith(color: k.textMuted))]),
+            ),
+          );
+      Widget plate(String ic, Color c, double size) => Container(width: size, height: size, alignment: Alignment.center, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(size * .3)), child: GsIcon(ic, size: size * .5, color: Colors.white));
+      return Dialog(
+        backgroundColor: k.card,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Gs.rModal), side: BorderSide(color: k.border, width: Gs.bw)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Padding(
+            padding: const EdgeInsets.all(Gs.s5),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Padding(padding: const EdgeInsets.only(bottom: Gs.s4), child: Text(ctx.t('homeCreate'), style: GsText.modalTitle.copyWith(color: k.text))),
+              IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(child: tile(plate('vote', k.blue, 52), ctx.t('homeVote'), ctx.t('csVoteSub'), () => context.push('/poll-create'), key: const ValueKey('createVote'))),
+                const SizedBox(width: Gs.s3),
+                Expanded(child: tile(plate('shuttle', k.primary, 52), ctx.t('homeShortPlay'), ctx.t('csGameSub'), () => context.push('/session-create'), key: const ValueKey('createPlay'))),
+              ])),
+              const SizedBox(height: Gs.s3),
+              Row(children: [
+                Expanded(child: tile(plate('plus', k.primary, 36), ctx.t('homeAddScore'), null, () => homeAddScore(context, ref), key: const ValueKey('createScore'))),
+                const SizedBox(width: Gs.s3),
+                Expanded(child: tile(plate('scoreboard', k.orange, 36), ctx.t('lsTitle'), null, () => openLiveScore(context, ref), key: const ValueKey('createLive'))),
               ]),
-            ),
-          );
-      Widget row(String ic, String label, Color c, VoidCallback go) => Expanded(
-            child: GsCard(
-              margin: EdgeInsets.zero,
-              radius: Gs.rMenu,
-              padding: const EdgeInsets.all(Gs.s3),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                go();
-              },
-              child: Row(children: [GsIcon(ic, size: 24, color: c), const SizedBox(width: Gs.s2), Expanded(child: Text(label, style: GsText.bodyMedium.copyWith(color: k.text, fontWeight: FontWeight.w600)))]),
-            ),
-          );
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(18, 4, 18, 20),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Row(children: [
-            big('vote', ctx.t('homeVote'), ctx.t('csVoteSub'), k.blue, () => context.push('/poll-create')),
-            const SizedBox(width: 10),
-            big('shuttle', ctx.t('homeShortPlay'), ctx.t('csGameSub'), k.primary, () => context.push('/session-create')),
-          ]),
-          const SizedBox(height: 10),
-          Row(children: [
-            row('plus', ctx.t('homeAddScore'), k.orange, () => homeAddScore(context, ref)),
-            const SizedBox(width: 10),
-            row('scoreboard', ctx.t('lsTitle'), k.accent, () => openLiveScore(context, ref)),
-          ]),
-        ]),
+              const SizedBox(height: Gs.s4),
+              GsButton(kind: GsButtonKind.ghost, label: ctx.t('cancel'), onPressed: () => Navigator.of(ctx).pop()),
+            ]),
+          ),
+        ),
       );
     },
   );

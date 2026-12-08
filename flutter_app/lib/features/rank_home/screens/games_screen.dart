@@ -19,7 +19,6 @@ class GamesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final k = AppTokens.of(context);
     final me = ref.watch(currentUidProvider) ?? '';
     final filter = ref.watch(gamesFilterProvider);
     final cur = ref.watch(currencyProvider);
@@ -30,21 +29,21 @@ class GamesScreen extends ConsumerWidget {
     final tabs = [('upcoming', 'gamesUpcoming'), ('past', 'gamesPast'), ('all', 'gamesAll')];
     return ListView(
       key: PageStorageKey('games-$filter'),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.fromLTRB(Gs.s4, 0, Gs.s4, Gs.s5),
       children: [
-        Padding(padding: const EdgeInsets.only(bottom: 10), child: Row(children: [GsIcon('sessions', color: k.text), const SizedBox(width: 8), Text(context.t('navGames'), style: TextStyle(color: k.text, fontSize: 22, fontWeight: FontWeight.w800))])),
-        SegChips<String>(value: filter, options: [for (final x in tabs) (x.$1, context.t(x.$2))], onChanged: (f) => ref.read(gamesFilterProvider.notifier).set(f)),
-        const SizedBox(height: 10),
+        PageTitle(icon: 'sessions', text: context.t('navGames')),
+        SegChips<String>(tabs: true, value: filter, options: [for (final x in tabs) (x.$1, context.t(x.$2))], onChanged: (f) => ref.read(gamesFilterProvider.notifier).set(f)),
+        const SizedBox(height: 14),
         Row(children: [
-          Expanded(child: OutlinedButton.icon(key: const ValueKey('allVotes'), onPressed: () => context.go('/polls'), icon: GsIcon('vote', size: 16), label: Text(context.t('gamesAllVotes'), maxLines: 1, overflow: TextOverflow.ellipsis))),
-          const SizedBox(width: 8),
-          Expanded(child: OutlinedButton.icon(key: const ValueKey('allSessions'), onPressed: () => context.go('/sessions'), icon: GsIcon('sessions', size: 16), label: Text(context.t('gamesAllSessions'), maxLines: 1, overflow: TextOverflow.ellipsis))),
+          Expanded(child: GsButton(key: const ValueKey('allVotes'), kind: GsButtonKind.secondary, icon: 'vote', label: context.t('gamesAllVotes'), onPressed: () => context.go('/polls'))),
+          const SizedBox(width: Gs.formGap),
+          Expanded(child: GsButton(key: const ValueKey('allSessions'), kind: GsButtonKind.secondary, icon: 'sessions', label: context.t('gamesAllSessions'), onPressed: () => context.go('/sessions'))),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: Gs.s3),
         if (shown.isEmpty)
           RhCard(
             key: const ValueKey('gamesNone'),
-            child: EmptyBox(context.t('gamesNone'), icon: 'sessions', action: FilledButton.icon(onPressed: () => showCreateSheet(context, ref), icon: const Icon(Icons.add, size: 16), label: Text(context.t('homeCreate')))),
+            child: EmptyBox(context.t('gamesNone'), icon: 'sessions', action: GsButton(expand: false, icon: 'plus', label: context.t('homeCreate'), onPressed: () => showCreateSheet(context, ref))),
           )
         else
           for (final it in shown) GameCard(it: it, me: me, symbol: cur.symbol, roundTo: cur.roundTo),
@@ -72,9 +71,13 @@ class GameCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final k = AppTokens.of(context);
     final step = it.step;
-    final pillColor = [k.stUpcoming, k.stSettled, k.stCosts, k.stSettled][step];
+    final pillTone = [GsPillTone.blue, GsPillTone.green, GsPillTone.orange, GsPillTone.green][step];
     final pillText = [context.t('homeVote'), context.t('pillPlaying'), context.t('pillToPay'), context.t('pillDone')][step];
-    Widget stat(IconData ic, String v, {Color? c}) => Padding(padding: const EdgeInsets.only(right: 12), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(ic, size: 16, color: c ?? k.textMuted), const SizedBox(width: 4), Text(v, style: TextStyle(color: c ?? k.textSecondary, fontSize: 13))]));
+    final accent = k.accentText(Theme.of(context).brightness);
+    Widget stat(String ic, String v, {Color? c}) => Padding(
+          padding: const EdgeInsets.only(right: Gs.s3, bottom: 2),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [GsIcon.auto(ic, size: 18), const SizedBox(width: Gs.s2), Text(v, style: GsText.body.copyWith(color: c ?? accent, fontWeight: FontWeight.w600))]),
+        );
     var stats = <Widget>[], people = <Widget>[];
     String cta;
     VoidCallback go;
@@ -83,61 +86,50 @@ class GameCard extends ConsumerWidget {
       final inUids = np.uidsFor(0), all = np.responses.length;
       final need = it.poll!.raw['minPlayers'] is num ? (it.poll!.raw['minPlayers'] as num).toInt() : 0;
       final mine = np.responses.containsKey(me);
-      stats = [stat(rhIcon('vote'), '${inUids.length}/${need > 0 ? need : '–'}'), stat(rhIcon('clock'), it.time.isEmpty ? '–' : it.time)];
-      people = [VoteBar(inN: inUids.length, outN: (all - inUids.length).clamp(0, all), need: need), const SizedBox(height: 8), PeopleRow(inUids, size: 22)];
+      stats = [stat('vote', '${inUids.length}/${need > 0 ? need : '–'}'), stat('clock', it.time.isEmpty ? '–' : it.time)];
+      people = [VoteBar(inN: inUids.length, outN: (all - inUids.length).clamp(0, all), need: need), const SizedBox(height: Gs.s2), PeopleRow(inUids, size: 24)];
       cta = mine ? context.t('gcOpen') : context.t('homeVoteNow');
       go = () => context.go('/polls');
     } else {
       final pl = it.session!.players;
       final owe = step == 2 ? myOweOn(it.session!, me, roundTo: roundTo) : 0.0;
-      stats = [stat(rhIcon('users'), '${pl.length}'), stat(rhIcon('clock'), it.time.isEmpty ? '–' : it.time), if (owe > 0) stat(rhIcon('wallet'), '${fmtShortNum(owe)} $symbol', c: k.orange)];
-      people = [PeopleRow(pl, size: 22)];
+      stats = [stat('users', '${pl.length}'), stat('clock', it.time.isEmpty ? '–' : it.time), if (owe > 0) stat('wallet', '${fmtShortNum(owe)} $symbol', c: k.orange)];
+      people = [PeopleRow(pl, size: 24)];
       cta = step == 1 ? context.t('homeAddScore') : step == 2 && owe > 0 ? context.t('homePay') : context.t('gcOpen');
       go = () => context.go(Routes.sessionPath(it.id));
     }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Stack(children: [
-        Material(
-          color: k.card,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            key: ValueKey('gameCard-${it.id}'),
-            borderRadius: BorderRadius.circular(16),
-            onTap: go,
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: k.border)),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  CalPage(it.date, width: 58),
-                  const SizedBox(width: 12),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(it.court.isEmpty ? '–' : it.court, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.text, fontSize: 16, fontWeight: FontWeight.w800)), const SizedBox(height: 6), Wrap(children: stats)])),
-                  Padding(padding: const EdgeInsets.only(right: 28), child: Pill(pillText, color: pillColor)),
-                ]),
-                const SizedBox(height: 10),
-                Row(key: ValueKey('gseg-${it.id}'), children: [for (var i = 0; i < 4; i++) Expanded(child: Container(height: 4, margin: const EdgeInsets.only(right: 4), decoration: BoxDecoration(color: i <= step ? k.accent : k.chipBg, borderRadius: BorderRadius.circular(2))))]),
-                const SizedBox(height: 10),
-                ...people,
-                const SizedBox(height: 10),
-                Align(alignment: Alignment.centerRight, child: Text('$cta ›', style: TextStyle(color: k.accent, fontWeight: FontWeight.w700))),
-              ]),
-            ),
+    return Stack(children: [
+      GsCard(
+        key: ValueKey('gameCard-${it.id}'),
+        onTap: go,
+        padding: const EdgeInsets.all(Gs.s3 + 2),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            CalPage(it.date),
+            const SizedBox(width: Gs.s3),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(it.court.isEmpty ? '–' : it.court, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.text, fontSize: 20, fontWeight: FontWeight.w700)), const SizedBox(height: Gs.s2), Wrap(children: stats)])),
+            Padding(padding: const EdgeInsets.only(right: 28), child: GsPill(pillText, tone: pillTone)),
+          ]),
+          const SizedBox(height: Gs.s3),
+          Row(key: ValueKey('gseg-${it.id}'), children: [for (var i = 0; i < 4; i++) Expanded(child: Container(height: 5, margin: EdgeInsets.only(right: i < 3 ? 8 : 0), decoration: BoxDecoration(color: i <= step ? k.primary : k.border, borderRadius: BorderRadius.circular(3))))]),
+          const SizedBox(height: Gs.s3),
+          ...people,
+          const SizedBox(height: Gs.s2),
+          Align(alignment: Alignment.centerRight, child: Text('$cta ›', style: GsText.bodyMedium.copyWith(color: accent, fontWeight: FontWeight.w600))),
+        ]),
+      ),
+      if (_canMore(ref))
+        Positioned(
+          top: 6,
+          right: 8,
+          child: GsPressable(
+            key: ValueKey('gcMore-${it.id}'),
+            semanticLabel: context.t('cmMore'),
+            onTap: () => openCardMenu(context, ref, it),
+            child: Padding(padding: const EdgeInsets.all(Gs.s2), child: Row(mainAxisSize: MainAxisSize.min, children: [for (var i = 0; i < 3; i++) Container(width: 5, height: 5, margin: const EdgeInsets.symmetric(horizontal: 1.5), decoration: BoxDecoration(shape: BoxShape.circle, color: k.textMuted))])),
           ),
         ),
-        if (_canMore(ref))
-          Positioned(
-            top: 4,
-            right: 4,
-            child: IconButton(
-              key: ValueKey('gcMore-${it.id}'),
-              tooltip: context.t('cmMore'),
-              icon: const Icon(Icons.more_horiz),
-              onPressed: () => openCardMenu(context, ref, it),
-            ),
-          ),
-      ]),
-    );
+    ]);
   }
 }
 
@@ -146,32 +138,38 @@ Future<void> openCardMenu(BuildContext context, WidgetRef ref, GameItem it) {
   final acts = ref.read(gameCardActionsProvider);
   final me = ref.read(currentUidProvider) ?? '';
   bool can(String p) => ref.read(canProvider(p));
-  final entries = <({String key, String label, IconData icon, bool danger, VoidCallback run})>[];
+  final entries = <({String key, String label, String icon, bool danger, VoidCallback run})>[];
   if (it.kind == 'poll') {
     final mine = it.poll!.createdBy == me;
     if (!(can('createPoll') || mine)) return Future.value();
-    entries.add((key: 'editVote', label: context.t('cmEditVote'), icon: Icons.edit_outlined, danger: false, run: () => acts.editPoll(context, ref, it.id)));
-    entries.add((key: 'deleteVote', label: context.t('cmDeleteVote'), icon: Icons.delete_outline, danger: true, run: () => acts.deletePoll(context, ref, it.id)));
+    entries.add((key: 'editVote', label: context.t('cmEditVote'), icon: 'edit', danger: false, run: () => acts.editPoll(context, ref, it.id)));
+    entries.add((key: 'deleteVote', label: context.t('cmDeleteVote'), icon: 'trash', danger: true, run: () => acts.deletePoll(context, ref, it.id)));
   } else {
     final s = it.session!, mine = s.createdBy == me;
-    if (can('editSession') || mine) entries.add((key: 'editDetails', label: context.t('cmEditDetails'), icon: Icons.edit_outlined, danger: false, run: () => acts.editDetails(context, ref, it.id)));
-    if (can('editBill') || mine) entries.add((key: 'bill', label: context.t('cmBill'), icon: Icons.receipt_long_outlined, danger: false, run: () => acts.openBill(context, ref, it.id)));
-    if (can('editSession') || mine) entries.add((key: 'deleteSession', label: context.t('cmDeleteSession'), icon: Icons.delete_outline, danger: true, run: () => acts.deleteSession(context, ref, it.id)));
+    if (can('editSession') || mine) entries.add((key: 'editDetails', label: context.t('cmEditDetails'), icon: 'edit', danger: false, run: () => acts.editDetails(context, ref, it.id)));
+    if (can('editBill') || mine) entries.add((key: 'bill', label: context.t('cmBill'), icon: 'bill', danger: false, run: () => acts.openBill(context, ref, it.id)));
+    if (can('editSession') || mine) entries.add((key: 'deleteSession', label: context.t('cmDeleteSession'), icon: 'trash', danger: true, run: () => acts.deleteSession(context, ref, it.id)));
   }
   if (entries.isEmpty) return Future.value();
   return showModalBottomSheet<void>(
     context: context,
-    showDragHandle: true,
-    backgroundColor: AppTokens.of(context).surface,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: false,
+    backgroundColor: Colors.transparent,
+    barrierColor: const Color(0x80000000),
+    constraints: const BoxConstraints(maxWidth: 520),
     builder: (ctx) {
       final k = AppTokens.of(ctx);
-      return SafeArea(
+      return GsSheet(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           for (final e in entries)
-            ListTile(
+            GsListRow(
               key: ValueKey('cm-${e.key}'),
-              leading: Icon(e.icon, color: e.danger ? k.red : k.text),
-              title: Text(e.label, style: TextStyle(color: e.danger ? k.red : k.text, fontWeight: FontWeight.w600)),
+              plain: true,
+              last: e == entries.last,
+              leading: GsIcon.auto(e.icon, size: 20, color: e.danger ? k.red : null),
+              title: e.label,
               onTap: () {
                 Navigator.of(ctx).pop();
                 e.run();

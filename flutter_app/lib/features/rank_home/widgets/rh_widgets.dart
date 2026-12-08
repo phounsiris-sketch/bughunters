@@ -108,12 +108,55 @@ class PageTitle extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 20, 0, 14),
       child: Row(children: [
-        GsIcon(icon, size: 28, color: k.accent),
-        const SizedBox(width: 14),
-        Expanded(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.text, fontSize: 22, fontWeight: FontWeight.w700))),
+        GsMenuIcon(icon, visual: GsMenuIcon.titleVisual, color: k.accent),
+        const SizedBox(width: Gs.s2),
+        Expanded(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.text, fontSize: 20, fontWeight: FontWeight.w700))),
         ?trailing,
       ]),
     );
+  }
+}
+
+/// css .form-select: a bordered r10 box with the chosen value and a chevron. [label] sits above (css .form-label).
+class RhSelect<T> extends StatelessWidget {
+  const RhSelect({super.key, required this.value, required this.items, required this.onChanged, this.label, this.leading, this.fieldKey});
+  final T value;
+  final List<(T, String)> items;
+  final ValueChanged<T?> onChanged;
+  final String? label;
+  final Widget? leading;
+  final Key? fieldKey;
+  @override
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    final box = Container(
+      constraints: const BoxConstraints(minHeight: 46),
+      padding: const EdgeInsets.symmetric(horizontal: Gs.s3),
+      decoration: BoxDecoration(color: k.inputBg, borderRadius: BorderRadius.circular(Gs.rInput), border: Border.all(color: k.controlBorder, width: Gs.bw)),
+      child: Row(children: [
+        if (leading != null) ...[leading!, const SizedBox(width: Gs.s3)],
+        Expanded(
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<T>(
+              key: fieldKey,
+              value: value,
+              isExpanded: true,
+              dropdownColor: k.card,
+              borderRadius: BorderRadius.circular(Gs.rMenu),
+              icon: Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 18, color: k.textMuted)),
+              style: GsText.body.copyWith(color: k.text, fontSize: 16, fontWeight: FontWeight.w600, fontFamily: Gs.fontFamily, fontFamilyFallback: Gs.fontFallback),
+              items: [for (final i in items) DropdownMenuItem<T>(value: i.$1, child: Text(i.$2, maxLines: 1, overflow: TextOverflow.ellipsis))],
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+      ]),
+    );
+    if (label == null) return box;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(padding: const EdgeInsets.only(bottom: 4, left: 2), child: Text(label!, style: GsText.formLabel.copyWith(color: k.textMuted, fontWeight: FontWeight.w500))),
+      box,
+    ]);
   }
 }
 
@@ -154,11 +197,11 @@ class CalPage extends StatelessWidget {
               color: onGradient ? Colors.white.withValues(alpha: .28) : k.primary,
               padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 2),
               child: Text(lao ? mon : mon.toUpperCase(),
-                  key: const ValueKey('calMonthYear'), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: lao ? 0 : .5)),
+                  key: const ValueKey('calMonthYear'), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: lao ? 0 : .42)),
             ),
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text('${d.day}', style: TextStyle(color: fg, fontSize: 26, fontWeight: FontWeight.w800, height: 1)),
+              child: Text('${d.day}', style: TextStyle(color: fg, fontSize: 22, fontWeight: FontWeight.w800, height: 1)),
             ),
             Padding(padding: const EdgeInsets.only(top: 3, bottom: 6), child: Text(lao ? wd : wd.toUpperCase(), style: TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w700))),
           ]),
@@ -185,7 +228,8 @@ class TrendText extends StatelessWidget {
   }
 }
 
-/// Equal-width segmented control (js .seg, GsSegmented)
+/// Segmented control (js .seg / .dash-tab). Segments grow with their label like the web (flex 1 1 auto), so "This month" is not cut
+/// when "All" sits beside it. [tabs] = the dash-tab look (muted labels, primary active r10); else .seg (r9).
 class SegChips<T> extends StatelessWidget {
   const SegChips({super.key, required this.value, required this.options, required this.onChanged, this.tabs = false});
   final T value;
@@ -193,7 +237,35 @@ class SegChips<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final bool tabs;
   @override
-  Widget build(BuildContext context) => GsSegmented<T>(options: {for (final o in options) o.$1: o.$2}, value: value, onChanged: onChanged, tabs: tabs);
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.all(Gs.s1),
+      decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: k.border, width: Gs.bw)),
+      child: Row(children: [
+        for (final o in options) ...[
+          if (o != options.first) const SizedBox(width: Gs.s1),
+          Expanded(
+            flex: tabs ? (o.$2.runes.length < 4 ? 4 : o.$2.runes.length) : 1,
+            child: Semantics(
+              button: true,
+              selected: o.$1 == value,
+              child: GsPressable(
+                onTap: () => onChanged(o.$1),
+                child: AnimatedContainer(
+                  duration: Gs.dur,
+                  alignment: Alignment.center,
+                  padding: tabs ? const EdgeInsets.symmetric(horizontal: Gs.s2, vertical: Gs.s2) : const EdgeInsets.symmetric(horizontal: Gs.s2, vertical: 9),
+                  decoration: BoxDecoration(color: o.$1 == value ? k.primary : Colors.transparent, borderRadius: BorderRadius.circular(tabs ? Gs.rInput : Gs.rSeg)),
+                  child: Text(o.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: (tabs ? GsText.tab : GsText.seg).copyWith(color: o.$1 == value ? Colors.white : (tabs ? k.textMuted : k.textSecondary), fontWeight: o.$1 == value ? FontWeight.w600 : (tabs ? FontWeight.w500 : FontWeight.w600))),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
 }
 
 /// Line chart of numbers (js _sparkline); [startHollow] draws the first dot hollow, a dashed [baseline] is optional
@@ -308,33 +380,48 @@ class EmptyBox extends StatelessWidget {
   Widget build(BuildContext context) => GsEmpty(title: text, icon: icon, action: action);
 }
 
-/// A bottom sheet (js sheet + lg-head): grab handle, title row with a close button (GsSheet)
+/// Bottom sheet on the ROOT navigator (like the web, it covers the header and the bar): css .lg-sheet, radius 18 top, grab handle,
+/// title row with an icon plate and a close circle. Full sheets (Progress, badges, help) sit on the page colour so their cards
+/// stand out; the short ones (group switcher) use the card fill. [builder] gets a Material above it (ListTile works).
 Future<T?> showRhSheet<T>(BuildContext context, {required String title, required Widget Function(BuildContext) builder, String? icon, bool full = true}) {
-  return showGsSheet<T>(
-    context,
+  return showModalBottomSheet<T>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: false,
+    backgroundColor: Colors.transparent,
+    barrierColor: const Color(0x80000000),
+    constraints: const BoxConstraints(maxWidth: 520),
     builder: (ctx) {
       final k = AppTokens.of(ctx);
+      final mq = MediaQuery.of(ctx);
       return ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * (full ? 0.92 : 0.7)),
-        child: Container(
-          decoration: BoxDecoration(color: k.card, borderRadius: const BorderRadius.vertical(top: Radius.circular(Gs.rSheet))),
-          padding: EdgeInsets.only(top: 10, bottom: MediaQuery.of(ctx).padding.bottom + MediaQuery.of(ctx).viewInsets.bottom),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 40, height: 4, margin: const EdgeInsets.only(bottom: Gs.s2), decoration: BoxDecoration(color: k.border, borderRadius: BorderRadius.circular(2))),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 0, 10, 4),
-              child: Row(children: [
-                if (icon != null) ...[GsIcon(icon, size: 18, color: k.text), const SizedBox(width: 6)],
-                Expanded(child: Text(title, style: GsText.sheetTitle.copyWith(color: k.text))),
-                GsPressable(
-                  onTap: () => Navigator.of(ctx).pop(),
-                  semanticLabel: ctx.t('close'),
-                  child: Container(width: 32, height: 32, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: k.chipBg), child: GsIcon('close', size: 16, color: k.textSecondary)),
-                ),
-              ]),
-            ),
-            Flexible(child: builder(ctx)),
-          ]),
+        constraints: BoxConstraints(maxHeight: mq.size.height * (full ? 0.92 : 0.7)),
+        child: Material(
+          color: full ? k.bg : k.card,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: EdgeInsets.only(top: 10, bottom: mq.padding.bottom + mq.viewInsets.bottom),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Container(width: 40, height: 4, margin: const EdgeInsets.only(bottom: Gs.s3), decoration: BoxDecoration(color: k.border, borderRadius: BorderRadius.circular(2))),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 14, Gs.s2),
+                child: Row(children: [
+                  if (icon != null) ...[GsIcon.auto(icon, size: 20), const SizedBox(width: Gs.s3)],
+                  Expanded(child: Text(title, style: TextStyle(color: k.text, fontSize: 18, fontWeight: FontWeight.w700))),
+                  Tooltip(
+                    message: ctx.t('close'),
+                    child: GsPressable(
+                      onTap: () => Navigator.of(ctx).pop(),
+                      child: Container(width: 32, height: 32, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: k.chipBg), child: GsIcon('close', size: 16, color: k.textSecondary)),
+                    ),
+                  ),
+                ]),
+              ),
+              Flexible(child: builder(ctx)),
+            ]),
+          ),
         ),
       );
     },

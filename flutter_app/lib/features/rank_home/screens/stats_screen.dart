@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/gs_text_util.dart';
 import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
 import '../logic/stats_core.dart';
@@ -42,13 +43,13 @@ class StatsScreen extends ConsumerWidget {
     }
     return ListView(
       key: PageStorageKey('stats-$tab'),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.fromLTRB(Gs.s4, 0, Gs.s4, Gs.s5),
       children: [
-        Padding(padding: const EdgeInsets.only(bottom: 10), child: Row(children: [GsIcon('ranking', color: k.text), const SizedBox(width: 8), Text(context.t('navRankings'), style: TextStyle(color: k.text, fontSize: 22, fontWeight: FontWeight.w800))])),
+        PageTitle(icon: 'ranking', text: context.t('navRankings')),
         _StatsTabs(tab: tab, onTab: (t) => ref.read(statsTabProvider.notifier).set(t)),
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(children: [Icon(Icons.lock_outline, size: 12, color: k.textMuted), const SizedBox(width: 6), Expanded(child: Text(context.t('statsPrivate', {'group': group?.name ?? ''}), style: TextStyle(color: k.textMuted, fontSize: 12)))]),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+          child: Row(children: [GsIcon('lock', size: 16, color: k.textMuted), const SizedBox(width: Gs.s2), Expanded(child: Text(context.t('statsPrivate', {'group': group?.name ?? ''}), style: GsText.small.copyWith(color: k.textMuted, fontSize: 13)))]),
         ),
         body,
       ],
@@ -56,6 +57,7 @@ class StatsScreen extends ConsumerWidget {
   }
 }
 
+/// css .seg with icons: three tabs in a bordered box, the active one a solid primary r10
 class _StatsTabs extends StatelessWidget {
   const _StatsTabs({required this.tab, required this.onTab});
   final String tab;
@@ -63,34 +65,40 @@ class _StatsTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = AppTokens.of(context);
-    final tabs = [('ranking', 'statsRanking', Icons.leaderboard_outlined), ('h2h', 'headToHead', Icons.groups_outlined), ('hof', 'hofTab', Icons.emoji_events_outlined)];
-    return Row(children: [
-      for (final x in tabs)
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: Semantics(
-              selected: tab == x.$1,
-              button: true,
-              child: InkWell(
-                key: ValueKey('statsTab-${x.$1}'),
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => onTab(x.$1),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 44),
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                  decoration: BoxDecoration(color: tab == x.$1 ? k.primary : k.chipBg, borderRadius: BorderRadius.circular(12)),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Icon(x.$3, size: 14, color: tab == x.$1 ? Colors.white : k.textSecondary),
-                    const SizedBox(width: 4),
-                    Flexible(child: Text(context.t(x.$2), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: tab == x.$1 ? Colors.white : k.textSecondary))),
-                  ]),
+    final tabs = [('ranking', 'statsRanking', 'ranking'), ('h2h', 'headToHead', 'users'), ('hof', 'hofTab', 'trophy')];
+    return Container(
+      padding: const EdgeInsets.all(Gs.s1),
+      decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: k.border, width: Gs.bw)),
+      child: IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final x in tabs)
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(left: x == tabs.first ? 0 : Gs.s1),
+                child: Semantics(
+                  selected: tab == x.$1,
+                  button: true,
+                  child: GsPressable(
+                    key: ValueKey('statsTab-${x.$1}'),
+                    onTap: () => onTab(x.$1),
+                    child: AnimatedContainer(
+                      duration: Gs.dur,
+                      constraints: const BoxConstraints(minHeight: 44),
+                      padding: const EdgeInsets.symmetric(horizontal: Gs.s2, vertical: 10),
+                      decoration: BoxDecoration(color: tab == x.$1 ? k.primary : Colors.transparent, borderRadius: BorderRadius.circular(Gs.rInput)),
+                      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        GsIcon(x.$3, size: 18, color: tab == x.$1 ? Colors.white : k.textMuted),
+                        const SizedBox(width: 6),
+                        Flexible(child: Text(context.t(x.$2), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: GsText.tab.copyWith(color: tab == x.$1 ? Colors.white : k.textMuted, fontWeight: tab == x.$1 ? FontWeight.w600 : FontWeight.w500))),
+                      ]),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
-    ]);
+        ]),
+      ),
+    );
   }
 }
 
@@ -116,14 +124,14 @@ class RankingTab extends ConsumerWidget {
     final k = AppTokens.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       MyHeroCard(me: me),
-      Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [GsIcon('chart', size: 13, color: k.textMuted), const SizedBox(width: 6), Text(_scopeLabel(context, scope), style: TextStyle(color: k.textMuted, fontSize: 12))])),
+      Padding(padding: const EdgeInsets.fromLTRB(4, 4, 0, Gs.s3), child: Row(children: [GsIcon('chart', size: 16, color: k.textMuted), const SizedBox(width: Gs.s2), Text(_scopeLabel(context, scope), style: GsText.body.copyWith(color: k.textMuted))])),
       if (best != null) _BestScoreCard(best),
       SectionTitle('1. ${context.t('pairRank')}'),
       RhCard(
         key: const ValueKey('pairRank'),
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: Gs.s2),
         child: pairs.isEmpty
-            ? Padding(padding: const EdgeInsets.all(12), child: Text(context.t('noPairsYet', {'n': pairMinMatches}), style: TextStyle(color: k.textMuted)))
+            ? Padding(padding: const EdgeInsets.all(12), child: Text(context.t('noPairsYet', {'n': pairMinMatches}), style: GsText.body.copyWith(color: k.textMuted)))
             : RankList<PairStats>(
                 kind: 'pairs',
                 list: pairs,
@@ -152,9 +160,9 @@ class RankingTab extends ConsumerWidget {
       SectionTitle('2. ${context.t('playerRank')}'),
       RhCard(
         key: const ValueKey('playerRank'),
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: Gs.s2),
         child: ranked.isEmpty
-            ? Padding(padding: const EdgeInsets.all(12), child: Text(context.t('noRankYet', {'n': rankMinMatches}), style: TextStyle(color: k.textMuted)))
+            ? Padding(padding: const EdgeInsets.all(12), child: Text(context.t('noRankYet', {'n': rankMinMatches}), style: GsText.body.copyWith(color: k.textMuted)))
             : RankList<PlayerStats>(
                 kind: 'players',
                 list: ranked,
@@ -217,12 +225,12 @@ class RankList<T> extends StatelessWidget {
           Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text('· · · ${context.t('rankMore', {'n': it.gap})} · · ·', textAlign: TextAlign.center, style: TextStyle(color: k.textMuted, fontSize: 12)))
         else
           row(list[it.i], it.i),
-      if (list.any(isProv)) Padding(padding: const EdgeInsets.fromLTRB(14, 6, 14, 2), child: Text(context.t('provFadedNote', {'min': min}), style: TextStyle(color: k.textMuted, fontSize: 12))),
+      if (list.any(isProv)) Padding(padding: const EdgeInsets.fromLTRB(14, 6, 14, 2), child: Text(context.t('provFadedNote', {'min': min}), style: GsText.small.copyWith(color: k.textMuted))),
       if (list.length > rankFullMax)
-        TextButton(
+        GsPressable(
           key: ValueKey('seeAll-$kind'),
-          onPressed: onToggle,
-          child: Text(full ? context.t('seeLess') : context.t('seeAllN', {'n': list.length})),
+          onTap: onToggle,
+          child: Padding(padding: const EdgeInsets.symmetric(vertical: Gs.s3), child: Center(child: Text(full ? context.t('seeLess') : context.t('seeAllN', {'n': list.length}), style: GsText.btnSm.copyWith(color: k.accentText(Theme.of(context).brightness))))),
         ),
     ]);
   }
@@ -245,23 +253,23 @@ class RankRow extends StatelessWidget {
     final k = AppTokens.of(context);
     return Opacity(
       opacity: prov ? 0.6 : 1,
-      child: InkWell(
+      child: GsPressable(
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 52),
+          constraints: const BoxConstraints(minHeight: 56),
           color: mine ? k.primary.withValues(alpha: 0.12) : null,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           child: Row(children: [
-            SizedBox(width: 26, child: Text('$no', style: TextStyle(color: k.textMuted, fontWeight: FontWeight.w700))),
+            SizedBox(width: 26, child: Text('$no', style: GsText.bodyMedium.copyWith(color: k.textMuted, fontWeight: FontWeight.w700))),
             lead,
-            const SizedBox(width: 10),
+            const SizedBox(width: Gs.s3),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.text, fontWeight: FontWeight.w700))),
+                  Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.bodyMedium.copyWith(color: k.text, fontWeight: FontWeight.w700))),
                   if (level != null) ...[const SizedBox(width: 6), LevelTag(level!)],
                 ]),
-                Text(sub, style: TextStyle(color: k.textMuted, fontSize: 12)),
+                Text(sub, style: GsText.small.copyWith(color: k.textMuted)),
               ]),
             ),
             Tooltip(message: context.t('ratingMonthHint'), child: TrendText(trend)),
@@ -278,7 +286,7 @@ class LevelTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = AppTokens.of(context);
-    return Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1), decoration: BoxDecoration(color: k.chipBg, borderRadius: BorderRadius.circular(6)), child: Text(text, style: TextStyle(color: k.textSecondary, fontSize: 11, fontWeight: FontWeight.w700)));
+    return Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1), decoration: BoxDecoration(color: k.chipBg, borderRadius: BorderRadius.circular(Gs.rSm - 2)), child: Text(text, style: GsText.badge.copyWith(color: k.textSecondary, fontSize: 11)));
   }
 }
 
@@ -297,13 +305,13 @@ class _BestScoreCard extends ConsumerWidget {
     return RhCard(
       key: const ValueKey('bestScore'),
       child: Row(children: [
-        GsIcon('chart', size: 16, color: k.accent),
-        const SizedBox(width: 10),
+        GsIcon.auto('chart', size: 20),
+        const SizedBox(width: Gs.s3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${context.t('bestScore')}${m.date.isNotEmpty ? ' · ${fmtDateIso(m.date, lang: context.lang)}' : ''}', style: TextStyle(color: k.textMuted, fontSize: 12)),
-            Text('${names(win)} $hi–$lo', style: TextStyle(color: k.text, fontWeight: FontWeight.w700)),
-            Text('${context.t('vsWord')} ${names(lose)} · +${b.margin}', style: TextStyle(color: k.textMuted, fontSize: 12)),
+            Text('${context.t('bestScore')}${m.date.isNotEmpty ? ' · ${fmtDateIso(m.date, lang: context.lang)}' : ''}', style: GsText.small.copyWith(color: k.textMuted)),
+            Text('${names(win)} $hi–$lo', style: GsText.bodyMedium.copyWith(color: k.text, fontWeight: FontWeight.w700)),
+            Text('${context.t('vsWord')} ${names(lose)} · +${b.margin}', style: GsText.small.copyWith(color: k.textMuted)),
           ]),
         ),
       ]),
@@ -333,14 +341,35 @@ class MyHeroCard extends ConsumerWidget {
     final got = badges.where((b) => b.earned).length;
     final line = context.t(ins.key, {'n': ins.n ?? '', 'pct': ins.pct ?? '', 'name': ins.uid == null ? '' : nameOf(ins.uid!)});
     String streak() => sf.streakNow > 0 ? '${sf.streakNow}${context.t('winShort')}' : sf.streakNow < 0 ? '${-sf.streakNow}${context.t('lossShort')}' : '–';
-    Widget chip(IconData ic, String v, String label) => Expanded(
+    final accent = k.accentText(Theme.of(context).brightness);
+    Widget chip(String ic, String v, String label) => Expanded(
           child: Tooltip(
             message: label,
-            child: Row(children: [
-              Icon(ic, size: 18, color: k.accent),
-              const SizedBox(width: 6),
-              Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(v, style: TextStyle(color: k.text, fontWeight: FontWeight.w800)), Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.textMuted, fontSize: 11))])),
-            ]),
+            child: Container(
+              height: 48,
+              margin: const EdgeInsets.only(right: Gs.s2),
+              padding: const EdgeInsets.symmetric(horizontal: Gs.s3),
+              decoration: BoxDecoration(color: k.bg, borderRadius: BorderRadius.circular(Gs.rMd)),
+              child: Row(children: [
+                GsIcon(ic, size: 20, color: k.text),
+                const SizedBox(width: Gs.s2),
+                Flexible(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [Text(v, maxLines: 1, style: TextStyle(color: k.text, fontSize: 18, fontWeight: FontWeight.w800, height: 1.1)), Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.textMuted, fontSize: 13, height: 1.1))])),
+              ]),
+            ),
+          ),
+        );
+    Widget round(String key, String tip, String icon, VoidCallback on, {Color? fill, Color? fg, bool outlined = true, Widget? child}) => Tooltip(
+          message: tip,
+          child: GsPressable(
+            key: ValueKey(key),
+            onTap: on,
+            child: Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: fill, border: outlined ? Border.all(color: k.border, width: Gs.bwStrong) : null),
+              child: child ?? GsIcon(icon, size: 18, color: fg ?? k.textSecondary),
+            ),
           ),
         );
     return RhCard(
@@ -348,91 +377,117 @@ class MyHeroCard extends ConsumerWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           RhAvatar(me, size: 56),
-          const SizedBox(width: 12),
+          const SizedBox(width: Gs.s3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(nameOf(me), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.text, fontSize: 17, fontWeight: FontWeight.w800)),
+              Text(nameOf(me), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.text, fontSize: 20, fontWeight: FontWeight.w700)),
               Row(children: [
                 if (lvl != null) ...[LevelTag(lvl.short), const SizedBox(width: 6)],
-                if (rk > 0) ...[Text('#$rk', key: const ValueKey('heroRank'), style: TextStyle(color: k.accent, fontWeight: FontWeight.w800)), const SizedBox(width: 6), TrendText(p == null ? null : trendDelta(p.rating, p.monthStart))] else Flexible(child: Text(context.t('notRankedYet'), style: TextStyle(color: k.textMuted, fontSize: 13))),
+                if (rk > 0) ...[Text('#$rk', key: const ValueKey('heroRank'), style: TextStyle(color: k.text, fontSize: 20, fontWeight: FontWeight.w800)), const Spacer(), TrendText(p == null ? null : trendDelta(p.rating, p.monthStart)), const SizedBox(width: Gs.s3)] else Flexible(child: Text(context.t('notRankedYet'), style: GsText.small.copyWith(color: k.textMuted, fontSize: 13))),
               ]),
             ]),
           ),
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(context.t('homeRating'), style: TextStyle(color: k.textMuted, fontSize: 11)),
-            Text(p != null && p.comp > 0 ? '${jsRound(p.rating).toInt()}' : '–', key: const ValueKey('heroRating'), style: TextStyle(color: k.text, fontSize: 28, fontWeight: FontWeight.w800)),
-            if (p != null && p.comp > 0 && p.comp < rankMinMatches)
-              Tooltip(message: context.t('provisionalHint'), child: Text(context.t('provisionalN', {'n': p.comp, 'min': rankMinMatches}), key: const ValueKey('heroProv'), style: TextStyle(color: k.cRemind, fontSize: 11, fontWeight: FontWeight.w700))),
-          ]),
-        ]),
-        const SizedBox(height: 8),
-        Row(children: [
-          IconButton(
+          // badges pill, share, help
+          GsPressable(
             key: const ValueKey('badgeBtn'),
-            tooltip: context.t('badgesBtnLabel', {'n': got, 'm': badges.length}),
-            onPressed: () => showBadgesSheet(context, ref, me),
-            icon: Badge(label: Text('$got'), child: const Icon(Icons.military_tech_outlined)),
+            semanticLabel: context.t('badgesBtnLabel', {'n': got, 'm': badges.length}),
+            onTap: () => showBadgesSheet(context, ref, me),
+            child: Container(
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: Gs.s3),
+              decoration: BoxDecoration(color: k.chipBg, borderRadius: BorderRadius.circular(Gs.rPill)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [GsIcon('medal', size: 18, color: k.text), const SizedBox(width: 4), Text('$got', style: TextStyle(color: k.cRemind, fontSize: 16, fontWeight: FontWeight.w800))]),
+            ),
           ),
-          IconButton(key: const ValueKey('helpBtn'), tooltip: context.t('howRankingWorks'), onPressed: () => showRankingHelp(context, ref), icon: const Icon(Icons.help_outline)),
+          const SizedBox(width: Gs.s2),
+          round('helpBtn', context.t('howRankingWorks'), '', () => showRankingHelp(context, ref), child: Text('?', style: TextStyle(color: k.textSecondary, fontSize: 16, fontWeight: FontWeight.w800))),
+        ]),
+        Container(height: 1, margin: const EdgeInsets.symmetric(vertical: Gs.s3), color: k.border),
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Flexible(child: Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(hasLao(context.t('homeRating')) ? context.t('homeRating') : context.t('homeRating').toUpperCase(), style: GsText.cardTitle.copyWith(color: k.textMuted, fontSize: 14, letterSpacing: hasLao(context.t('homeRating')) ? 0 : 2), maxLines: 1, overflow: TextOverflow.ellipsis))),
           const Spacer(),
+          if (p != null && p.comp > 0 && p.comp < rankMinMatches)
+            Padding(padding: const EdgeInsets.only(right: Gs.s2, bottom: 8), child: Tooltip(message: context.t('provisionalHint'), child: Text(context.t('provisionalN', {'n': p.comp, 'min': rankMinMatches}), key: const ValueKey('heroProv'), style: TextStyle(color: k.cRemind, fontSize: 11, fontWeight: FontWeight.w700)))),
+          Text(p != null && p.comp > 0 ? '${jsRound(p.rating).toInt()}' : '–', key: const ValueKey('heroRating'), style: TextStyle(color: accent, fontSize: 44, fontWeight: FontWeight.w800, height: 1.05)),
         ]),
-        ScopeChips(scope: scope, onChanged: (s) => setStatsScope(ref, s)),
-        const SizedBox(height: 12),
+        const SizedBox(height: Gs.s3),
+        ScopeChips(scope: scope, onChanged: (s) => setStatsScope(ref, s), pills: true),
+        const SizedBox(height: Gs.s3),
         Row(children: [
-          chip(Icons.military_tech_outlined, pct(sf.wins, sf.decided), context.t('winRate')),
-          chip(Icons.sports_tennis, '${sf.played}', context.t('gamesWord')),
-          chip(Icons.show_chart, streak(), context.t('streak')),
-          IconButton(key: const ValueKey('progressBtn'), tooltip: context.t('seeMyProgress'), onPressed: () => showProgressSheet(context, ref, me), icon: const Icon(Icons.show_chart)),
+          chip('medal', pct(sf.wins, sf.decided), context.t('winRate')),
+          chip('shuttle', '${sf.played}', context.t('gamesWord')),
+          chip('chart', streak(), context.t('streak')),
+          Tooltip(
+            message: context.t('seeMyProgress'),
+            child: GsPressable(
+              key: const ValueKey('progressBtn'),
+              onTap: () => showProgressSheet(context, ref, me),
+              child: Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: k.primary), child: const GsIcon('chart', size: 22, color: Colors.white)),
+            ),
+          ),
         ]),
-        const SizedBox(height: 8),
+        const SizedBox(height: Gs.s3),
         Container(
           key: ValueKey('insight-${ins.key}'),
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: k.chipBg, borderRadius: BorderRadius.circular(10)),
-          child: Row(children: [Icon(ins.key == 'insLineTough' ? Icons.show_chart : ins.key == 'insLineStart' ? Icons.sports_tennis : Icons.leaderboard_outlined, size: 18, color: k.accent), const SizedBox(width: 8), Expanded(child: Text(line, style: TextStyle(color: k.text, fontSize: 14)))]),
+          padding: const EdgeInsets.all(Gs.s3),
+          decoration: BoxDecoration(color: k.bg, borderRadius: BorderRadius.circular(Gs.rMd)),
+          child: Row(children: [
+            Container(width: 30, height: 30, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: k.primary), child: GsIcon(ins.key == 'insLineTough' ? 'chart' : ins.key == 'insLineStart' ? 'shuttle' : 'ranking', size: 18, color: Colors.white)),
+            const SizedBox(width: Gs.s3),
+            Expanded(child: Text(line, style: GsText.body.copyWith(color: k.text))),
+          ]),
         ),
         if (tr != null && tr.vals.length > 2)
-          InkWell(
+          GsPressable(
             key: const ValueKey('heroTrend'),
             onTap: () => showProgressSheet(context, ref, me),
             child: Padding(
-              padding: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.only(top: Gs.s3),
               child: Column(children: [
-                SparkChart(tr.vals, height: 70),
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Text.rich(TextSpan(text: '${context.t('startWord')} ', children: [TextSpan(text: '${tr.start}', style: const TextStyle(fontWeight: FontWeight.w800))]), style: TextStyle(color: k.textMuted, fontSize: 12)),
-                  Text.rich(TextSpan(text: '${context.t('homeBest')} ', children: [TextSpan(text: '${tr.peak}', style: const TextStyle(fontWeight: FontWeight.w800))]), style: TextStyle(color: k.textMuted, fontSize: 12)),
-                  Text.rich(TextSpan(text: '${context.t('nowWord')} ', children: [
-                    TextSpan(text: '${tr.end}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                    if (tr.delta != 0) TextSpan(text: ' ${tr.delta > 0 ? '▲ +' : '▼ '}${tr.delta}', style: TextStyle(color: tr.delta > 0 ? k.stSettled : k.red, fontWeight: FontWeight.w800)),
-                  ]), style: TextStyle(color: k.textMuted, fontSize: 12)),
+                SparkChart(tr.vals, height: 64),
+                const SizedBox(height: Gs.s1),
+                Row(children: [
+                  Expanded(child: Align(alignment: Alignment.centerLeft, child: FittedBox(fit: BoxFit.scaleDown, child: Text.rich(TextSpan(text: '${context.t('startWord')} ', children: [TextSpan(text: '${tr.start}', style: TextStyle(color: k.text, fontWeight: FontWeight.w700))]), style: GsText.body.copyWith(color: k.textMuted))))),
+                  Expanded(child: Align(alignment: Alignment.center, child: FittedBox(fit: BoxFit.scaleDown, child: Text.rich(TextSpan(text: '${context.t('homeBest')} ', children: [TextSpan(text: '${tr.peak}', style: TextStyle(color: k.text, fontWeight: FontWeight.w700))]), style: GsText.body.copyWith(color: k.textMuted))))),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text.rich(TextSpan(text: '${context.t('nowWord')} ', children: [
+                          TextSpan(text: '${tr.end}', style: TextStyle(color: k.text, fontWeight: FontWeight.w700)),
+                          if (tr.delta != 0) TextSpan(text: ' ${tr.delta > 0 ? '▲ +' : '▼ '}${tr.delta}', style: TextStyle(color: tr.delta > 0 ? k.stSettled : k.red, fontWeight: FontWeight.w700)),
+                        ]), style: GsText.body.copyWith(color: k.textMuted)),
+                      ),
+                    ),
+                  ),
                 ]),
               ]),
             ),
           ),
         if (last.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.only(top: Gs.s3),
             child: Row(key: const ValueKey('formStrip'), children: [
               for (final x in last)
                 Container(
-                  margin: const EdgeInsets.only(right: 6),
-                  width: 28,
-                  height: 28,
+                  margin: const EdgeInsets.only(right: Gs.s2),
+                  width: 30,
+                  height: 30,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: (x.won ? k.stSettled : k.red).withValues(alpha: 0.18)),
-                  child: Text(x.won ? context.t('winShort') : context.t('lossShort'), style: TextStyle(color: x.won ? k.stSettled : k.red, fontWeight: FontWeight.w800, fontSize: 12)),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(Gs.rSm), color: x.won ? k.stSettled : k.red),
+                  child: Text(x.won ? context.t('winShort') : context.t('lossShort'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14, height: 1)),
                 ),
               Expanded(
                 child: Align(
                   alignment: Alignment.centerRight,
-                  child: TextButton(
+                  child: GsPressable(
                     key: const ValueKey('allMyMatches'),
-                    onPressed: () {
+                    onTap: () {
                       ref.read(maStateProvider.notifier).set(const MaState());
                       context.go('/matches-all');
                     },
-                    child: Text('${context.t('allMyMatches')} ›', maxLines: 1, overflow: TextOverflow.ellipsis),
+                    child: Padding(padding: const EdgeInsets.all(Gs.s2), child: Text('${context.t('allMyMatches')} ›', maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.bodyMedium.copyWith(color: accent, fontWeight: FontWeight.w700, fontSize: 16))),
                   ),
                 ),
               ),
@@ -467,22 +522,16 @@ class RivalsTab extends ConsumerWidget {
     final head = RhCard(
       key: const ValueKey('h2hHead'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          RhAvatar(who, size: 28),
-          const SizedBox(width: 8),
-          Expanded(
-            child: DropdownButtonFormField<String>(
-              key: const ValueKey('h2hUser'),
-              initialValue: who,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: context.t('maPlayer')),
-              items: [for (final u in uids) DropdownMenuItem(value: u, child: Text('${nameOf(u)}${u == me ? ' (${context.t('you')})' : ''}', overflow: TextOverflow.ellipsis))],
-              onChanged: (v) => ref.read(h2hUserProvider.notifier).set(v),
-            ),
-          ),
-        ]),
-        const SizedBox(height: 10),
+        RhSelect<String>(
+          fieldKey: const ValueKey('h2hUser'),
+          value: who,
+          leading: RhAvatar(who, size: 28),
+          items: [for (final u in uids) (u, '${nameOf(u)}${u == me ? ' (${context.t('you')})' : ''}')],
+          onChanged: (v) => ref.read(h2hUserProvider.notifier).set(v),
+        ),
+        const SizedBox(height: Gs.s3),
         SegChips<String>(
+          tabs: true,
           value: period,
           options: [('month', context.t('thisMonth')), ('30d', context.t('maP30Short')), ('1y', context.t('period_1y')), ('all', context.t('allWord'))],
           onChanged: (p) => ref.read(maPeriodProvider.notifier).set(p),
@@ -494,22 +543,22 @@ class RivalsTab extends ConsumerWidget {
       final isOpen = open.contains(id), more = rows.length > h2hTop;
       return RhCard(
         key: ValueKey('h2hCard-$id'),
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.fromLTRB(Gs.s4, Gs.s4, Gs.s4, Gs.s2),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const EdgeInsets.only(bottom: Gs.s2),
             child: Row(children: [
-              Expanded(child: Text(context.t(titleKey), style: TextStyle(color: k.text, fontSize: 15, fontWeight: FontWeight.w800))),
+              Expanded(child: Text(context.t(titleKey), style: TextStyle(color: k.text, fontSize: 18, fontWeight: FontWeight.w700))),
               if (more)
-                TextButton(
+                GsPressable(
                   key: ValueKey('h2hMore-$id'),
-                  onPressed: () => ref.read(h2hOpenProvider.notifier).set(isOpen ? ({...open}..remove(id)) : {...open, id}),
-                  child: Text(isOpen ? context.t('seeLess') : context.t('seeAllN', {'n': rows.length})),
+                  onTap: () => ref.read(h2hOpenProvider.notifier).set(isOpen ? ({...open}..remove(id)) : {...open, id}),
+                  child: Padding(padding: const EdgeInsets.all(Gs.s2), child: Text(isOpen ? context.t('seeLess') : context.t('seeAllN', {'n': rows.length}), style: GsText.btnSm.copyWith(color: k.accentText(Theme.of(context).brightness)))),
                 ),
             ]),
           ),
-          if (rows.isEmpty) Padding(padding: const EdgeInsets.fromLTRB(14, 4, 14, 8), child: Text(context.t(emptyKey), style: TextStyle(color: k.textMuted))),
-          for (final g in isOpen ? rows : rows.take(h2hTop)) _H2hRowTile(g: g, kind: kind, who: who),
+          if (rows.isEmpty) Padding(padding: const EdgeInsets.only(bottom: Gs.s3), child: Text(context.t(emptyKey), style: GsText.body.copyWith(color: k.textMuted, fontSize: 16))),
+          for (final e in (isOpen ? rows : rows.take(h2hTop)).indexed) _H2hRowTile(g: e.$2, kind: kind, who: who, first: e.$1 == 0),
         ]),
       );
     }
@@ -525,18 +574,19 @@ class RivalsTab extends ConsumerWidget {
 }
 
 class _H2hRowTile extends ConsumerWidget {
-  const _H2hRowTile({required this.g, required this.kind, required this.who});
+  const _H2hRowTile({required this.g, required this.kind, required this.who, this.first = false});
   final H2hRow g;
   final String kind;
   final String who;
+  final bool first;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final k = AppTokens.of(context);
     final nameOf = ref.watch(userNameProvider);
     final us = kind == 'pair' ? g.k.split('+') : [g.k];
     final rate = jsRound(g.w / g.n * 100).toInt();
-    final recColor = g.w > g.l ? k.stSettled : g.w < g.l ? k.red : k.text;
-    return InkWell(
+    final recColor = g.w > g.l ? k.okText(Theme.of(context).brightness) : g.w < g.l ? k.dangerText(Theme.of(context).brightness) : k.text;
+    return GsPressable(
       key: ValueKey('h2hRow-${g.k}'),
       onTap: () {
         final go = h2hGoParams(kind, g.k);
@@ -544,20 +594,21 @@ class _H2hRowTile extends ConsumerWidget {
         context.go('/matches-all');
       },
       child: Container(
-        constraints: const BoxConstraints(minHeight: 52),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        constraints: const BoxConstraints(minHeight: 66),
+        padding: const EdgeInsets.symmetric(vertical: Gs.s2),
+        decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: k.border, width: Gs.bw))),
         child: Row(children: [
-          RhAvatarStack(us, size: kind == 'pair' ? 26 : 30),
-          const SizedBox(width: 10),
+          RhAvatarStack(us, size: kind == 'pair' ? 30 : 30),
+          const SizedBox(width: Gs.s3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(us.map(nameOf).join(' + '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.text, fontWeight: FontWeight.w700)),
-              Text('${g.n == 1 ? context.t('oneGame') : '${g.n} ${context.t('gamesWord')}'} · ${context.t('h2hPtDiff')} ${g.pts >= 0 ? '+' : '−'}${g.pts.abs()}', style: TextStyle(color: k.textMuted, fontSize: 12)),
+              Text(us.map(nameOf).join(' + '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.text, fontSize: 16, fontWeight: FontWeight.w700)),
+              Text('${g.n == 1 ? context.t('oneGame') : '${g.n} ${context.t('gamesWord')}'} · ${context.t('h2hPtDiff')} ${g.pts >= 0 ? '+' : '−'}${g.pts.abs()}', style: GsText.body.copyWith(color: k.textMuted)),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('${g.w}–${g.l}', style: TextStyle(color: recColor, fontWeight: FontWeight.w800)),
-            Text('$rate%', style: TextStyle(color: k.textMuted, fontSize: 12)),
+            Text('${g.w}–${g.l}', style: TextStyle(color: recColor, fontSize: 18, fontWeight: FontWeight.w800)),
+            Text('$rate%', style: GsText.body.copyWith(color: k.textMuted)),
           ]),
         ]),
       ),

@@ -116,7 +116,7 @@ class _Fab extends StatelessWidget {
         width: 56,
         height: 56,
         alignment: Alignment.center,
-        decoration: BoxDecoration(shape: BoxShape.circle, gradient: GsGradients.brand(k), boxShadow: [BoxShadow(color: k.primary.withValues(alpha: .45), blurRadius: 16, offset: const Offset(0, 6))]),
+        decoration: BoxDecoration(shape: BoxShape.circle, gradient: GsGradients.brand(k), boxShadow: [BoxShadow(color: k.primary.withValues(alpha: .35), blurRadius: 14, offset: const Offset(0, 5))]),
         child: const GsIcon('plus', size: 28, color: Colors.white),
       ),
     );
@@ -152,8 +152,8 @@ class _AppHeader extends ConsumerWidget {
       padding: EdgeInsets.fromLTRB(Gs.s4, MediaQuery.of(context).padding.top + 6, Gs.s4, 6),
       child: Row(children: [
         if (showBack) ...[
-          GsHeaderButton(key: const ValueKey('headerBack'), icon: 'back', semanticLabel: context.t('back'), onTap: () => context.canPop() ? context.pop() : context.go('/home')),
-          const SizedBox(width: Gs.s2),
+          _HeaderButton(key: const ValueKey('headerBack'), width: 33, tooltip: context.t('back'), onTap: () => context.canPop() ? context.pop() : context.go('/home'), child: const GsIcon('back', size: 20, color: Colors.white)),
+          const SizedBox(width: 7),
         ],
         Expanded(
           child: groupsOn && group != null
@@ -215,17 +215,18 @@ class _AppHeader extends ConsumerWidget {
 
 /// css .bell-btn / .me-btn: 36 x 33, radius 8, rgba(255,255,255,.15) fill, 1px rgba(255,255,255,.25)
 class _HeaderButton extends StatelessWidget {
-  const _HeaderButton({super.key, required this.child, required this.onTap, required this.tooltip, this.fill});
+  const _HeaderButton({super.key, required this.child, required this.onTap, required this.tooltip, this.fill, this.width = 36});
   final Widget child;
   final VoidCallback onTap;
   final String tooltip;
   final Color? fill;
+  final double width;
   @override
   Widget build(BuildContext context) => GsPressable(
         onTap: onTap,
         semanticLabel: tooltip,
         child: Container(
-          width: 36,
+          width: width,
           height: 34,
           alignment: Alignment.center,
           clipBehavior: Clip.antiAlias,

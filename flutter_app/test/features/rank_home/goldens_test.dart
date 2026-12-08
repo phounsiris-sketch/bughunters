@@ -44,16 +44,36 @@ Seed mockSeed() {
   );
 }
 
+/// Extra shots: bell panel, Progress sheet, create sheet (tap a key, then settle)
+const _taps = {
+  'bell': ('/home', 'bellBtn'),
+  'progress': ('/stats', 'progressBtn'),
+  'create': ('/games', 'shellFab'),
+  'groups': ('/home', 'groupSwitch'),
+};
+
 final _themes = {'light': GsTheme.build(AppPalettes.mint, dark: false), 'dark': GsTheme.build(AppPalettes.navy, dark: true)};
 
 void main() {
   setUpAll(_loadFonts);
   for (final mode in _themes.keys) {
     final screens = {'home': '/home', 'games': '/games', 'stats': '/stats', 'rivals': '/stats?tab=h2h', 'matches': '/matches-all'};
+    for (final e in _taps.entries) {
+      testWidgets('golden ${e.key} $mode', (tester) async {
+        await pumpApp(tester, mockSeed(), initial: e.value.$1, theme: _themes[mode], size: const Size(780, 1688), dpr: 2);
+        await tester.tap(find.byKey(ValueKey(e.value.$2)));
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 150));
+        }
+        if (Platform.isMacOS) await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${e.key}_$mode.png'));
+      });
+    }
     for (final e in screens.entries) {
       testWidgets('golden ${e.key} $mode', (tester) async {
         await pumpApp(tester, mockSeed(), initial: e.value, theme: _themes[mode], size: const Size(780, 1688), dpr: 2);
-        await tester.pump(const Duration(milliseconds: 600));
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 150));
+        }
         if (Platform.isMacOS) await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${e.key}_$mode.png'));
       });
     }

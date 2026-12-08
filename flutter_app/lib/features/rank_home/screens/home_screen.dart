@@ -293,19 +293,28 @@ class _Hs extends StatelessWidget {
       child: GsPressable(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(Gs.s4),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(gradient: _grad(k), borderRadius: BorderRadius.circular(22), boxShadow: k.cardShadow),
           child: DefaultTextStyle.merge(
             style: const TextStyle(color: Colors.white),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                GsIcon(icon, size: 18, color: Colors.white),
-                const SizedBox(width: Gs.s2),
-                Expanded(child: Text(_up(title), maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.cardTitle.copyWith(color: Colors.white, fontSize: 14, letterSpacing: hasLao(title) ? 0 : 2))),
-              ]),
-              const SizedBox(height: Gs.s3),
-              child,
-            ]),
+            // centred when it fits; never an overflow stripe when a long translation does not
+            child: LayoutBuilder(
+              builder: (context, cs) => SingleChildScrollView(
+                physics: const NeverScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: cs.maxHeight),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      GsIcon(icon, size: 16, color: Colors.white),
+                      const SizedBox(width: Gs.s2),
+                      Expanded(child: Text(_up(title), maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.cardTitle.copyWith(color: Colors.white, letterSpacing: hasLao(title) ? 0 : 1))),
+                    ]),
+                    const SizedBox(height: Gs.s3),
+                    child,
+                  ]),
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -313,9 +322,10 @@ class _Hs extends StatelessWidget {
   }
 }
 
-const _hsBig = TextStyle(fontSize: 32, fontWeight: FontWeight.w700, color: Colors.white, height: 1.15);
-const _hsSmall = TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.white);
-const _hsRow = TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white);
+// css .hs-big 28/700, .hs-big small 12/500, .hs-row 13/600
+const _hsBig = TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Colors.white, height: 1.15);
+const _hsSmall = TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white);
+const _hsRow = TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white);
 
 /// js _homePlayCard: games this month, my last results as dots, rating and win rate
 class PlayCard extends ConsumerWidget {
@@ -443,14 +453,17 @@ class RatingCard extends ConsumerWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text.rich(TextSpan(text: e.elo.ratingText(me), style: _hsBig, children: [if (delta != 0) TextSpan(text: '  ${delta > 0 ? '▲ +' : '▼ '}$delta', style: _hsSmall.copyWith(fontWeight: FontWeight.w700))])),
         if (vals.length > 1) SizedBox(height: 52, child: CustomPaint(size: const Size(double.infinity, 52), painter: _WhiteSpark(vals))) else const SizedBox(height: Gs.s3),
-        Row(children: [
-          const GsIcon('crown', size: 16, color: Colors.white),
-          const SizedBox(width: Gs.s1),
-          Text('${context.t('homeBest')} ${p != null && p.comp > 0 ? jsRound(best).toInt() : '–'}', style: _hsSmall),
-          const SizedBox(width: Gs.s3),
-          const GsIcon('court', size: 16, color: Colors.white),
-          const SizedBox(width: Gs.s1),
-          Text('${e.statsFor(me, 'all').played} ${context.t('gamesWord')}', style: _hsSmall),
+        Wrap(spacing: Gs.s3, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            const GsIcon('crown', size: 16, color: Colors.white),
+            const SizedBox(width: Gs.s1),
+            Text('${context.t('homeBest')} ${p != null && p.comp > 0 ? jsRound(best).toInt() : '–'}', style: _hsSmall),
+          ]),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            const GsIcon('court', size: 16, color: Colors.white),
+            const SizedBox(width: Gs.s1),
+            Text('${e.statsFor(me, 'all').played} ${context.t('gamesWord')}', style: _hsSmall),
+          ]),
         ]),
       ]),
     );
@@ -548,9 +561,9 @@ class _StatStripState extends State<StatStrip> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final k = AppTokens.of(context);
     return LayoutBuilder(builder: (context, c) {
-      // css .hs-card: width min(256px, 78vw), 10 gap; the first card sits 10 from the edge
+      // css .hs-card: width min(240px, 76vw), 10 gap; the first card sits 10 from the edge
       const lead = 10.0;
-      final page = (c.maxWidth * .78).clamp(0.0, 256.0) + 10;
+      final page = (c.maxWidth * .76).clamp(0.0, 240.0) + 10;
       final fraction = (page / (c.maxWidth - lead)).clamp(0.3, 1.0);
       if (_ctl == null || (_ctl!.viewportFraction - fraction).abs() > .001) {
         _ctl?.dispose();
@@ -602,9 +615,9 @@ class _Tile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 2),
           decoration: BoxDecoration(color: k.card.withValues(alpha: dark ? .06 : .6), borderRadius: BorderRadius.circular(Gs.rLg), border: Border.all(color: k.border, width: Gs.bw)),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            GsIcon(icon, size: iconSize, color: color),
+            GsMenuIcon(icon, visual: iconSize, color: color),
             const SizedBox(height: Gs.s2),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: GsText.bodyMedium.copyWith(color: k.text, fontWeight: FontWeight.w600)),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600).copyWith(color: k.text)),
           ]),
         ),
       ),
@@ -617,33 +630,33 @@ class _ShortcutGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final k = AppTokens.of(context);
-    Widget big(String icon, String label, Color c, VoidCallback on, String key) => _Tile(icon: icon, label: label, color: c, onTap: on, tileKey: key, height: 92, iconSize: 44);
-    Widget small(String icon, String label, Color c, VoidCallback on, String key) => _Tile(icon: icon, label: label, color: c, onTap: on, tileKey: key, height: 79, iconSize: 36);
+    Widget big(String icon, String label, Color c, VoidCallback on, String key) => _Tile(icon: icon, label: label, color: c, onTap: on, tileKey: key, height: 92, iconSize: 50);
+    Widget small(String icon, String label, Color c, VoidCallback on, String key) => _Tile(icon: icon, label: label, color: c, onTap: on, tileKey: key, height: 79, iconSize: 40);
     const gap = SizedBox(width: 10);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         big('court', context.t('homeShortCourt'), k.primary, () => context.go(Routes.publicPath(tab: 'games')), 'court'),
         gap,
-        big('users', context.t('homeShortFriends'), k.blue, () => context.go(Routes.publicPath(tab: 'buddies')), 'friends'),
+        big('friends', context.t('homeShortFriends'), k.blue, () => context.go(Routes.publicPath(tab: 'buddies')), 'friends'),
         gap,
-        big('other', context.t('homeMarket'), k.orange, () => context.go(Routes.publicPath(tab: 'market')), 'market'),
+        big('market', context.t('homeMarket'), k.orange, () => context.go(Routes.publicPath(tab: 'market')), 'market'),
       ]),
       Padding(
         padding: const EdgeInsets.fromLTRB(4, 14, 0, 8),
         child: Row(children: [
-          Container(width: 24, height: 24, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: k.primary.withValues(alpha: .5)), child: const GsIcon('plus', size: 14, color: Colors.white)),
+          Container(width: 14, height: 14, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: k.primary.withValues(alpha: .6)), child: const GsIcon('plus', size: 10, color: Colors.white)),
           const SizedBox(width: Gs.s2),
-          Text(_up(context.t('homeCreate')), style: GsText.cardTitle.copyWith(color: k.textSecondary, fontSize: 14, letterSpacing: hasLao(context.t('homeCreate')) ? 0 : 2)),
+          Text(_up(context.t('homeCreate')), style: GsText.cardTitle.copyWith(color: k.textSecondary, letterSpacing: hasLao(context.t('homeCreate')) ? 0 : 1.5)),
         ]),
       ),
       Row(children: [
-        small('vote', context.t('homeVote'), k.blue, () => context.push('/poll-create'), 'vote'),
+        small('poll', context.t('homeVote'), k.blue, () => context.push('/poll-create'), 'vote'),
         const SizedBox(width: 8),
-        small('shuttle', context.t('homeShortPlay'), k.primary, () => context.push('/session-create'), 'play'),
+        small('game', context.t('homeShortPlay'), k.primary, () => context.push('/session-create'), 'play'),
         const SizedBox(width: 8),
-        small('manual', context.t('homeShortScore'), k.orange, () => homeAddScore(context, ref), 'score'),
+        small('score', context.t('homeShortScore'), k.orange, () => homeAddScore(context, ref), 'score'),
         const SizedBox(width: 8),
-        small('scoreboard', context.t('homeShortLive'), k.red, () => openLiveScore(context, ref), 'live'),
+        small('live', context.t('homeShortLive'), k.red, () => openLiveScore(context, ref), 'live'),
       ]),
     ]);
   }
@@ -737,7 +750,7 @@ class NextCard extends ConsumerWidget {
       return GsCard(
         key: const ValueKey('nextEmpty'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [GsIcon('sessions', size: 20, color: k.accent), const SizedBox(width: Gs.s2), Text(_up(context.t('homeNextGame')), style: GsText.cardTitle.copyWith(color: k.textSecondary, letterSpacing: hasLao(context.t('homeNextGame')) ? 0 : 2))]),
+          Row(children: [GsIcon('sessions', size: 20, color: k.accent), const SizedBox(width: Gs.s2), Text(_up(context.t('homeNextGame')), style: GsText.cardTitle.copyWith(color: k.textSecondary, letterSpacing: hasLao(context.t('homeNextGame')) ? 0 : 1.5))]),
           Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text(context.t('homeNoNext'), style: GsText.body.copyWith(color: k.textMuted))),
           GsButton(key: const ValueKey('nextVote'), onPressed: () => context.push('/poll-create'), icon: 'vote', label: context.t('homeVote')),
         ]),
@@ -747,7 +760,7 @@ class NextCard extends ConsumerWidget {
     final nameOf = ref.watch(userNameProvider);
     final boards = ref.watch(activeBoardsProvider);
     final w = g.window;
-    const wText = TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600);
+    const wText = TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600);
     Widget tag(Widget inner) => Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .22), borderRadius: BorderRadius.circular(Gs.rPill)), child: inner);
     final tagText = TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: hasLao(context.t('homeGame')) ? 0 : .5);
     final tagW = live
@@ -763,9 +776,9 @@ class NextCard extends ConsumerWidget {
     final titleKey = live ? 'momPlayingNow' : 'homeNextGame';
     final children = <Widget>[
       Row(children: [
-        const _Plate(icon: 'calendar'),
+        GsIcon.auto('calendar', size: 18),
         const SizedBox(width: Gs.s3),
-        Expanded(child: Text(_up(context.t(titleKey)), maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.cardTitle.copyWith(color: Colors.white, fontSize: 14, letterSpacing: hasLao(context.t(titleKey)) ? 0 : 2))),
+        Expanded(child: Text(_up(context.t(titleKey)), maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.cardTitle.copyWith(color: Colors.white, letterSpacing: hasLao(context.t(titleKey)) ? 0 : 1.5))),
         tagW,
       ]),
       const SizedBox(height: Gs.s3),
@@ -773,14 +786,14 @@ class NextCard extends ConsumerWidget {
         CalPage(g.date, onGradient: true),
         const SizedBox(width: Gs.s3),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [const _Plate(icon: 'clock', tint: _PlateTint.red), const SizedBox(width: Gs.s3), Text(g.time.isEmpty ? '–' : g.time, style: wText)]),
+          Row(children: [GsIcon.auto('clock', size: 19), const SizedBox(width: Gs.s3), Text(g.time.isEmpty ? '–' : g.time, style: wText)]),
           const SizedBox(height: Gs.s2),
-          Row(children: [const _Plate(icon: 'pin', tint: _PlateTint.green), const SizedBox(width: Gs.s3), Expanded(child: Text(g.court.isEmpty ? '–' : g.court, maxLines: 1, overflow: TextOverflow.ellipsis, style: wText))]),
+          Row(children: [GsIcon.auto('pin', size: 19), const SizedBox(width: Gs.s3), Expanded(child: Text(g.court.isEmpty ? '–' : g.court, maxLines: 1, overflow: TextOverflow.ellipsis, style: wText))]),
         ])),
       ]),
       const SizedBox(height: Gs.s3),
     ];
-    Widget count(int n) => Row(children: [const _Plate(icon: 'users', tint: _PlateTint.teal), const SizedBox(width: Gs.s3), Text('$n', style: wText)]);
+    Widget count(int n) => Row(children: [GsIcon.auto('users', size: 19), const SizedBox(width: Gs.s3), Text('$n', style: wText)]);
     if (g.kind == 'poll') {
       final np = NormPoll.of(g.poll!);
       final inUids = np.uidsFor(0), all = np.responses.length;
@@ -827,27 +840,6 @@ class NextCard extends ConsumerWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(gradient: GsGradients.brand(k), borderRadius: BorderRadius.circular(22), boxShadow: k.cardShadow),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-    );
-  }
-}
-
-enum _PlateTint { red, green, teal }
-
-/// The 3D object of the web (a tile with a glyph). Until the 3D pack lands in GsIcon, a rounded plate with the classic glyph.
-class _Plate extends StatelessWidget {
-  const _Plate({required this.icon, this.tint = _PlateTint.green});
-  final String icon;
-  final _PlateTint tint;
-  @override
-  Widget build(BuildContext context) {
-    final k = AppTokens.of(context);
-    final c = switch (tint) { _PlateTint.red => k.red, _PlateTint.teal => k.primary, _ => k.stSettled };
-    return Container(
-      width: 32,
-      height: 32,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: c.withValues(alpha: .85), borderRadius: BorderRadius.circular(Gs.rMd - 2), boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 4, offset: Offset(0, 2))]),
-      child: GsIcon(icon, size: 20, color: Colors.white),
     );
   }
 }

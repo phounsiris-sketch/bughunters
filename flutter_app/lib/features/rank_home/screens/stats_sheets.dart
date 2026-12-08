@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/gs_text_util.dart';
 import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
 import '../logic/stats_core.dart';
@@ -27,7 +28,7 @@ Future<void> showBadgesSheet(BuildContext context, WidgetRef ref, String uid) {
   return showRhSheet<void>(
     context,
     title: context.t('badges'),
-    icon: Icons.military_tech_outlined,
+    icon: 'medal',
     full: false,
     builder: (ctx) => Consumer(builder: (ctx, ref, _) {
       final k = AppTokens.of(ctx);
@@ -58,7 +59,7 @@ Future<void> showBadgesSheet(BuildContext context, WidgetRef ref, String uid) {
                   const SizedBox(height: 6),
                   ClipRRect(borderRadius: BorderRadius.circular(3), child: LinearProgressIndicator(value: b.percent / 100, minHeight: 5, color: b.earned ? const Color(0xFFF59E0B) : k.accent, backgroundColor: k.chipBg)),
                   const SizedBox(height: 4),
-                  Text(b.earned ? ctx.t('badgeEarned') : badgeProgress(ctx, b), style: TextStyle(color: k.textMuted, fontSize: 12)),
+                  Text(b.earned ? ctx.t('badgeEarned') : badgeProgress(ctx, b), style: GsText.small.copyWith(color: k.textMuted)),
                 ]),
               ),
             ),
@@ -80,7 +81,7 @@ Future<void> showProgressSheet(BuildContext context, WidgetRef ref, String uid) 
   return showRhSheet<void>(
     context,
     title: context.t('progress'),
-    icon: Icons.show_chart,
+    icon: 'chart',
     builder: (ctx) => ProgressBody(initialUid: uid),
   );
 }
@@ -110,21 +111,20 @@ class _ProgressBodyState extends ConsumerState<ProgressBody> {
     final children = <Widget>[
       RhCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          DropdownButtonFormField<String>(
-            key: const ValueKey('progressPlayer'),
-            initialValue: uid,
-            isExpanded: true,
-            items: [for (final u in uids) DropdownMenuItem(value: u, child: Text(nameOf(u), overflow: TextOverflow.ellipsis))],
+          RhSelect<String>(
+            fieldKey: const ValueKey('progressPlayer'),
+            value: uid,
+            items: [for (final u in uids) (u, nameOf(u))],
             onChanged: (v) => setState(() => uid = v ?? uid),
           ),
-          const SizedBox(height: 10),
-          ScopeChips(scope: scope, onChanged: (s) => setStatsScope(ref, s)),
+          const SizedBox(height: Gs.s3),
+          ScopeChips(scope: scope, onChanged: (s) => setStatsScope(ref, s), pills: true),
         ]),
       ),
     ];
     if (p == null || all.isEmpty) {
       children.add(EmptyBox(context.t('noGamesInPeriod'), icon: 'chart'));
-      return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), shrinkWrap: true, children: children);
+      return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 24), shrinkWrap: true, children: children);
     }
     var startR = ratingStart;
     for (final h in p.history) {
@@ -139,33 +139,33 @@ class _ProgressBodyState extends ConsumerState<ProgressBody> {
     children.add(RhCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text(context.t('ratingWord'), style: TextStyle(color: k.textMuted, fontSize: 12)),
-          Text('${pct(w, games.length)} ${context.t('winRate')}', style: TextStyle(color: k.textMuted, fontSize: 12)),
+          Text(context.t('ratingWord'), style: GsText.body.copyWith(color: k.textMuted)),
+          Text('${pct(w, games.length)} ${context.t('winRate')}', style: GsText.body.copyWith(color: k.textMuted)),
         ]),
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.end, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('${jsRound(endR).toInt()}', key: const ValueKey('progressRating'), style: TextStyle(color: k.text, fontSize: 32, fontWeight: FontWeight.w800)),
+            Text('${jsRound(endR).toInt()}', key: const ValueKey('progressRating'), style: TextStyle(color: k.text, fontSize: 40, fontWeight: FontWeight.w800)),
             const SizedBox(width: 8),
             Padding(padding: const EdgeInsets.only(bottom: 6), child: TrendText(trendDelta(endR, startR))),
           ]),
-          Text(fmtWL(w, l), key: const ValueKey('progressWl'), style: TextStyle(color: k.text, fontSize: 24, fontWeight: FontWeight.w800)),
+          Text(fmtWL(w, l), key: const ValueKey('progressWl'), style: TextStyle(color: k.text, fontSize: 32, fontWeight: FontWeight.w800)),
         ]),
         SparkChart([startR, ...inP.map((h) => h.r)], height: 90, startHollow: true),
         Wrap(spacing: 12, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.circle_outlined, size: 10, color: k.accent),
-            const SizedBox(width: 4),
-            Text('${context.t('startWord')} ${jsRound(startR).toInt()}', style: TextStyle(color: k.textMuted, fontSize: 12)),
+            Container(width: 12, height: 12, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: k.accent, width: 2))),
+            const SizedBox(width: 6),
+            Text('${context.t('startWord')} ${jsRound(startR).toInt()}', style: GsText.body.copyWith(color: k.textMuted)),
           ]),
           Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.circle, size: 10, color: k.accent),
-            const SizedBox(width: 4),
-            Text(context.t('gamesDots', {'n': inP.length}), style: TextStyle(color: k.textMuted, fontSize: 12)),
+            Container(width: 12, height: 12, decoration: BoxDecoration(shape: BoxShape.circle, color: k.accent)),
+            const SizedBox(width: 6),
+            Text(context.t('gamesDots', {'n': inP.length}), style: GsText.body.copyWith(color: k.textMuted)),
           ]),
         ]),
       ]),
     ));
-    Widget stat(String v, String lab) => Expanded(child: Column(children: [Text(v, style: TextStyle(color: k.text, fontSize: 18, fontWeight: FontWeight.w800)), Text(lab, style: TextStyle(color: k.textMuted, fontSize: 12))]));
+    Widget stat(String v, String lab) => Expanded(child: Column(children: [Text(v, style: TextStyle(color: k.text, fontSize: 22, fontWeight: FontWeight.w800)), Text(lab, style: GsText.body.copyWith(color: k.textMuted))]));
     String streak(int s) => s > 0 ? '$s${context.t('winShort')}' : s < 0 ? '${-s}${context.t('lossShort')}' : '–';
     children.add(RhCard(
       child: Row(children: [
@@ -177,28 +177,30 @@ class _ProgressBodyState extends ConsumerState<ProgressBody> {
     ));
     final ins = pairInsights(e, uid, games, scope);
     if (ins != null) {
-      Widget pairRow(PartnerRow x, String label, bool good) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+      Widget pairRow(PartnerRow x, String label, bool good) => Container(
+            margin: const EdgeInsets.symmetric(vertical: 6),
+            padding: const EdgeInsets.fromLTRB(Gs.s3, Gs.s3, Gs.s3, Gs.s3),
+            decoration: BoxDecoration(color: k.bg, borderRadius: BorderRadius.circular(Gs.rMd), border: Border(left: BorderSide(color: good ? k.stSettled : k.cRemind, width: 4))),
             child: Row(children: [
               RhAvatarStack([uid, x.uid], size: 28),
               const SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(label, style: TextStyle(color: good ? k.stSettled : k.cRemind, fontSize: 12, fontWeight: FontWeight.w700)),
-                Text('${nameOf(uid)} & ${nameOf(x.uid)}', style: TextStyle(color: k.text, fontWeight: FontWeight.w700)),
-                Text('${fmtWL(x.w, x.l)} · ${pct(x.w, x.n)}', style: TextStyle(color: k.textMuted, fontSize: 12)),
+                Text(label, style: GsText.body.copyWith(color: k.textMuted)),
+                Text('${nameOf(uid)} & ${nameOf(x.uid)}', style: TextStyle(color: k.text, fontSize: 18, fontWeight: FontWeight.w700)),
+                Text('${fmtWL(x.w, x.l)} · ${pct(x.w, x.n)}', style: GsText.body.copyWith(color: k.textMuted)),
               ])),
             ]),
           );
       children.add(RhCard(
         key: const ValueKey('pairInsights'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [GsIcon('users', size: 14, color: k.textSecondary), const SizedBox(width: 6), Text(context.t('bestWorstPair'), style: TextStyle(color: k.textSecondary, fontWeight: FontWeight.w700))]),
+          Row(children: [GsIcon.auto('users', size: 18), const SizedBox(width: Gs.s3), Expanded(child: Text(hasLao(context.t('bestWorstPair')) ? context.t('bestWorstPair') : context.t('bestWorstPair').toUpperCase(), style: GsText.cardTitle.copyWith(color: k.accentText(Theme.of(context).brightness), fontSize: 14, letterSpacing: hasLao(context.t('bestWorstPair')) ? 0 : 2)))]),
           const SizedBox(height: 6),
           if (ins.best == null) Text(context.t('bestPartnerNone', {'n': minPartnerGames}), style: TextStyle(color: k.textMuted)) else ...[pairRow(ins.best!, context.t('bestPartner'), true), if (ins.worst != null) pairRow(ins.worst!, context.t('worstPartner'), false)],
           const SizedBox(height: 8),
-          Row(children: [GsIcon('chart', size: 13, color: k.textSecondary), const SizedBox(width: 6), Text(context.t('insTipsTitle'), style: TextStyle(color: k.textSecondary, fontWeight: FontWeight.w700, fontSize: 13))]),
+          Row(children: [GsIcon('chart', size: 16, color: k.textMuted), const SizedBox(width: 6), Flexible(child: Text(context.t('insTipsTitle'), style: GsText.bodyMedium.copyWith(color: k.textMuted, fontWeight: FontWeight.w700)))]),
           for (final tip in ins.tips)
-            Padding(padding: const EdgeInsets.only(top: 4), child: Text('• ${context.t(tip.key, {'name': tip.uid == null ? '' : nameOf(tip.uid!)})}', style: TextStyle(color: k.textSecondary, fontSize: 14))),
+            Padding(padding: const EdgeInsets.only(top: 4), child: Text('• ${context.t(tip.key, {'name': tip.uid == null ? '' : nameOf(tip.uid!)})}', style: GsText.body.copyWith(color: k.text, fontSize: 16))),
         ]),
       ));
     }
@@ -223,19 +225,50 @@ class _ProgressBodyState extends ConsumerState<ProgressBody> {
           ),
       ]),
     ));
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), shrinkWrap: true, children: children);
+    return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 24), shrinkWrap: true, children: children);
   }
 }
 
-/// The row of scope buttons (js scopeChipsHtml)
+/// The row of scope buttons (js scopeChipsHtml). [pills] = the hero / Progress look: equal pill chips in a bordered box (css .period-btn).
 class ScopeChips extends StatelessWidget {
-  const ScopeChips({super.key, required this.scope, required this.onChanged});
+  const ScopeChips({super.key, required this.scope, required this.onChanged, this.pills = false});
   final String scope;
   final ValueChanged<String> onChanged;
+  final bool pills;
   @override
-  Widget build(BuildContext context) => SegChips<String>(
-        value: scope,
-        options: [for (final s in statsScopes) (s.$1, context.t(s.$2))],
-        onChanged: onChanged,
-      );
+  Widget build(BuildContext context) {
+    if (!pills) {
+      return SegChips<String>(tabs: true, value: scope, options: [for (final s in statsScopes) (s.$1, context.t(s.$2))], onChanged: onChanged);
+    }
+    final k = AppTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.all(Gs.s1),
+      decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: k.border, width: Gs.bw)),
+      child: IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final s in statsScopes)
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(left: s == statsScopes.first ? 0 : 2),
+                child: Semantics(
+                  button: true,
+                  selected: scope == s.$1,
+                  child: GsPressable(
+                    key: ValueKey('scope-${s.$1}'),
+                    onTap: () => onChanged(s.$1),
+                    child: AnimatedContainer(
+                      duration: Gs.dur,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: Gs.s2),
+                      decoration: BoxDecoration(color: scope == s.$1 ? k.primary : Colors.transparent, borderRadius: BorderRadius.circular(20), border: Border.all(color: scope == s.$1 ? k.primary : k.controlBorder, width: Gs.bw)),
+                      child: Text(context.t(s.$2), textAlign: TextAlign.center, maxLines: 2, style: GsText.chip.copyWith(color: scope == s.$1 ? Colors.white : k.text, fontWeight: scope == s.$1 ? FontWeight.w700 : FontWeight.w500, fontSize: 13, height: 1.15)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      ),
+    );
+  }
 }

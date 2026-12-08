@@ -73,20 +73,20 @@ void main() {
       await pumpApp(tester, Seed(users: const {'me': 'Me', 'ton': 'Ton', 'al': 'Al', 'bo': 'Bo'}, sessions: [s], matches: [match('m1', '2026-10-17', ['me', 'ton'], ['al', 'bo'], true)]));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('calMonthYear')), findsOneWidget);
-      expect(find.text('Oct 2026'), findsOneWidget);
+      expect(find.text('OCT 2026'), findsOneWidget);
       expect(find.text('20'), findsWidgets);
       expect(find.byKey(const ValueKey('nextOpen')), findsOneWidget);
       // the strip: Play, Spending, Rating, Payments (last)
       final dots = find.descendant(of: find.byKey(const ValueKey('homeStripDots')), matching: find.byType(Container));
       expect(dots, findsNWidgets(4));
-      expect(find.text(t('homePlay')), findsWidgets);
-      expect(find.text(t('homeSpending')), findsOneWidget);
-      expect(find.text(t('homePayments')), findsNothing, reason: 'payments is the last card, not in view yet');
+      expect(find.text(t('homePlay').toUpperCase()), findsWidgets);
+      expect(find.text(t('homeSpending').toUpperCase()), findsOneWidget);
+      expect(find.text(t('homePayments').toUpperCase()), findsNothing, reason: 'payments is the last card, not in view yet');
       for (var i = 0; i < 3; i++) {
         await tester.drag(find.byKey(const ValueKey('homeStrip')), const Offset(-420, 0));
         await tester.pumpAndSettle();
       }
-      expect(find.text(t('homePayments')), findsOneWidget);
+      expect(find.text(t('homePayments').toUpperCase()), findsOneWidget);
     });
 
     testWidgets('empty home: no next game text and a vote button; start card until a game exists', (tester) async {

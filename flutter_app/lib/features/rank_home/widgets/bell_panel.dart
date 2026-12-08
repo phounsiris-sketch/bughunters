@@ -7,6 +7,7 @@ import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
 import '../logic/notifications.dart';
 import '../state/providers.dart';
+import '../../../core/ui/gs_text_util.dart';
 import 'rh_widgets.dart';
 
 /// Open the bell: a panel under the header with the list, the filter chips, "clear all" and the two push rows.
@@ -17,9 +18,10 @@ Future<void> showBellPanel(BuildContext context, WidgetRef ref) {
     context: context,
     barrierDismissible: true,
     barrierLabel: context.t('close'),
-    barrierColor: Colors.black38,
+    barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 160),
-    pageBuilder: (ctx, _, _) => const SafeArea(child: Align(alignment: Alignment.topCenter, child: BellPanel())),
+    // css .notif-panel: under the 46 px header, 10 px from the sides
+    pageBuilder: (ctx, _, _) => Padding(padding: EdgeInsets.fromLTRB(10, MediaQuery.of(ctx).padding.top + 46 + 18, 10, 0), child: const Align(alignment: Alignment.topCenter, child: BellPanel())),
     transitionBuilder: (ctx, anim, _, child) => FadeTransition(opacity: anim, child: SlideTransition(position: Tween(begin: const Offset(0, -0.04), end: Offset.zero).animate(anim), child: child)),
   );
 }
@@ -45,24 +47,22 @@ class _BellPanelState extends ConsumerState<BellPanel> {
     final st = ref.watch(pushStateProvider);
     final maxH = MediaQuery.of(context).size.height * 0.78;
     return Material(
-      color: k.card,
-      elevation: 8,
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: ConstrainedBox(
+      color: Colors.transparent,
+      child: Container(
         key: const ValueKey('bellPanel'),
         constraints: BoxConstraints(maxWidth: 480, maxHeight: maxH),
+        decoration: BoxDecoration(color: k.card, borderRadius: BorderRadius.circular(Gs.rMenu), border: Border.all(color: k.border, width: Gs.bw), boxShadow: Gs.shadowMenu),
+        clipBehavior: Clip.antiAlias,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+            padding: const EdgeInsets.fromLTRB(16, 14, 12, 4),
             child: Row(children: [
-              Expanded(child: Text(context.t('notifications'), style: TextStyle(color: k.text, fontSize: 16, fontWeight: FontWeight.w700))),
+              Expanded(child: Text(hasLao(context.t('notifications')) ? context.t('notifications') : context.t('notifications').toUpperCase(), style: GsText.cardTitle.copyWith(fontSize: 14, color: k.accentText(Theme.of(context).brightness), letterSpacing: hasLao(context.t('notifications')) ? 0 : 2))),
               if (events.isNotEmpty)
-                TextButton.icon(
+                GsPressable(
                   key: const ValueKey('bellClear'),
-                  onPressed: () => ref.read(notifHiddenProvider.notifier).clearAll(now),
-                  icon: const Icon(Icons.delete_outline, size: 16),
-                  label: Text(context.t('clearAll')),
+                  onTap: () => ref.read(notifHiddenProvider.notifier).clearAll(now),
+                  child: Padding(padding: const EdgeInsets.all(Gs.s2), child: Row(mainAxisSize: MainAxisSize.min, children: [GsIcon('trash', size: 16, color: k.textMuted), const SizedBox(width: 4), Text(context.t('clearAll'), style: GsText.btnSm.copyWith(color: k.textMuted))])),
                 ),
             ]),
           ),
@@ -77,31 +77,25 @@ class _BellPanelState extends ConsumerState<BellPanel> {
           ),
           _PushRow(
             key: const ValueKey('bellPushLog'),
-            leading: GsIcon('bell', size: 16, color: k.textSecondary),
+            leading: GsIcon.auto('bell', size: 20),
             text: context.t('pbLogLink'),
             dot: unseenLog,
+            last: true,
             onTap: () {
               Navigator.of(context).pop();
               showPushLogSheet(context, ref);
             },
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-            child: Wrap(spacing: 6, runSpacing: 4, children: [
+            padding: const EdgeInsets.fromLTRB(Gs.s3, Gs.s2, Gs.s3, Gs.s1),
+            child: Wrap(spacing: Gs.s2, runSpacing: Gs.s2, children: [
               for (final f in [('all', context.t('allWord')), ('remind', context.t('reminders')), ('notif', context.t('notificationsWord'))])
-                ChoiceChip(
-                    key: ValueKey('bellFilter-${f.$1}'),
-                    label: Text('${f.$2} ${counts[f.$1]}'),
-                    selected: _filter == f.$1,
-                    selectedColor: f.$1 == 'remind' ? k.cRemind : f.$1 == 'notif' ? k.cNotif : k.primary,
-                    labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _filter == f.$1 ? (f.$1 == 'all' ? Colors.white : Colors.black87) : k.textSecondary),
-                    onSelected: (_) => setState(() => _filter = f.$1),
-                  ),
+                GsChip('${f.$2} ${counts[f.$1]}', key: ValueKey('bellFilter-${f.$1}'), selected: _filter == f.$1, onTap: () => setState(() => _filter = f.$1)),
             ]),
           ),
           Flexible(
             child: list.isEmpty
-                ? Padding(padding: const EdgeInsets.all(24), child: Text(context.t('noNotifications'), textAlign: TextAlign.center, style: TextStyle(color: k.textMuted)))
+                ? Padding(padding: const EdgeInsets.all(24), child: Text(context.t('noNotifications'), textAlign: TextAlign.center, style: GsText.emptyText.copyWith(color: k.textMuted, fontSize: 15)))
                 : ListView.builder(
                     shrinkWrap: true,
                     itemCount: list.length,
@@ -126,25 +120,28 @@ class _BellPanelState extends ConsumerState<BellPanel> {
 Color _stColor(String st, AppTokens k) => switch (st) { 'on' => k.stSettled, 'off' => k.cRemind, 'blocked' => k.red, _ => k.textMuted };
 
 class _PushRow extends StatelessWidget {
-  const _PushRow({super.key, required this.leading, required this.text, required this.onTap, this.dot = false});
+  const _PushRow({super.key, required this.leading, required this.text, required this.onTap, this.dot = false, this.last = false});
   final Widget leading;
   final String text;
   final VoidCallback onTap;
   final bool dot;
+  final bool last;
   @override
   Widget build(BuildContext context) {
     final k = AppTokens.of(context);
-    return InkWell(
+    return GsPressable(
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        constraints: const BoxConstraints(minHeight: 56),
+        margin: const EdgeInsets.symmetric(horizontal: Gs.s3 - 4),
+        padding: const EdgeInsets.symmetric(horizontal: Gs.s3, vertical: Gs.s2),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: k.border, width: Gs.bw), bottom: last ? BorderSide(color: k.border, width: Gs.bw) : BorderSide.none)),
         child: Row(children: [
-          leading,
-          const SizedBox(width: 10),
-          Expanded(child: Text(text, style: TextStyle(color: k.text, fontWeight: FontWeight.w600, fontSize: 14))),
+          SizedBox(width: 24, child: Center(child: leading)),
+          const SizedBox(width: Gs.s3),
+          Expanded(child: Text(text, style: GsText.bodyMedium.copyWith(color: k.text, fontWeight: FontWeight.w600, fontSize: 16))),
           if (dot) Container(key: const ValueKey('pbNew'), width: 8, height: 8, margin: const EdgeInsets.only(right: 6), decoration: BoxDecoration(color: k.red, shape: BoxShape.circle)),
-          Icon(Icons.chevron_right, size: 18, color: k.textMuted),
+          GsIcon('chevron', size: 18, color: k.textMuted),
         ]),
       ),
     );
@@ -171,7 +168,7 @@ class _NotifTile extends StatelessWidget {
           decoration: BoxDecoration(border: Border(left: BorderSide(color: c, width: 3))),
           padding: const EdgeInsets.fromLTRB(10, 8, 0, 8),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            CircleAvatar(radius: 16, backgroundColor: c.withValues(alpha: 0.2), child: GsIcon(ev.icon, size: 18, color: c)),
+            Container(width: 32, height: 32, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: c.withValues(alpha: 0.2)), child: GsIcon(ev.icon, size: 18, color: c)),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -180,7 +177,7 @@ class _NotifTile extends StatelessWidget {
                 Text(timeAgo(ev.time, now, (key, [v]) => context.t(key, v)), style: TextStyle(color: k.textMuted, fontSize: 12)),
               ]),
             ),
-            IconButton(tooltip: context.t('delete'), onPressed: onDelete, icon: const Icon(Icons.close, size: 18)),
+            Tooltip(message: context.t('delete'), child: GsPressable(onTap: onDelete, child: Padding(padding: const EdgeInsets.all(Gs.s3), child: GsIcon('close', size: 18, color: k.textMuted)))),
           ]),
         ),
       ),
@@ -206,13 +203,14 @@ Future<void> showPushStateSheet(BuildContext context, WidgetRef ref) {
             for (final key in ['pbHowAndroid', 'pbHowSamsung', 'pbHowIos']) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• ${ctx.t(key)}', style: TextStyle(color: k.textSecondary))),
           ],
           const SizedBox(height: 12),
-          OutlinedButton.icon(
+          GsButton(
+            kind: GsButtonKind.secondary,
+            icon: 'bell',
+            label: ctx.t('pbLogLink'),
             onPressed: () {
               Navigator.of(ctx).pop();
               showPushLogSheet(context, ref);
             },
-            icon: GsIcon('bell', size: 16),
-            label: Text(ctx.t('pbLogLink')),
           ),
         ]),
       );
@@ -233,7 +231,7 @@ String? pushLinkToRoute(String link) {
 
 /// js pbLogOpen: the newest 20 push messages grouped by day. Reading them marks the log as seen.
 Future<void> showPushLogSheet(BuildContext context, WidgetRef ref) {
-  return showRhSheet<void>(context, title: context.t('pbLogLink'), icon: Icons.notifications_none, builder: (ctx) => _PushLog(parent: context));
+  return showRhSheet<void>(context, title: context.t('pbLogLink'), icon: 'bell', builder: (ctx) => _PushLog(parent: context));
 }
 
 class _PushLog extends ConsumerWidget {
@@ -251,7 +249,7 @@ class _PushLog extends ConsumerWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(context.t('pbLogErr'), style: TextStyle(color: k.red)),
           const SizedBox(height: 8),
-          FilledButton(onPressed: () => ref.invalidate(pushLogProvider), child: Text(context.t('pbRetry'))),
+          GsButton(expand: false, onPressed: () => ref.invalidate(pushLogProvider), label: context.t('pbRetry')),
         ]),
       ),
       data: (items) {
@@ -284,7 +282,7 @@ class _PushLog extends ConsumerWidget {
                     Navigator.of(context).pop();
                     parent.go(route);
                   },
-            leading: Icon(rhIcon(_kindIcon(it.kind)), color: ok ? k.accent : k.red),
+            leading: GsIcon(_kindIcon(it.kind), size: 24, color: ok ? k.accent : k.red),
             title: Text(it.title, style: TextStyle(color: k.text, fontWeight: FontWeight.w700)),
             subtitle: Text('${it.body}\n${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')} · ${ok ? context.t('pbDelivered') : context.t('pbNotDelivered')}', style: TextStyle(color: k.textMuted)),
             isThreeLine: true,

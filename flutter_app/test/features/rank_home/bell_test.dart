@@ -19,7 +19,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('bellBtn')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('bellPanel')), findsOneWidget);
-    expect(find.text(t('notifications')), findsWidgets);
+    expect(find.text(t('notifications').toUpperCase()), findsWidgets);
     expect(find.text(t('notificationTag')), findsWidgets);
     // opening marks everything as seen: the badge is gone once the panel closes
     await tester.tapAt(const Offset(5, 1700));

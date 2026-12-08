@@ -10,6 +10,9 @@ const double navLift = 36;
 const double humpW = 88;
 const double barRadius = 26;
 
+/// css .bottom-nav --nav-dot: #f8fafc (white in light mode); the palette token is not near-white in every dark theme
+const Color _navDotDark = Color(0xFFF8FAFC);
+
 class NavItemSpec {
   const NavItemSpec(this.tab, this.labelKey, this.icon, this.path, {this.badge = 0});
   final NavTab tab;
@@ -84,6 +87,14 @@ class FloatingNavBar extends StatelessWidget {
   }
 }
 
+/// saturate(.78)
+const ColorFilter _desat = ColorFilter.matrix(<double>[
+  0.8394, 0.1432, 0.0144, 0, 0, //
+  0.0394, 0.9432, 0.0144, 0, 0, //
+  0.0394, 0.1432, 0.8144, 0, 0, //
+  0, 0, 0, 1, 0,
+]);
+
 class _NavItem extends StatelessWidget {
   const _NavItem({required this.spec, required this.active, required this.onTap, required this.dur});
   final NavItemSpec spec;
@@ -116,7 +127,13 @@ class _NavItem extends StatelessWidget {
                   width: 28,
                   height: 28,
                   child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
-                    AnimatedScale(
+                    // the bubble is 52 wide inside a 28 box (css .nav-icon::before): positioned so the box does not clamp it
+                    Positioned(
+                      left: -12,
+                      top: -12,
+                      width: 52,
+                      height: 52,
+                      child: AnimatedScale(
                       duration: dur,
                       curve: const Cubic(0.34, 1.56, 0.64, 1),
                       scale: active ? 1 : 0.4,
@@ -129,14 +146,22 @@ class _NavItem extends StatelessWidget {
                           height: 52,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: light ? Colors.white : k.navDot,
-                            border: Border.all(color: k.surface, width: 3),
-                            boxShadow: [BoxShadow(color: k.accent.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6))],
+                            color: light ? Colors.white : _navDotDark,
+                            // css: 0 0 0 3px surface ring, then the accent glow
+                            boxShadow: [BoxShadow(color: k.surface, spreadRadius: 3), BoxShadow(color: k.accent.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6))],
                           ),
                         ),
                       ),
                     ),
-                    GsIcon(spec.icon, size: 24, color: active ? k.navIco : k.textMuted),
+                    ),
+                    // css .nav-rich: active ×1.3, inactive opacity .82 and saturation .78
+                    Transform.scale(
+                      scale: active ? 1.3 : 1,
+                      child: Opacity(
+                        opacity: active ? 1 : .82,
+                        child: ColorFiltered(colorFilter: active ? const ColorFilter.mode(Color(0x00000000), BlendMode.dst) : _desat, child: GsMenuIcon(spec.icon, visual: GsMenuIcon.navVisual, color: active ? k.navIco : k.textMuted)),
+                      ),
+                    ),
                   ]),
                 ),
               ),

@@ -127,7 +127,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(t('gamesAll')));
       await tester.pumpAndSettle();
-      expect(find.text(t('pillToPay')), findsOneWidget);
+      expect(find.text(t('pillToPay').toUpperCase()), findsOneWidget);
       expect(find.text('50K ₭'), findsOneWidget);
       expect(find.text('${t('homePay')} ›'), findsOneWidget);
     });
