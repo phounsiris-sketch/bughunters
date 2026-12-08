@@ -57,7 +57,7 @@ void main() {
     await tester.tap(find.text('Yes, change'));
     await tester.pumpAndSettle();
     expect(find.textContaining('↺ for'), findsWidgets, reason: 'the game shows the stand-in tag');
-    expect(find.text('Out players'), findsOneWidget);
+    expect(find.text('OUT PLAYERS'), findsOneWidget);
     expect(find.text('Back in'), findsWidgets);
     expect(find.textContaining('undefined'), findsNothing);
     c.read(tournamentStoreProvider);
@@ -91,8 +91,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Fairness: partners & rest'));
     await tester.pumpAndSettle();
-    expect(find.text('Who meets who (rotation)'), findsOneWidget);
-    expect(find.text('Rest balance'), findsOneWidget);
+    expect(find.text('WHO MEETS WHO (ROTATION)'), findsOneWidget);
+    expect(find.text('REST BALANCE'), findsOneWidget);
     expect(find.textContaining('undefined'), findsNothing);
   });
 
@@ -157,15 +157,15 @@ void main() {
     await pump([], []);
     expect(find.textContaining('No champions yet'), findsOneWidget);
     await pump([HofDoc('S1', {...rec}..remove('src'))], []);
-    expect(find.text('Champion teams'), findsOneWidget);
-    expect(find.text('Champion players'), findsOneWidget);
-    expect(find.text('Tournaments'), findsOneWidget);
+    expect(find.text('CHAMPION TEAMS'), findsOneWidget);
+    expect(find.text('CHAMPION PLAYERS'), findsOneWidget);
+    expect(find.text('TOURNAMENTS'), findsOneWidget);
     expect(find.textContaining('8 players'), findsOneWidget);
     expect(find.byTooltip('Share winner card'), findsOneWidget);
     expect(find.textContaining('undefined'), findsNothing);
     // a finished tournament that is still only in the sessions: shown, with the quiet note
     await pump([], [SessionDoc('S9', {'groupId': 'g1', 'date': '2026-10-24', 'createdAt': 5, 'tourney': t})]);
-    expect(find.text('Champion teams'), findsOneWidget);
+    expect(find.text('CHAMPION TEAMS'), findsOneWidget);
     expect(find.textContaining('Some results are shown from your sessions'), findsOneWidget);
   });
 

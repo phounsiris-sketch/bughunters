@@ -3,65 +3,96 @@
 library;
 
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'controller.dart';
 import 'engine.dart';
 import 'info_model.dart';
+import 'tn_style.dart';
 import 'widgets.dart';
 
-/// js askConfirm: a yes / no question. kind ask | warn | danger.
+/// js askConfirm: a yes / no question as a bottom sheet (css `.sheet.ask`): tinted round icon, title, optional detail pill,
+/// body, a full-width answer (gradient, or red for danger) and a quiet Cancel. kind ask | warn | danger.
 Future<bool> showTnAsk(BuildContext context, TnAsk a) async {
-  final k = AppTokens.of(context);
-  final r = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      backgroundColor: k.card,
-      title: Text(a.title, style: TextStyle(color: k.text, fontWeight: FontWeight.w800, fontSize: 17)),
-      content: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (a.detail != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(a.detail!, style: TextStyle(color: a.kind == 'warn' ? k.orange : k.textSecondary, fontWeight: FontWeight.w700))),
-          if (a.body != null) Text(a.body!, style: TextStyle(color: k.textSecondary, height: 1.4)),
+  final r = await showGsSheet<bool>(
+    context,
+    builder: (ctx) {
+      final k = AppTokens.of(ctx);
+      final b = Theme.of(ctx).brightness;
+      final danger = a.kind == 'danger', warn = a.kind == 'warn';
+      final tint = danger ? k.red : (warn ? k.orange : k.accent);
+      final ink = danger ? k.dangerText(b) : (warn ? k.orange : k.accentText(b));
+      return TnScope(child: GsSheet(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Center(
+            child: Container(
+              width: 60,
+              height: 60,
+              margin: const EdgeInsets.only(top: 6, bottom: 12),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: tint.withValues(alpha: warn ? 0.18 : 0.16), shape: BoxShape.circle),
+              child: GsIcon(danger ? 'trash' : (warn ? 'warning' : 'question'), size: 28, color: ink),
+            ),
+          ),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Text(a.title, textAlign: TextAlign.center, style: GsText.sheetTitle.copyWith(color: k.text, fontSize: 17))),
+          if (a.detail != null)
+            Center(
+              child: Container(
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                decoration: BoxDecoration(color: k.chipBg, borderRadius: BorderRadius.circular(Gs.rPill), border: Border.all(color: k.controlBorder, width: Gs.bw)),
+                child: Text(a.detail!, textAlign: TextAlign.center, style: TextStyle(color: k.text, fontSize: 13, fontWeight: FontWeight.w600)),
+              ),
+            ),
+          if (a.body != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(a.body!, textAlign: TextAlign.center, style: TextStyle(color: k.textSecondary, fontSize: 14))),
+          const SizedBox(height: 20),
+          _AskBtn(a.yes, danger: danger, onTap: () => Navigator.pop(ctx, true)),
+          const SizedBox(height: 8),
+          _AskBtn(a.no, quiet: true, onTap: () => Navigator.pop(ctx, false)),
         ]),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(a.no)),
-        FilledButton(
-          style: a.kind == 'danger' ? FilledButton.styleFrom(backgroundColor: k.red) : (a.kind == 'warn' ? FilledButton.styleFrom(backgroundColor: k.orange) : null),
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(a.yes),
-        ),
-      ],
-    ),
+      ));
+    },
   );
   return r == true;
 }
 
-Widget _sheetFrame(BuildContext ctx, String title, List<Widget> children) {
-  final k = AppTokens.of(ctx);
-  return SafeArea(
-    child: Padding(
-      padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + MediaQuery.viewInsetsOf(ctx).bottom),
-      child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Center(child: Container(width: 40, height: 4, margin: const EdgeInsets.only(bottom: 10), decoration: BoxDecoration(color: k.border, borderRadius: BorderRadius.circular(2)))),
-          Text(title, style: TextStyle(color: k.text, fontSize: 18, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
-          ...children,
-        ]),
+/// css `.ask-btns button`: 50 high, r14, 16 / 700; quiet = the Cancel text button
+class _AskBtn extends StatelessWidget {
+  const _AskBtn(this.label, {required this.onTap, this.danger = false, this.quiet = false});
+  final String label;
+  final VoidCallback onTap;
+  final bool danger;
+  final bool quiet;
+  @override
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    return GsPressable(
+      onTap: onTap,
+      semanticLabel: label,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 50),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(Gs.s3),
+        decoration: BoxDecoration(
+          color: danger ? TnColors.dangerSolid : null,
+          gradient: danger || quiet ? null : GsGradients.brand(k),
+          borderRadius: BorderRadius.circular(Gs.rMenu),
+        ),
+        child: Text(label, textAlign: TextAlign.center, style: TextStyle(color: quiet ? k.textSecondary : Colors.white, fontSize: 16, fontWeight: quiet ? FontWeight.w600 : FontWeight.w700)),
       ),
-    ),
-  );
+    );
+  }
 }
 
-Future<T?> _sheet<T>(BuildContext context, WidgetBuilder b) => showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: false,
-      backgroundColor: AppTokens.of(context).card,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: b,
+/// A sheet body: title centred, content left-aligned with 10 between the parts (css `.tn-subwrap .sheet`)
+Widget _sheetFrame(BuildContext ctx, String title, List<Widget> children) => GsSheet(
+      title: title,
+      align: CrossAxisAlignment.stretch,
+      child: Padding(padding: const EdgeInsets.only(top: 10), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: tnGap(children, 10))),
     );
+
+Future<T?> _sheet<T>(BuildContext context, WidgetBuilder b) => showGsSheet<T>(context, builder: (ctx) => TnScope(child: b(ctx)));
 
 // ------------------------------------------------------------------ rules (i)
 
@@ -72,16 +103,13 @@ Future<void> showTnInfo(BuildContext context, TnController c) {
   return _sheet<void>(context, (ctx) {
     final k = AppTokens.of(ctx);
     return _sheetFrame(ctx, m.title, [
-      if (m.sub.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(m.sub, style: TextStyle(color: k.textMuted))),
+      if (m.sub.isNotEmpty) Text(m.sub, textAlign: TextAlign.center, style: TextStyle(color: k.textMuted, fontSize: 12)),
       for (final s in m.secs)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (s.h.isNotEmpty) Text(s.h, style: TextStyle(color: k.accent, fontWeight: FontWeight.w800)),
-            for (final p in s.p) Padding(padding: const EdgeInsets.only(top: 4), child: Text(p, style: TextStyle(color: k.textSecondary, height: 1.4))),
-          ]),
-        ),
-      TnBtn(t('close'), primary: true, onTap: () => Navigator.pop(ctx)),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: tnGap([
+          if (s.h.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(tnCap(s.h), style: TextStyle(color: k.accentText(Theme.of(ctx).brightness), fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.72))),
+          for (final p in s.p) Text(p, style: TextStyle(color: k.text, fontSize: 14, height: 1.45)),
+        ], 4)),
+      TnBtn(t('close'), primary: true, small: false, onTap: () => Navigator.pop(ctx)),
     ]);
   });
 }
@@ -92,7 +120,7 @@ Future<void> showTnFair(BuildContext context, TnController c) => _sheet<void>(co
       return _sheetFrame(ctx, t('tourFairTitle'), [
         TnMeetCard(c: c),
         TnRestCard(c: c),
-        TnBtn(t('close'), primary: true, onTap: () => Navigator.pop(ctx)),
+        TnBtn(t('close'), primary: true, small: false, onTap: () => Navigator.pop(ctx)),
       ]);
     });
 
@@ -105,32 +133,41 @@ Future<void> showTnFormat(BuildContext context, TnController c, String key) {
   return _sheet<void>(context, (ctx) {
     final k = AppTokens.of(ctx);
     return _sheetFrame(ctx, t('tourFmtTitle', {'s': c.serName(key)}), [
-      for (final f in const [1, 2, 3])
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(Gs.rMd),
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: tnGap([
+        for (final f in const [1, 2, 3])
+          GsPressable(
             onTap: () {
               Navigator.pop(ctx);
               c.askFormat(key, f);
             },
             child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: f == cur ? k.primary : k.border, width: f == cur ? 2 : 1)),
-              child: Row(children: [
-                Icon(f == cur ? Icons.radio_button_checked : Icons.radio_button_unchecked, color: f == cur ? k.primary : k.textMuted),
-                const SizedBox(width: 10),
+              constraints: const BoxConstraints(minHeight: 56),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(color: f == cur ? k.accent.withValues(alpha: 0.12) : k.card, borderRadius: BorderRadius.circular(Gs.rMenu), border: Border.all(color: f == cur ? k.accent : k.border, width: 1.5)),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                // css `.tn-fo-dot`: 20px ring, filled centre when chosen
+                Container(
+                  width: 20,
+                  height: 20,
+                  margin: const EdgeInsets.only(top: 2),
+                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: f == cur ? k.accent : k.textMuted, width: 2)),
+                  child: f == cur ? Center(child: Container(width: 8, height: 8, decoration: BoxDecoration(color: k.accent, shape: BoxShape.circle))) : null,
+                ),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${t('tourFmtName$f')}${f == 3 ? '  (${t('tourFmtDefault')})' : ''}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                    Text(t('tourFmtDesc$f'), style: TextStyle(color: k.textMuted, fontSize: 12)),
-                  ]),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: tnGap([
+                    Text.rich(TextSpan(children: [
+                      TextSpan(text: t('tourFmtName$f')),
+                      if (f == 3) TextSpan(text: '  ${t('tourFmtDefault')}', style: TextStyle(color: k.textMuted, fontSize: 11, fontWeight: FontWeight.w700)),
+                    ]), style: TextStyle(color: k.text, fontSize: 14, fontWeight: FontWeight.w700)),
+                    Text(t('tourFmtDesc$f'), style: TextStyle(color: k.textSecondary, fontSize: 12)),
+                  ], 3)),
                 ),
               ]),
             ),
           ),
-        ),
-      TnBtn(t('cancel'), onTap: () => Navigator.pop(ctx)),
+      ], 8)),
+      TnBtn(t('cancel'), small: false, onTap: () => Navigator.pop(ctx)),
     ]);
   });
 }
@@ -153,12 +190,12 @@ Future<void> showTnSub(BuildContext context, TnController c, int gi, {List<int>?
     return StatefulBuilder(builder: (ctx, setS) {
       final k = AppTokens.of(ctx);
       final lab = g['ph'] == 'rot' ? t('tourGame', {'k': gi + 1}) : c.labText(g['lab']);
+      final lbl = TextStyle(color: k.text, fontSize: 13, fontWeight: FontWeight.w700);
       final kids = <Widget>[
-        Text(t('tourSubWho'), style: const TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
+        Text(t('tourSubWho'), style: lbl),
         Wrap(spacing: 8, runSpacing: 6, children: [
           for (final i in onList)
-            TnChip(c.plain(i), on: from == i, leading: TnAvatar(uid: tourUid(tt, i), name: c.plain(i), url: c.users[tourUid(tt, i)]?.avatarUrl, size: 22), onTap: () {
+            TnChip(c.plain(i), on: from == i, minHeight: 44, leading: TnAvatar(uid: tourUid(tt, i), name: c.plain(i), url: c.users[tourUid(tt, i)]?.avatarUrl, size: 28), onTap: () {
               setS(() {
                 if (from != i) {
                   from = i;
@@ -176,71 +213,61 @@ Future<void> showTnSub(BuildContext context, TnController c, int gi, {List<int>?
           picked = false;
         }
         final ranked = tourRankEligible(tt, g, from, c.posName, onList);
+        const ok = Color(0xFF22C55E); // css `.tn-pick.on`
         kids.addAll([
-          const SizedBox(height: 12),
-          Text(t('tourOutWhy'), style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
-          Wrap(spacing: 8, children: [for (final w in tourWhy) TnChip(t('tourWhy_$w'), on: why == w, onTap: () => setS(() => why = w))]),
-          const SizedBox(height: 8),
+          Text(t('tourOutWhy'), style: lbl),
+          Wrap(spacing: 8, runSpacing: 6, children: [for (final w in tourWhy) TnChip(t('tourWhy_$w'), on: why == w, minHeight: 44, onTap: () => setS(() => why = w))]),
           TextField(
             controller: noteCtl,
             maxLength: 60,
             onChanged: (v) => note = v,
             decoration: InputDecoration(hintText: t('tourOutNote'), isDense: true, counterText: ''),
           ),
-          const SizedBox(height: 8),
-          Text(t('tourSubIn'), style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
+          Text(t('tourSubIn'), style: lbl),
           if (el.isEmpty)
-            Text(t('tourSubNone'), style: TextStyle(color: k.orange))
+            Text(t('tourSubNone'), style: TextStyle(color: k.red, fontSize: 13, fontWeight: FontWeight.w700))
           else
-            for (final i in ranked)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(Gs.rMd),
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: tnGap([
+              for (final i in ranked)
+                GsPressable(
                   onTap: () => setS(() {
                     to = i;
                     picked = true;
                   }),
                   child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: to == i ? k.primary : k.border, width: to == i ? 2 : 1)),
+                    constraints: const BoxConstraints(minHeight: 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(color: to == i ? ok.withValues(alpha: 0.10) : k.card, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: to == i ? ok : k.border, width: 1.5)),
                     child: Row(children: [
                       TnAvatar(uid: tourUid(tt, i), name: c.plain(i), url: c.users[tourUid(tt, i)]?.avatarUrl, size: 28),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(c.plain(i), style: const TextStyle(fontWeight: FontWeight.w700))),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(c.plain(i), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.text, fontSize: 14, fontWeight: FontWeight.w700))),
                       Text(t('tourSubPlayed', {'k': tourPlayed(tt, i)}), style: TextStyle(color: k.textMuted, fontSize: 12)),
-                      if (i == auto) TnTag(t('tourSubPicked'), color: k.accent),
+                      if (i == auto) TnTag(t('tourSubPicked'), color: ok),
                     ]),
                   ),
                 ),
-              ),
-          const SizedBox(height: 8),
-          Text(t('tourSubFor'), style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
-          Wrap(spacing: 8, children: [
-            TnChip(t('tourSubOne'), on: !allGames, onTap: () => setS(() => allGames = false)),
-            TnChip(t('tourSubAll', {'name': c.plain(from)}), on: allGames, onTap: () => setS(() => allGames = true)),
+            ], 6)),
+          Text(t('tourSubFor'), style: lbl),
+          Wrap(spacing: 8, runSpacing: 6, children: [
+            TnChip(t('tourSubOne'), on: !allGames, minHeight: 44, onTap: () => setS(() => allGames = false)),
+            TnChip(t('tourSubAll', {'name': c.plain(from)}), on: allGames, minHeight: 44, onTap: () => setS(() => allGames = true)),
           ]),
         ]);
       } else {
-        kids.addAll([const SizedBox(height: 8), TnNote(t('tourSubPick'))]);
+        kids.add(TnNote(t('tourSubPick')));
       }
-      kids.addAll([
-        const SizedBox(height: 14),
-        Row(children: [
-          Expanded(
-            child: TnBtn(t('tourSubGo'), primary: true, onTap: from < 0 ? null : () {
-              final f = from, tt0 = to, w = why, nn = note, al = allGames;
-              Navigator.pop(ctx);
-              c.askSub(gi, from: f, to: tt0, why: w, note: nn, all: al);
-            }),
-          ),
-          const SizedBox(width: 8),
-          Expanded(child: TnBtn(t('cancel'), onTap: () => Navigator.pop(ctx))),
-        ]),
-      ]);
+      kids.add(Row(children: [
+        Expanded(
+          child: TnBtn(t('tourSubGo'), primary: true, small: false, solid: true, minHeight: 44, onTap: from < 0 ? null : () {
+            final f = from, tt0 = to, w = why, nn = note, al = allGames;
+            Navigator.pop(ctx);
+            c.askSub(gi, from: f, to: tt0, why: w, note: nn, all: al);
+          }),
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: TnBtn(t('cancel'), small: false, minHeight: 44, onTap: () => Navigator.pop(ctx))),
+      ]));
       return _sheetFrame(ctx, t('tourSubTitle', {'game': lab}), kids);
     });
   }).whenComplete(noteCtl.dispose);

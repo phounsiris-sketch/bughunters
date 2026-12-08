@@ -15,7 +15,7 @@ void main() {
   testWidgets('start, draw, play a score, make the pairs, playoff, winner podium, tabs, clear asks', (tester) async {
     await pumpScreen(tester);
     expect(find.text('Start · 8 players · ~3h00–3h30'), findsOneWidget);
-    expect(find.text('How it works'), findsOneWidget);
+    expect(find.text('HOW IT WORKS'), findsOneWidget);
     await tester.tap(find.text('Start · 8 players · ~3h00–3h30'));
     await tester.pumpAndSettle();
     expect(find.text('Start tournament?'), findsOneWidget, reason: 'start asks before drawing');
@@ -32,8 +32,8 @@ void main() {
     expect(count('Waiting'), 5, reason: 'the 5 matches after the up-next one say Waiting');
     expect(count('Live score'), 1, reason: 'only the up-next match has Live score');
     expect(find.text('Fairness: partners & rest'), findsOneWidget);
-    expect(find.text('Player standings'), findsOneWidget);
-    expect(find.text('Who meets who (rotation)'), findsNothing);
+    expect(find.text('PLAYER STANDINGS'), findsOneWidget);
+    expect(find.text('WHO MEETS WHO (ROTATION)'), findsNothing);
     expect(find.textContaining('undefined'), findsNothing);
     expect(find.textContaining('NaN'), findsNothing);
     // the stage button opens the score editor, save puts the score
@@ -52,12 +52,12 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(find.text('Make the pairs'), findsWidgets);
-    expect(find.textContaining('Rotation done: 6 matches'), findsOneWidget);
+    expect(find.textContaining('ROTATION DONE: 6 MATCHES'), findsOneWidget);
     await tester.tap(find.text('Make the pairs').first);
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    expect(find.text('Playoff bracket'), findsOneWidget);
+    expect(find.text('PLAYOFF BRACKET'), findsOneWidget);
     // play until the tournament is done (each tap: the stage button then Save score)
     var guard = 0;
     while (find.text('See the winner').evaluate().isEmpty && guard++ < 20) {
@@ -78,7 +78,7 @@ void main() {
     // an earlier step opens for a look, then back to now
     await tester.tap(find.text('Rotation'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Rotation, random partners'), findsOneWidget);
+    expect(find.textContaining('ROTATION, RANDOM PARTNERS'), findsOneWidget);
     expect(find.textContaining('Back to now: Winner'), findsOneWidget);
     await tester.tap(find.textContaining('Back to now: Winner'));
     await tester.pumpAndSettle();
@@ -118,7 +118,7 @@ void main() {
     for (final n in [4, 5, 7, 12]) {
       final t = tourNew(uids(n), seeded(n));
       await pumpScreen(tester, players: n, tourney: t);
-      expect(find.text('Player standings'), findsOneWidget, reason: 'n=$n');
+      expect(find.text('PLAYER STANDINGS'), findsOneWidget, reason: 'n=$n');
       expect(find.textContaining('undefined'), findsNothing);
       await tester.pumpWidget(const SizedBox());
     }
@@ -133,8 +133,8 @@ void main() {
     tourMarkOut(t, 0, 'injury', 'knee');
     await pumpScreen(tester, players: 10, tourney: t);
     expect(find.textContaining('Out: injury'), findsWidgets);
-    expect(find.text('Playoff bracket'), findsOneWidget);
-    expect(find.textContaining('Final · best of 3'), findsOneWidget);
+    expect(find.text('PLAYOFF BRACKET'), findsOneWidget);
+    expect(find.textContaining('FINAL · BEST OF 3'), findsOneWidget);
     expect(find.text('Format:'), findsWidgets, reason: 'organiser sees the format chip');
   });
 }

@@ -5,11 +5,13 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'controller.dart';
 import 'engine.dart';
 import 'sheets.dart';
+import 'tn_style.dart';
 import 'tournament_screen.dart';
 import 'widgets.dart';
 
@@ -43,31 +45,46 @@ class _TournamentPanelState extends ConsumerState<TournamentPanel> {
     if (st.act == 'start') act = 'start';
     if (st.act == 'draw') act = 'draw';
     if (st.act == 'play') act = 'play';
-    return TnSection(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    // css `.tn-card`: a strip on the surface colour under the session card, rule above, 10 x 14 padding, 6 between the lines
+    return TnScope(child: Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(color: k.surface, border: Border(top: BorderSide(color: k.border, width: Gs.bw))),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: tnGap([
         Row(children: [
-          Icon(Icons.emoji_events_outlined, size: 16, color: k.accent),
-          const SizedBox(width: 6),
-          Expanded(child: Text(c.line(), style: TextStyle(color: k.textSecondary, fontSize: 13, fontWeight: FontWeight.w600))),
+          const TnTrophyTile(size: 28),
+          const SizedBox(width: 12),
+          Expanded(child: Text(c.line(), style: TextStyle(color: k.textSecondary, fontSize: 12, fontWeight: FontWeight.w700))),
         ]),
-        if (tt != null) ...[
-          const SizedBox(height: 6),
-          ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: pct, minHeight: 5, backgroundColor: k.chipBg, color: k.accent)),
-        ],
-        const SizedBox(height: 10),
-        Row(children: [
+        if (tt != null) LinearProgressIndicator(value: pct, minHeight: 5, borderRadius: BorderRadius.circular(Gs.rPill), backgroundColor: k.border, color: k.primaryLight),
+        IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(
             child: TnBtn(
               st.label,
               primary: true,
               small: false,
-              icon: st.act == 'winner' ? Icons.emoji_events : (st.act == 'start' || st.act == 'draw' ? Icons.casino_outlined : null),
+              leading: st.act == 'start' || st.act == 'draw' ? const TnDiceIcon() : null,
               onTap: st.disabled ? null : () => context.push(Routes.tournamentPath(widget.sessionId) + (act == null ? '' : '?act=$act')),
             ),
           ),
-          if (tt == null) IconButton(tooltip: t('tourInfoBtn'), icon: const Icon(Icons.info_outline), onPressed: () => showTnInfo(context, c)),
-        ]),
-      ]),
-    );
+          if (tt == null) ...[
+            const SizedBox(width: 8),
+            GsPressable(
+              onTap: () => showTnInfo(context, c),
+              semanticLabel: t('tourInfoBtn'),
+              child: Tooltip(
+                message: t('tourInfoBtn'),
+                child: Container(
+                  width: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: k.card, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: k.border, width: Gs.bw)),
+                  child: TnInfoIcon(size: 22, color: k.primaryLight),
+                ),
+              ),
+            ),
+          ],
+        ])),
+      ], 6)),
+    ));
   }
 }
