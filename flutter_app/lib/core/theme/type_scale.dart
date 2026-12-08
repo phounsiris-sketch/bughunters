@@ -29,8 +29,7 @@ class Gs {
   static const Duration dur = Duration(milliseconds: 300);
   static const Curve easeOut = Cubic(0.22, 1, 0.36, 1);
 
-  /// css body font-family: 'Montserrat', 'Noto Sans Lao', sans-serif. The font files are not bundled yet (P1 adds
-  /// them with the theme picker); until then the platform font is used and Lao falls back to the system Lao font.
+  /// css body font-family: 'Montserrat', 'Noto Sans Lao', sans-serif. Both are bundled in assets/fonts (static TTFs, OFL).
   static const String fontFamily = 'Montserrat';
   static const List<String> fontFallback = ['Noto Sans Lao'];
 
