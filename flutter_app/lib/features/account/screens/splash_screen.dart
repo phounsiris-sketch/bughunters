@@ -90,7 +90,7 @@ class _OpeningSplashState extends ConsumerState<OpeningSplash> with SingleTicker
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Opacity(
                   opacity: Curves.easeOut.transform((_c.value * 2).clamp(0, 1)),
-                  child: Container(width: 84, height: 84, decoration: BoxDecoration(color: _rgb(pal.hot), borderRadius: BorderRadius.circular(22)), child: const Icon(Icons.sports_tennis, color: Colors.white, size: 46)),
+                  child: const Text('\u{1F3F8}', style: TextStyle(fontSize: 72)),
                 ),
                 const SizedBox(height: 18),
                 ClipRect(

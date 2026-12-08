@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 
 /// css .lv-* colours
 Color levelColor(Level l) => switch (l) {
@@ -25,8 +26,8 @@ class LevelBadge extends StatelessWidget {
       message: t('lvName_${l.wire}'),
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: small ? 6 : 9, vertical: small ? 1 : 3),
-        decoration: BoxDecoration(color: levelColor(l), borderRadius: BorderRadius.circular(8)),
-        child: Text(l.short, style: TextStyle(color: Colors.white, fontSize: small ? 11 : 13, fontWeight: FontWeight.w800)),
+        decoration: BoxDecoration(color: levelColor(l), borderRadius: BorderRadius.circular(Gs.rSm)),
+        child: Text(l.short, style: GsText.pill.copyWith(letterSpacing: 0, color: Colors.white, fontSize: small ? Gs.tXs : 13)),
       ),
     );
   }
@@ -43,7 +44,7 @@ class LevelPicker extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final l in Level.values)
-          GestureDetector(
+          GsPressable(
             key: ValueKey('level_${l.wire}'),
             onTap: () => onChanged(selected == l ? null : l),
             child: Container(
@@ -53,51 +54,50 @@ class LevelPicker extends StatelessWidget {
               decoration: BoxDecoration(
                 color: selected == l ? levelColor(l) : tk.chipBg,
                 borderRadius: BorderRadius.circular(Gs.rMd),
-                border: Border.all(color: selected == l ? levelColor(l) : tk.border),
+                border: Border.all(color: selected == l ? levelColor(l) : tk.controlBorder, width: Gs.bw),
               ),
-              child: Text(l.short, style: TextStyle(fontWeight: FontWeight.w800, color: selected == l ? Colors.white : tk.text)),
+              child: Text(l.short, style: GsText.seg.copyWith(fontWeight: FontWeight.w700, color: selected == l ? Colors.white : tk.text)),
             ),
           ),
       ]),
       const SizedBox(height: 6),
       Text.rich(TextSpan(children: [
         if (selected != null) TextSpan(text: '${t('lvName_${selected!.wire}')} - ${t('lvDesc_${selected!.wire}')} · ', style: TextStyle(fontWeight: FontWeight.w600, color: tk.textSecondary)),
-        TextSpan(text: t('levelGuideLink'), style: TextStyle(color: tk.accent, decoration: TextDecoration.underline)),
-      ]), style: const TextStyle(fontSize: 12)),
-      Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => showLevelGuide(context), child: Text(t('levelGuideTitle')))),
+        TextSpan(text: t('levelGuideLink'), style: TextStyle(color: tk.primaryLight)),
+      ]), style: GsText.small),
+      GsPressable(
+        onTap: () => showLevelGuide(context),
+        child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(t('levelGuideTitle'), style: GsText.chip.copyWith(fontWeight: FontWeight.w400, color: tk.primaryLight))),
+      ),
     ]);
   }
 }
 
 /// js showLevelGuide: the level table as a sheet
-Future<void> showLevelGuide(BuildContext context) => showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
+Future<void> showLevelGuide(BuildContext context) => showGsSheet<void>(
+      context,
       builder: (c) {
         final tk = AppTokens.of(c);
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(child: Text(t('levelGuideTitle'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17))),
-                IconButton(onPressed: () => Navigator.pop(c), icon: const Icon(Icons.close), tooltip: t('close')),
-              ]),
-              for (final l in Level.values)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    LevelBadge(level: l, small: false),
-                    const SizedBox(width: 12),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(t('lvName_${l.wire}'), style: const TextStyle(fontWeight: FontWeight.w700)),
-                      Text(t('lvDesc_${l.wire}'), style: TextStyle(fontSize: 13, color: tk.textSecondary)),
-                    ])),
-                  ]),
-                ),
-              Padding(padding: const EdgeInsets.only(top: 8), child: Text(t('levelGuideNote'), style: TextStyle(fontSize: 12, color: tk.textMuted))),
-            ]),
-          ),
+        return GsSheet(
+          title: t('levelGuideTitle'),
+          align: CrossAxisAlignment.start,
+          actions: [GsButton(label: t('close'), kind: GsButtonKind.ghost, onPressed: () => Navigator.pop(c))],
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const SizedBox(height: Gs.s3),
+            for (final l in Level.values)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  LevelBadge(level: l, small: false),
+                  const SizedBox(width: Gs.s3),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(t('lvName_${l.wire}'), style: GsText.body.copyWith(fontWeight: FontWeight.w700, color: tk.text)),
+                    Text(t('lvDesc_${l.wire}'), style: GsText.sheetBody.copyWith(color: tk.textSecondary)),
+                  ])),
+                ]),
+              ),
+            Padding(padding: const EdgeInsets.symmetric(vertical: Gs.s2), child: Text(t('levelGuideNote'), style: GsText.small.copyWith(color: tk.textMuted))),
+          ]),
         );
       },
     );

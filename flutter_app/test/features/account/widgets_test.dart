@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart' show GsButton;
 import 'package:godsmash/features/account/data/auth_api.dart';
 import 'package:godsmash/features/account/fx/special_fx.dart';
 import 'package:godsmash/features/account/logic/image_logic.dart';
@@ -99,7 +100,7 @@ void main() {
       await _scope(tester, const AuthScreen(), auth: auth);
       await tester.enterText(find.byKey(const ValueKey('authEmail')), '  a@b.co ');
       await tester.enterText(find.byKey(const ValueKey('authPassword')), 'secret1');
-      await tester.tap(find.widgetWithText(TextButton, 'Sign in'));
+      await tester.tap(find.widgetWithText(GsButton, 'Sign in'));
       await tester.pump();
       expect(auth.calls, ['signIn a@b.co']);
     });
@@ -109,7 +110,7 @@ void main() {
       await _scope(tester, const AuthScreen(), auth: auth);
       await tester.enterText(find.byKey(const ValueKey('authEmail')), 'a@b.co');
       await tester.enterText(find.byKey(const ValueKey('authPassword')), 'secret1');
-      await tester.tap(find.widgetWithText(TextButton, 'Sign in'));
+      await tester.tap(find.widgetWithText(GsButton, 'Sign in'));
       await tester.pump();
       await tester.pump();
       expect(find.text('Wrong email or password'), findsOneWidget);
@@ -142,7 +143,7 @@ void main() {
       expect(find.text('Confirm password'), findsOneWidget);
       await tester.enterText(find.byKey(const ValueKey('authEmail')), 'a@b.co');
       await tester.enterText(find.byKey(const ValueKey('authPassword')), 'secret1');
-      await tester.tap(find.widgetWithText(TextButton, 'Create account'));
+      await tester.tap(find.widgetWithText(GsButton, 'Create account'));
       await tester.pump();
       expect(find.text('Display Name'), findsWidgets); // the name is missing: the toast says so
       expect(auth.calls, isEmpty);
@@ -155,7 +156,7 @@ void main() {
       await _scope(tester, const VerifyScreen(email: 'x@y.zz'), auth: auth);
       expect(find.byKey(const ValueKey('verifyEmail')), findsOneWidget);
       expect(find.text('x@y.zz'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, 'Resend email'));
+      await tester.tap(find.widgetWithText(GsButton, 'Resend email'));
       await tester.pump();
       await tester.pump();
       expect(auth.calls, ['verify']);
@@ -234,7 +235,9 @@ void main() {
 
     test('settings helpers', () {
       expect(paletteNameKey('midnight'), 'palMidnight');
-      expect(normIconLook('solar'), 'classic');
+      expect(normIconLook('solar'), '3d'); // core gsIconLook: unset / old value = the web default
+      expect(normIconLook(null), '3d');
+      expect(normIconLook('classic'), 'classic');
       expect(normIconLook('glass'), 'glass');
       expect(iconLookAnimates('3d'), true);
       expect(iconLookAnimates('clay'), false);

@@ -10,7 +10,8 @@ import '../logic/profile_logic.dart';
 import '../logic/user_stats.dart';
 import '../slots.dart';
 import '../state/providers.dart';
-import '../widgets/gs_widgets.dart';
+import '../../../core/ui/ui.dart';
+import '../widgets/account_widgets.dart';
 import '../widgets/level_widgets.dart';
 import 'config_screens.dart';
 import 'profile_screens.dart';
@@ -77,34 +78,39 @@ class UserScreen extends ConsumerWidget {
     final times = u.timeFrom.isEmpty ? '' : (u.timeTo.isEmpty ? u.timeFrom : '${u.timeFrom}–${u.timeTo}');
     push('daysFree', t('daysFree'), days.isEmpty && times.isEmpty ? null : Text('$days${days.isNotEmpty && times.isNotEmpty ? ' · ' : ''}$times'));
 
-    Widget stat(IconData i, Object v, String label) => Expanded(
-          child: Container(
-            margin: const EdgeInsets.all(3),
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: tk.border)),
-            child: Column(children: [Icon(i, size: 16, color: tk.accent), Text('$v', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)), Text(label, style: TextStyle(fontSize: 11, color: tk.textMuted), textAlign: TextAlign.center)]),
-          ),
+    Widget stat(String icon, Object v, String label) => GsCard(
+          margin: EdgeInsets.zero,
+          radius: Gs.rMenu,
+          padding: const EdgeInsets.symmetric(vertical: Gs.s3, horizontal: 6),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            GsIcon.auto(icon, size: 24, color: tk.accent),
+            const SizedBox(height: 2),
+            Text('$v', style: TextStyle(fontSize: Gs.tLg, fontWeight: FontWeight.w700, color: tk.text)),
+            Text(label, style: GsText.formLabel.copyWith(fontWeight: FontWeight.w400, color: tk.textMuted), textAlign: TextAlign.center),
+          ]),
         );
 
     final phone = u.phone;
-    return AccountPage(title: u.name, children: [
+    return AccountPage(title: u.name, showTitle: false, crumb: t('tabPlayers'), onCrumb: () => context.pop(), children: [
       GsCard(
+        padding: const EdgeInsets.all(Gs.s4),
         child: Column(children: [
-          GestureDetector(onTap: photo == null ? null : () => viewPhoto(context, ref, photo), child: GsAvatar(uid: uid, size: 84, user: u)),
+          GestureDetector(onTap: photo == null ? null : () => viewPhoto(context, ref, photo), child: AccountAvatar(uid: uid, size: 84, user: u)),
           if (ref.watch(myProfileProvider).value?.blocked.contains(uid) == true)
-            Padding(padding: const EdgeInsets.only(top: 8), child: Text(t('youBlocked'), style: TextStyle(color: tk.textMuted, fontSize: 12))),
-          const SizedBox(height: 8),
-          Text(u.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            Padding(padding: const EdgeInsets.only(top: 8), child: Text(t('youBlocked'), style: GsText.small.copyWith(color: tk.textMuted))),
+          const SizedBox(height: Gs.s2),
+          Text(u.name, style: GsText.modalTitle.copyWith(color: tk.text)),
           const SizedBox(height: 6),
-          u.manual
-              ? Chip(label: Text(t('manualPlayer')))
-              : PermBadges(member: mem, superAdmin: isSuperAdminEmail(u.email), perms: u.perms),
+          u.manual ? GsPill(t('manualPlayer')) : PermBadges(member: mem, superAdmin: isSuperAdminEmail(u.email), perms: u.perms),
           if (phone.isNotEmpty && see('phone'))
-            Wrap(spacing: 8, children: [
-              ActionChip(avatar: const Icon(Icons.phone, size: 14), label: Text(fmtPhone(phone)), onPressed: () => launchUrl(Uri.parse('tel:$phone'))),
-              ActionChip(label: const Text('WhatsApp'), onPressed: () => launchUrl(Uri.parse('https://wa.me/${phone.replaceAll(RegExp(r'\D'), '')}'), mode: LaunchMode.externalApplication)),
-            ]),
-          if (superMe && u.email.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(u.email, style: TextStyle(fontSize: 12, color: tk.textMuted))),
+            Padding(
+              padding: const EdgeInsets.only(top: Gs.s2),
+              child: GsChips(margin: EdgeInsets.zero, children: [
+                GsChip(fmtPhone(phone), icon: 'phone', onTap: () => launchUrl(Uri.parse('tel:$phone'))),
+                GsChip('WhatsApp', onTap: () => launchUrl(Uri.parse('https://wa.me/${phone.replaceAll(RegExp(r'\D'), '')}'), mode: LaunchMode.externalApplication)),
+              ]),
+            ),
+          if (superMe && u.email.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(u.email, style: GsText.small.copyWith(color: tk.textMuted))),
           if (!u.manual && AccountSlots.personMenu != null) AccountSlots.personMenu!(context, uid),
         ]),
       ),
@@ -114,26 +120,22 @@ class UserScreen extends ConsumerWidget {
           child: Wrap(spacing: 18, runSpacing: 10, children: [
             for (final f in facts)
               Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(f.$1, style: TextStyle(fontSize: 11, color: tk.textMuted)),
-                DefaultTextStyle.merge(style: const TextStyle(fontWeight: FontWeight.w700), child: f.$2),
+                Text(f.$1, style: GsText.small.copyWith(color: tk.textMuted)),
+                DefaultTextStyle.merge(style: GsText.body.copyWith(fontWeight: FontWeight.w700, color: tk.text), child: f.$2),
               ]),
           ]),
         ),
       if (AccountSlots.statsTiles != null && !u.manual) AccountSlots.statsTiles!(context, uid),
-      Row(children: [stat(Icons.sports_tennis, st.played, t('playedWord')), stat(Icons.restaurant, st.dinners, t('dinnersWord')), stat(Icons.how_to_vote_outlined, st.joinVotes, t('votedJoin'))]),
-      Row(children: [stat(Icons.check_circle_outline, st.showUpText, t('showUp')), stat(Icons.account_balance_wallet_outlined, '${fmtShortNum(st.paid)} $cur', t('paidForGroup')), stat(Icons.receipt_long_outlined, '${fmtShortNum(st.share)} $cur', t('totalSpent'))]),
-      const SizedBox(height: 8),
+      EvenGrid(cols: 3, gap: 10, children: [stat('shuttle', st.played, t('playedWord')), stat('dinner', st.dinners, t('dinnersWord')), stat('vote', st.joinVotes, t('votedJoin'))]),
+      const SizedBox(height: 10),
+      EvenGrid(cols: 3, gap: 10, children: [stat('check', st.showUpText, t('showUp')), stat('wallet', '${fmtShortNum(st.paid)} $cur', t('paidForGroup')), stat('calendar', '${fmtShortNum(st.share)} $cur', t('totalSpent'))]),
+      const SizedBox(height: Gs.s3),
       if (!u.manual && AccountSlots.gear != null) AccountSlots.gear!(context, uid, false),
-      GsCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t('qrCodes'), style: const TextStyle(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
-          _UserQr(qr: qr),
-        ]),
-      ),
-      GsCard(child: NavRow(icon: Icons.dashboard_outlined, title: t('seeActivity'), hint: t('seeActivityHint'), onTap: () => context.go('/dashboard?tab=activity&user=$uid'))),
-      if (superMe && !u.manual && !isSuperAdminEmail(u.email)) GsButton(t('permissions'), kind: 'secondary', icon: Icons.vpn_key_outlined, onPressed: () => showUserPermsSheet(context, ref, u)),
-      if (u.manual && ref.watch(canProvider('editConfig'))) GsButton(t('editDetails'), kind: 'secondary', icon: Icons.edit_outlined, onPressed: () => showPlayerSheet(context, ref, u)),
+      TitledCard(icon: 'qr', title: t('qrCodes'), child: _UserQr(qr: qr)),
+      NavCard(rows: [NavRow(icon: 'dashboard', title: t('seeActivity'), hint: t('seeActivityHint'), onTap: () => context.go('/dashboard?tab=activity&user=$uid'))]),
+      if (superMe && !u.manual && !isSuperAdminEmail(u.email))
+        Padding(padding: const EdgeInsets.only(bottom: Gs.s2), child: GsButton(label: t('permissions'), kind: GsButtonKind.secondary, icon: 'key', onPressed: () => showUserPermsSheet(context, ref, u))),
+      if (u.manual && ref.watch(canProvider('editConfig'))) GsButton(label: t('editDetails'), kind: GsButtonKind.secondary, icon: 'edit', onPressed: () => showPlayerSheet(context, ref, u)),
     ]);
   }
 }
@@ -147,18 +149,22 @@ class _UserQr extends ConsumerWidget {
     final main = qrFor(qr, null);
     final labels = {'court': t('court'), 'shuttle': t('shuttlecocks'), 'dinner': t('dinnerAndOther')};
     final items = <(String, String)>[if (main != null) (main, t('qrMainShort')), for (final x in qrExtras(qr)) (x.url, labels[x.type] ?? x.type)];
-    if (items.isEmpty) return Text(t('noQr'), style: TextStyle(fontSize: 13, color: tk.textMuted));
+    if (items.isEmpty) return Text(t('noQr'), style: GsText.sheetBody.copyWith(color: tk.textMuted));
     return Wrap(spacing: 12, runSpacing: 12, children: [
       for (final it in items)
-        GestureDetector(
+        GsPressable(
           onTap: () => viewPhoto(context, ref, it.$1),
           child: Column(children: [
-            SizedBox(
-              width: 110,
-              height: 110,
-              child: ref.watch(imageBytesProvider(it.$1)).when(data: (b) => b == null ? const SizedBox.shrink() : Image.memory(b, fit: BoxFit.cover), loading: () => const SizedBox.shrink(), error: (_, _) => const SizedBox.shrink()),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(Gs.rMd),
+              child: SizedBox(
+                width: 110,
+                height: 110,
+                child: ref.watch(imageBytesProvider(it.$1)).when(data: (b) => b == null ? const SizedBox.shrink() : Image.memory(b, fit: BoxFit.cover), loading: () => const SizedBox.shrink(), error: (_, _) => const SizedBox.shrink()),
+              ),
             ),
-            Text(it.$2, style: const TextStyle(fontSize: 12)),
+            const SizedBox(height: 4),
+            Text(it.$2, style: GsText.small.copyWith(color: tk.textSecondary)),
           ]),
         ),
     ]);

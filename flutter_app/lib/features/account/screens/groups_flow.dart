@@ -7,18 +7,15 @@ import '../data/account_service.dart';
 import '../logic/group_logic.dart';
 import '../state/account_prefs.dart';
 import '../state/providers.dart';
-import '../widgets/gs_widgets.dart';
+import '../../../core/ui/ui.dart';
+import '../widgets/account_widgets.dart';
 import '../widgets/level_widgets.dart';
 
 /// js switchGroup
 void switchGroup(WidgetRef ref, String? gid) => ref.read(selectedGroupIdProvider.notifier).select(gid);
 
 /// js showGroupSwitcher: a sheet with my groups and the create / join / find actions. P5's header opens it.
-Future<void> showGroupSwitcher(BuildContext context) => showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (c) => const _GroupSwitcherSheet(),
-    );
+Future<void> showGroupSwitcher(BuildContext context) => showGsSheet<void>(context, builder: (c) => const _GroupSwitcherSheet());
 
 class _GroupSwitcherSheet extends ConsumerWidget {
   const _GroupSwitcherSheet();
@@ -29,20 +26,20 @@ class _GroupSwitcherSheet extends ConsumerWidget {
     final info = ref.watch(myGroupsInfoProvider);
     final cur = ref.watch(currentGroupIdProvider);
     final ids = [...ms]..sort((a, b) => (info[a.gid]?.name ?? a.gid).toLowerCase().compareTo((info[b.gid]?.name ?? b.gid).toLowerCase()));
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t('yourGroups'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-          const SizedBox(height: 8),
-          for (final m in ids)
-            ListTile(
+    return GsSheet(
+      title: t('yourGroups'),
+      align: CrossAxisAlignment.start,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const SizedBox(height: Gs.s3),
+        for (final m in ids)
+          Opacity(
+            opacity: m.isActive ? 1 : Gs.opDisabled,
+            child: GsListRow(
               key: ValueKey('switch_${m.gid}'),
-              enabled: m.isActive,
-              leading: GroupLogo(group: info[m.gid], size: 36),
-              title: Text(info[m.gid]?.name ?? m.gid, style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text(m.isActive ? '${t(info[m.gid]?.isPublic == true ? 'groupPublic' : 'groupPrivate')} · ${t('role_${m.role.wire}')}' : t('requestPending')),
-              trailing: m.gid == cur ? Icon(Icons.check, color: tk.accent) : null,
+              leading: GroupLogo(group: info[m.gid], size: 40),
+              title: info[m.gid]?.name ?? m.gid,
+              subtitle: m.isActive ? '${t(info[m.gid]?.isPublic == true ? 'groupPublic' : 'groupPrivate')} · ${t('role_${m.role.wire}')}' : t('requestPending'),
+              trailing: m.gid == cur ? GsIcon('check', size: 22, color: tk.accent) : null,
               onTap: m.isActive
                   ? () {
                       switchGroup(ref, m.gid);
@@ -50,23 +47,23 @@ class _GroupSwitcherSheet extends ConsumerWidget {
                     }
                   : null,
             ),
-          const SizedBox(height: 8),
-          GsButton('+ ${t('createGroup')}', kind: 'secondary', onPressed: () {
-            Navigator.pop(context);
-            context.goNamed(Routes.groupCreate);
-          }),
-          const SizedBox(height: 8),
-          GsButton(t('joinWithLink'), kind: 'secondary', icon: Icons.link, onPressed: () {
-            Navigator.pop(context);
-            showJoinByLink(context, ref);
-          }),
-          const SizedBox(height: 8),
-          GsButton(t('findGroup'), kind: 'secondary', icon: Icons.public, onPressed: () {
-            Navigator.pop(context);
-            context.go(Routes.publicPath(tab: 'groups'));
-          }),
-        ]),
-      ),
+          ),
+        const SizedBox(height: Gs.s2),
+        GsButton(label: '+ ${t('createGroup')}', kind: GsButtonKind.secondary, onPressed: () {
+          Navigator.pop(context);
+          context.goNamed(Routes.groupCreate);
+        }),
+        const SizedBox(height: Gs.s2),
+        GsButton(label: t('joinWithLink'), kind: GsButtonKind.secondary, icon: 'link', onPressed: () {
+          Navigator.pop(context);
+          showJoinByLink(context, ref);
+        }),
+        const SizedBox(height: Gs.s2),
+        GsButton(label: t('findGroup'), kind: GsButtonKind.secondary, icon: 'globe', onPressed: () {
+          Navigator.pop(context);
+          context.go(Routes.publicPath(tab: 'groups'));
+        }),
+      ]),
     );
   }
 }
@@ -110,9 +107,8 @@ Future<void> joinGroupFlow(BuildContext context, WidgetRef ref, String gid, Stri
     return;
   }
   final me = ref.read(myProfileProvider).value;
-  final res = await showModalBottomSheet<({Level? level, String message})>(
-    context: context,
-    isScrollControlled: true,
+  final res = await showGsSheet<({Level? level, String message})>(
+    context,
     builder: (c) => _JoinSheet(group: g!, ask: kind == JoinKind.ask, initial: me?.selfLevel),
   );
   if (res == null || !context.mounted) return;
@@ -160,23 +156,17 @@ class _JoinSheetState extends State<_JoinSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final tk = AppTokens.of(context);
     final g = widget.group;
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
-        child: SingleChildScrollView(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t(widget.ask ? 'askToJoin' : 'joinGroupQ', {'name': g.name}), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-            const SizedBox(height: 6),
-            Text('${g.description}${g.city.isNotEmpty ? ' · ${t(City.i18nKey(g.city))}' : ''}', style: TextStyle(color: tk.textSecondary)),
-            const SizedBox(height: 14),
-            FormGroup(label: t('startingLevel'), hint: t('startingLevelHint'), child: LevelPicker(selected: _level, onChanged: (l) => setState(() => _level = l))),
-            if (widget.ask) FormGroup(label: t('messageToAdmin'), child: GsField(controller: _msg, maxLength: 120, maxLines: 2, hint: t('messageToAdminHint'))),
-            GsButton(t('confirm'), onPressed: () => Navigator.pop(context, (level: _level, message: _msg.text.trim()))),
-          ]),
-        ),
-      ),
+    return GsSheet(
+      title: t(widget.ask ? 'askToJoin' : 'joinGroupQ', {'name': g.name}),
+      body: '${g.description}${g.city.isNotEmpty ? ' · ${t(City.i18nKey(g.city))}' : ''}',
+      align: CrossAxisAlignment.start,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SizedBox(height: Gs.groupGap),
+        FormGroup(label: t('startingLevel'), hint: t('startingLevelHint'), child: LevelPicker(selected: _level, onChanged: (l) => setState(() => _level = l))),
+        if (widget.ask) AccountField(label: t('messageToAdmin'), controller: _msg, maxLength: 120, maxLines: 2, hint: t('messageToAdminHint')),
+        GsButton(label: t('confirm'), onPressed: () => Navigator.pop(context, (level: _level, message: _msg.text.trim()))),
+      ]),
     );
   }
 }

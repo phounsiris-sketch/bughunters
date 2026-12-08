@@ -8,7 +8,8 @@ import '../data/account_service.dart';
 import '../data/photo_picker.dart';
 import '../logic/image_logic.dart';
 import '../state/providers.dart';
-import '../widgets/gs_widgets.dart';
+import '../../../core/ui/ui.dart';
+import '../widgets/account_widgets.dart';
 
 const List<String> qrTypes = ['court', 'shuttle', 'dinner'];
 
@@ -73,30 +74,36 @@ class _QrCardState extends ConsumerState<QrCard> {
   Widget _row(String type, QrDoc? qr, {bool big = false}) {
     final tk = AppTokens.of(context);
     final url = qr?.image(type);
+    Widget placeholder() => GsIcon('qr', size: 28, color: tk.textMuted);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(children: [
         Container(
           width: big ? 72 : 56,
           height: big ? 72 : 56,
-          decoration: BoxDecoration(color: tk.chipBg, borderRadius: BorderRadius.circular(10)),
+          alignment: Alignment.center,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(color: tk.chipBg, borderRadius: BorderRadius.circular(Gs.rInput)),
           child: url == null
-              ? Icon(Icons.qr_code_2, color: tk.textMuted)
+              ? placeholder()
               : ref.watch(imageBytesProvider(url)).when(
-                    data: (b) => b == null ? Icon(Icons.qr_code_2, color: tk.textMuted) : GestureDetector(onTap: () => _zoom(b), child: Image.memory(b, fit: BoxFit.cover)),
+                    data: (b) => b == null ? placeholder() : GsPressable(onTap: () => _zoom(b), child: Image.memory(b, width: big ? 72 : 56, height: big ? 72 : 56, fit: BoxFit.cover)),
                     loading: () => const SizedBox.shrink(),
-                    error: (_, _) => Icon(Icons.qr_code_2, color: tk.textMuted),
+                    error: (_, _) => placeholder(),
                   ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: Gs.s3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_label(type), style: const TextStyle(fontWeight: FontWeight.w700)),
-            Text(url != null ? t('qrUploaded') : (type == 'main' ? t('noQr') : t('qrUsesMain')), style: TextStyle(fontSize: 12, color: url != null ? tk.accent : tk.textMuted)),
+            Text(_label(type), style: GsText.bodyMedium.copyWith(fontWeight: FontWeight.w600, color: tk.text)),
+            Text(url != null ? t('qrUploaded') : (type == 'main' ? t('noQr') : t('qrUsesMain')), style: GsText.small.copyWith(color: url != null ? tk.accentText(Theme.of(context).brightness) : tk.textMuted)),
           ]),
         ),
-        IconButton(key: ValueKey('qrUpload_$type'), tooltip: t('uploadQR'), icon: const Icon(Icons.photo_camera_outlined), onPressed: () => _upload(type)),
-        if (url != null) IconButton(key: ValueKey('qrDelete_$type'), tooltip: t('delete'), icon: Icon(Icons.delete_outline, color: tk.red), onPressed: () => _remove(type, url)),
+        IconBtn('camera', key: ValueKey('qrUpload_$type'), label: t('uploadQR'), onTap: () => _upload(type)),
+        if (url != null) ...[
+          const SizedBox(width: Gs.s2),
+          IconBtn('trash', key: ValueKey('qrDelete_$type'), label: t('delete'), danger: true, onTap: () => _remove(type, url)),
+        ],
       ]),
     );
   }
@@ -109,16 +116,18 @@ class _QrCardState extends ConsumerState<QrCard> {
     final qr = ref.watch(qrProvider(widget.ownerUid)).value;
     final hasExtras = qrExtras(qr).isNotEmpty;
     final open = _extrasOpen || hasExtras;
-    return GsCard(
+    return TitledCard(
+      icon: 'qr',
+      title: widget.title,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4),
-        Text(widget.hint, style: TextStyle(fontSize: 12, color: tk.textMuted)),
-        const SizedBox(height: 10),
+        Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(widget.hint, style: GsText.sheetBody.copyWith(color: tk.textMuted))),
         ?widget.extra,
         _row('main', qr, big: true),
-        TextButton(onPressed: () => setState(() => _extrasOpen = !open), child: Text('${open ? '− ' : '+ '}${t('qrExtrasToggle')}')),
-        if (open) ...[Text(t('qrExtrasHint'), style: TextStyle(fontSize: 12, color: tk.textMuted)), for (final ty in qrTypes) _row(ty, qr)],
+        GsButton(label: '${open ? '− ' : '+ '}${t('qrExtrasToggle')}', kind: GsButtonKind.secondary, size: GsButtonSize.small, expand: false, onPressed: () => setState(() => _extrasOpen = !open)),
+        if (open) ...[
+          Padding(padding: const EdgeInsets.only(top: Gs.s2), child: Text(t('qrExtrasHint'), style: GsText.small.copyWith(color: tk.textMuted))),
+          for (final ty in qrTypes) _row(ty, qr),
+        ],
       ]),
     );
   }

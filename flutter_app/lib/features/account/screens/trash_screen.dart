@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
 import '../data/account_service.dart';
 import '../logic/trash_logic.dart';
 import '../logic/user_stats.dart';
-import '../widgets/gs_widgets.dart';
+import '../../../core/ui/ui.dart';
+import '../widgets/account_widgets.dart';
 
 final _trashProvider = StreamProvider.family<List<TrashDoc>, String>((ref, gid) {
   final uid = ref.watch(currentUidProvider);
@@ -15,17 +17,17 @@ final _trashProvider = StreamProvider.family<List<TrashDoc>, String>((ref, gid) 
   return ref.watch(isSuperAdminProvider) ? repo.watchGroup(gid) : repo.watchMineInGroup(gid, uid);
 });
 
-IconData _kindIcon(String kind) => switch (kind) {
-      'session' => Icons.event_note_outlined,
-      'poll' => Icons.how_to_vote_outlined,
-      'court' => Icons.stadium_outlined,
-      'shuttle' => Icons.sports_tennis,
-      'player' => Icons.person_outline,
-      'qr' => Icons.qr_code_2,
-      'backup' => Icons.history,
-      'matches' => Icons.scoreboard_outlined,
-      'hof' => Icons.emoji_events_outlined,
-      _ => Icons.delete_outline,
+String _kindIcon(String kind) => switch (kind) {
+      'session' => 'sessions',
+      'poll' => 'polls',
+      'court' => 'court',
+      'shuttle' => 'shuttle',
+      'player' => 'user',
+      'qr' => 'qr',
+      'backup' => 'history',
+      'matches' => 'scoreboard',
+      'hof' => 'trophy',
+      _ => 'trash',
     };
 
 /// Route `trash`: Recently deleted (30 days) with Restore and Delete forever (js loadTrash)
@@ -41,46 +43,56 @@ class TrashScreen extends ConsumerWidget {
     final now = DateTime.now();
     final items = sortTrash(async.value ?? const <TrashDoc>[]);
     final superAdmin = ref.watch(isSuperAdminProvider);
-    return AccountPage(title: t('recentlyDeleted'), children: [
+    return AccountPage(title: t('recentlyDeleted'), icon: 'trash', crumb: t('navSettings'), onCrumb: () => context.goNamed(Routes.settings), children: [
       GsCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t(superAdmin ? 'trashHintSuper' : 'trashHint', {'n': trashDays}), style: TextStyle(fontSize: 12, color: tk.textMuted)),
-          const SizedBox(height: 10),
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(t(superAdmin ? 'trashHintSuper' : 'trashHint', {'n': trashDays}), style: GsText.small.copyWith(color: tk.textMuted))),
           if (async.hasError) Text(permError(async.error!))
           else if (async.isLoading) Center(child: Text(t('loading')))
-          else if (items.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Center(child: Text(t('trashEmpty'), key: const ValueKey('trashEmpty'))))
+          else if (items.isEmpty) GsEmpty(key: const ValueKey('trashEmpty'), title: t('trashEmpty'), icon: 'trash')
           else
-            for (final e in items)
-              ListTile(
-                key: ValueKey('trash_${e.id}'),
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(_kindIcon(e.kind), color: tk.accent),
-                title: Text(e.label.isEmpty ? e.docId : e.label, style: const TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: Text('${t('trashKind_${e.kind}')} · ${t('deletedByWhen', {'name': users[e.deletedBy]?.name ?? e.deletedBy, 'when': timeAgo(e.deletedAtMs, now, t)})} · ${t('daysLeft', {'n': e.daysLeft(now)})}', style: const TextStyle(fontSize: 12)),
+            for (var i = 0; i < items.length; i++)
+              GsListRow(
+                key: ValueKey('trash_${items[i].id}'),
+                plain: true,
+                last: i == items.length - 1,
+                icon: _kindIcon(items[i].kind),
+                title: items[i].label.isEmpty ? items[i].docId : items[i].label,
+                subtitle: '${t('trashKind_${items[i].kind}')} · ${t('deletedByWhen', {'name': users[items[i].deletedBy]?.name ?? items[i].deletedBy, 'when': timeAgo(items[i].deletedAtMs, now, t)})} · ${t('daysLeft', {'n': items[i].daysLeft(now)})}',
                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                  TextButton(
+                  GsButton(
+                    label: t('restore'),
+                    kind: GsButtonKind.secondary,
+                    size: GsButtonSize.small,
+                    expand: false,
                     onPressed: () async {
                       try {
-                        await ref.read(accountServiceProvider).restoreTrash(e);
-                        if (context.mounted) gsToast(context, '${t('restored', {'name': e.label})} ✔');
+                        await ref.read(accountServiceProvider).restoreTrash(items[i]);
+                        if (context.mounted) gsToast(context, '${t('restored', {'name': items[i].label})} ✔');
                       } catch (er) {
                         if (context.mounted) gsToast(context, permError(er));
                       }
                     },
-                    child: Text(t('restore')),
                   ),
-                  IconButton(
-                    tooltip: t('deleteForever'),
-                    icon: Icon(Icons.delete_outline, color: tk.red),
-                    onPressed: () async {
+                  const SizedBox(width: Gs.s2),
+                  GsPressable(
+                    semanticLabel: t('deleteForever'),
+                    onTap: () async {
                       if (!await askYes(context, t('deleteForeverConfirm'), danger: true, yes: t('delete'))) return;
                       try {
-                        await ref.read(accountServiceProvider).deleteTrashForever(e.id);
+                        await ref.read(accountServiceProvider).deleteTrashForever(items[i].id);
                         if (context.mounted) gsToast(context, '${t('delete')} ✔');
                       } catch (er) {
                         if (context.mounted) gsToast(context, permError(er));
                       }
                     },
+                    child: Container(
+                      width: Gs.btnHSm,
+                      height: Gs.btnHSm,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: tk.red, width: Gs.bw)),
+                      child: GsIcon('trash', size: 18, color: tk.dangerText(Theme.of(context).brightness)),
+                    ),
                   ),
                 ]),
               ),
