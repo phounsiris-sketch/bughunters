@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/features/account/screens/auth_screens.dart';
 import 'package:godsmash/features/account/screens/profile_screens.dart';
 import 'package:godsmash/features/account/screens/settings_screen.dart';
+import 'package:godsmash/features/account/screens/trash_screen.dart';
+import 'package:godsmash/features/account/screens/user_screen.dart';
 
 import 'golden_harness.dart';
 
@@ -25,6 +27,14 @@ void main() {
 
     testWidgets('profile personal ${dark ? 'dark' : 'light'}', (tester) async {
       await goldenShot(tester, 'profile_personal', const ProfileSubScreen(sub: 'about'), dark: dark, shell: true, back: true, overrides: demoOverrides());
+    });
+  
+    testWidgets('user ${dark ? 'dark' : 'light'}', (tester) async {
+      await goldenShot(tester, 'user', const UserScreen(uid: 'u2'), dark: dark, shell: true, back: true, overrides: demoOverrides());
+    });
+
+    testWidgets('trash ${dark ? 'dark' : 'light'}', (tester) async {
+      await goldenShot(tester, 'trash', const TrashScreen(), dark: dark, shell: true, back: true, overrides: demoOverrides());
     });
   }
 }
