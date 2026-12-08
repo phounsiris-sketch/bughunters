@@ -14,9 +14,8 @@ import '../env/app_env.dart';
 ///
 /// Reads need a Firestore; writes need only the [WriteBackend]. Tests pass a fake backend and a `db` that is never called.
 class GsRepos {
-  GsRepos({required this.env, required FirebaseFirestore Function() db, required WriteBackend backend})
-      : _db = db,
-        guard = WriteGuard(env),
+  GsRepos({required this.env, required this._db, required WriteBackend backend})
+      : guard = WriteGuard(env),
         writer = GuardedWriter(WriteGuard(env), backend) {
     users = _repo('users', UserDoc.fromMap);
     userPrivate = _repo('userPrivate', UserPrivateDoc.fromMap);

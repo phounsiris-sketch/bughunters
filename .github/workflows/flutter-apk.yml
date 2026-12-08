@@ -2,7 +2,7 @@ name: Flutter APK
 
 on:
   push:
-    branches: [flutter-app]
+    branches: [flutter-app, 'flutter-*']
   workflow_dispatch:
     inputs:
       env:

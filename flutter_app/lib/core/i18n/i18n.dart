@@ -20,11 +20,7 @@ import '../state/prefs.dart';
 ///   tr(...) is an alias of t(...)
 /// New Flutter-only strings use the prefix `fl_` (see assets/i18n/*.json) so they are easy to review.
 class I18n extends ChangeNotifier {
-  I18n({required Map<String, String> en, required Map<String, String> la, String lang = defaultLang, SharedPreferences? prefs})
-      : _en = en,
-        _la = la,
-        _lang = _norm(lang),
-        _prefs = prefs;
+  I18n({required this._en, required this._la, String lang = defaultLang, this._prefs}) : _lang = _norm(lang);
 
   /// First run: Lao (the group's main language), like the web app.
   static const String defaultLang = 'la';
@@ -91,7 +87,9 @@ class I18n extends ChangeNotifier {
     }
     if (args == null || args.isEmpty) return s;
     var out = s;
-    args.forEach((k, v) => out = out.replaceAll('{$k}', '${v ?? ''}'));
+    for (final e in args.entries) {
+      out = out.replaceAll('{${e.key}}', '${e.value ?? ''}');
+    }
     return out;
   }
 

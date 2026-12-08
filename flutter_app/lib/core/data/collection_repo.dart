@@ -20,8 +20,7 @@ Map<String, dynamic> plainMap(Map<String, dynamic> m) => plainValue(m)! as Map<S
 /// the env guard applies in one place. Method names for writes (`put`, `patch`, `remove`, `create`) avoid the
 /// Firestore names on purpose: test/core/no_raw_writes_test.dart greps for those.
 class CollectionRepo<T extends GsDoc> {
-  CollectionRepo({required this.name, required this.parse, required FirebaseFirestore Function() db, required this.writer})
-      : _db = db;
+  CollectionRepo({required this.name, required this.parse, required this._db, required this.writer});
 
   final String name;
   final DocParser<T> parse;

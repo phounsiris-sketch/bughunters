@@ -97,9 +97,9 @@ void main() {
       return const SizedBox();
     })));
     expect(plain.bg, AppPalettes.navy.bg);
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(extensions: const [AppPalettes.sunrise]),
-      home: Builder(builder: (c) {
+    await tester.pumpWidget(Theme(
+      data: ThemeData(extensions: const [AppPalettes.sunrise]),
+      child: Builder(builder: (c) {
         themed = AppTokens.of(c);
         return const SizedBox();
       }),
