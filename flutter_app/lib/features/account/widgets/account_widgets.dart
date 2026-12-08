@@ -149,33 +149,9 @@ class PageTitle extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: Gs.s3),
       child: Row(children: [
-        if (icon != null) ...[IconPlate(icon!, size: 40), const SizedBox(width: Gs.s3)],
+        if (icon != null) ...[GsMenuIcon(icon!, size: 36), const SizedBox(width: Gs.s3)],
         Expanded(child: Text(title, style: TextStyle(fontSize: Gs.tLg, fontWeight: FontWeight.w700, color: tk.text))),
       ]),
-    );
-  }
-}
-
-/// The rounded glyph plate that heads a card or page (web `.ico-bx`): brand gradient, white glyph
-class IconPlate extends StatelessWidget {
-  const IconPlate(this.icon, {super.key, this.size = 32, this.color});
-  final String icon;
-  final double size;
-  final Color? color;
-  @override
-  Widget build(BuildContext context) {
-    final tk = AppTokens.of(context);
-    final c = color ?? tk.primary;
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size * .3),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, Colors.white, .25)!, c]),
-        boxShadow: [BoxShadow(color: c.withValues(alpha: .35), blurRadius: 4, offset: const Offset(0, 2))],
-      ),
-      child: GsIcon(icon, size: size * .58, color: Colors.white),
     );
   }
 }
@@ -197,7 +173,7 @@ class TitledCard extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: Gs.s3),
           child: Row(children: [
-            if (icon != null) ...[IconPlate(icon!, color: danger ? tk.red : null), const SizedBox(width: Gs.s2)],
+            if (icon != null) ...[GsIcon.auto(icon!, size: 20, color: danger ? tk.red : null), const SizedBox(width: Gs.s2)],
             Expanded(child: GsSectionTitle(title, card: false)),
             ?trailing,
           ]),

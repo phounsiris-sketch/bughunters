@@ -14,14 +14,14 @@ import '../widgets/account_widgets.dart';
 import 'groups_flow.dart';
 import 'groups_screens.dart';
 
-/// js ICON_LOOKS ids (the icon style picker)
-const List<String> iconLooks = ['classic', '3d', 'clay', 'sticker', 'glass'];
+/// js ICON_LOOKS ids (the icon style picker): core/ui `kGsIconLooks`
+const List<String> iconLooks = kGsIconLooks;
 
 /// Looks that can animate (js iconLookAnimates: 3d and glass)
 bool iconLookAnimates(String id) => id == '3d' || id == 'glass';
 
-/// The look in use: an old saved value ("solar") counts as classic
-String normIconLook(String? v) => iconLooks.contains(v) ? v! : 'classic';
+/// The look in use: core `gsIconLook` (unset or an old "solar" value = "3d", the web default)
+String normIconLook(String? v) => gsIconLook(v);
 
 /// Id of the i18n name of a palette ("navy" -> palNavy)
 String paletteNameKey(String id) => 'pal${id[0].toUpperCase()}${id.substring(1)}';
@@ -122,9 +122,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     boxShadow: iconLook == id ? [BoxShadow(color: tk.accent.withValues(alpha: .25), spreadRadius: 2)] : null,
                   ),
                   child: Column(children: [
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      for (final g in const ['dashboard', 'ranking', 'globe']) Padding(padding: const EdgeInsets.symmetric(horizontal: 3), child: GsIcon(g, size: 22, color: tk.accent)),
-                    ]),
+                    // the preview draws the look's own glyphs (classic = plain Solar, the others on their plate)
+                    SizedBox(
+                      height: 38,
+                      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        for (final g in const ['dashboard', 'ranking', 'globe'])
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: gsPlateOfLook(id) == null ? GsIcon(g, size: 22, color: tk.accent) : GsPlateIcon(g, size: 20, style: gsPlateOfLook(id)!),
+                          ),
+                      ]),
+                    ),
                     const SizedBox(height: 6),
                     Text(t('iconLook_$id'), style: GsText.small.copyWith(fontWeight: FontWeight.w600, color: tk.text)),
                   ]),

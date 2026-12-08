@@ -132,7 +132,7 @@ class _AuthLangChip extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(10, 8, 18, 8),
         decoration: BoxDecoration(color: tk.surface, borderRadius: BorderRadius.circular(Gs.rSm), border: Border.all(color: tk.border, width: Gs.bw)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const IconPlate('globe', size: 26),
+          GsIcon.auto('globe', size: 20),
           const SizedBox(width: 12),
           Text(i18n.lang == 'la' ? 'EN' : '\u0ea5\u0eb2\u0ea7', style: GsText.seg.copyWith(color: tk.text)),
         ]),

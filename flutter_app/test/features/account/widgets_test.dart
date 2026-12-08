@@ -235,7 +235,9 @@ void main() {
 
     test('settings helpers', () {
       expect(paletteNameKey('midnight'), 'palMidnight');
-      expect(normIconLook('solar'), 'classic');
+      expect(normIconLook('solar'), '3d'); // core gsIconLook: unset / old value = the web default
+      expect(normIconLook(null), '3d');
+      expect(normIconLook('classic'), 'classic');
       expect(normIconLook('glass'), 'glass');
       expect(iconLookAnimates('3d'), true);
       expect(iconLookAnimates('clay'), false);
