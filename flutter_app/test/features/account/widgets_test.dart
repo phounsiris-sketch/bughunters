@@ -443,6 +443,7 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
       expect(n, 1);
       var m = 0;
+      await tester.pumpWidget(const SizedBox());
       await _scope(tester, OpeningSplash(onDone: () => m++));
       await tester.tap(find.byType(OpeningSplash));
       await tester.pump();
