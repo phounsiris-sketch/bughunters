@@ -17,6 +17,12 @@ dependencies:
   # P0 core: router and local preferences (lower bound only: the newest release that fits the SDK is taken)
   go_router: ">=14.0.0"
   shared_preferences: ">=2.2.0"
+  # P1 account: photo resize, picker, Face ID lock, invite QR and share
+  image: ">=4.0.0"
+  image_picker: ">=1.0.0"
+  local_auth: ">=2.1.0"
+  qr_flutter: ">=4.1.0"
+  share_plus: ">=7.0.0"
 
 dev_dependencies:
   flutter_test:
