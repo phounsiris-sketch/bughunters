@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
 import 'package:godsmash/features/bill/screens/session_create_screen.dart';
 import 'package:godsmash/features/bill/screens/session_detail_screen.dart';
 import 'package:godsmash/features/bill/screens/sessions_screen.dart';
@@ -20,8 +21,8 @@ void main() {
       await h.pump(tester, const SessionsScreen());
       expect(find.byKey(const ValueKey('session_s1')), findsOneWidget);
       expect(find.byKey(const ValueKey('session_s2')), findsOneWidget);
-      expect(find.text('3 unpaid'), findsOneWidget);
-      expect(find.text('Enter costs'), findsOneWidget);
+      expect(find.text('3 UNPAID'), findsOneWidget);
+      expect(find.text('ENTER COSTS'), findsOneWidget);
       expect(find.text('200K ₭'), findsOneWidget);
     });
 
@@ -29,7 +30,7 @@ void main() {
       await setSize(tester);
       final h = BillHarness();
       await h.pump(tester, const SessionsScreen());
-      expect(find.byIcon(Icons.event_note_outlined), findsOneWidget);
+      expect(find.byType(GsEmpty), findsOneWidget);
     });
 
     testWidgets('a plain member sees no edit or delete actions on someone else\'s session', (tester) async {

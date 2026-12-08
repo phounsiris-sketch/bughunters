@@ -1,0 +1,59 @@
+// UI parity goldens of the bill package at 390 x 844 dpr 2 (light = mint, dark = navy), compared by eye with the web
+// reference PNGs. Compared on macOS only (font rasterising differs per OS). Update:
+//   flutter test --update-goldens test/features/bill/ui_golden_test.dart
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:godsmash/core/core.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'harness.dart';
+import 'helpers.dart';
+
+Future<void> _loadFonts() async {
+  Future<void> load(String family, List<String> files) async {
+    final l = FontLoader(family);
+    for (final f in files) {
+      l.addFont(rootBundle.load('assets/fonts/$f'));
+    }
+    await l.load();
+  }
+
+  await load('Montserrat', ['Montserrat-Regular.ttf', 'Montserrat-Medium.ttf', 'Montserrat-SemiBold.ttf', 'Montserrat-Bold.ttf', 'Montserrat-ExtraBold.ttf']);
+  await load('Noto Sans Lao', ['NotoSansLao-Regular.ttf', 'NotoSansLao-Bold.ttf']);
+}
+
+String _iso(int daysFromNow) {
+  final d = DateTime.now().add(Duration(days: daysFromNow));
+  return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+}
+
+final _users = [user('a', 'Me'), user('b', 'John'), user('c', 'Ton'), user('d', 'Mike'), user('e', 'Al'), user('f', 'Bo')];
+
+List<SessionDoc> _sessions() => [
+      ses({'date': _iso(2), 'time': '18:00', 'duration': 2, 'calculated': false, 'courtName': 'Lao Badminton Hall', 'players': ['a', 'b', 'c', 'd', 'e', 'f'], 'createdBy': 'a'}, id: 's1'),
+      ses({'date': _iso(-3), 'time': '19:00', 'duration': 3, 'calculated': false, 'courtName': 'Sports Center', 'players': ['a', 'b', 'c', 'd'], 'createdBy': 'a'}, id: 's2'),
+    ];
+
+void main() {
+  setUpAll(_loadFonts);
+  final themes = {'light': GsTheme.build(AppPalettes.mint, dark: false), 'dark': GsTheme.build(AppPalettes.navy, dark: true)};
+
+  Future<void> shot(WidgetTester tester, String name, String mode, {required String path, List<SessionDoc>? sessions}) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final h = BillHarness(users: _users, sessions: sessions ?? _sessions());
+    await h.pump(tester, const SizedBox(), initial: path, theme: themes[mode]);
+    if (Platform.isMacOS) {
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${name}_$mode.png'));
+    }
+  }
+
+  for (final mode in ['light', 'dark']) {
+    testWidgets('sessions list $mode', (t) => shot(t, 'sessions_list', mode, path: '/sessions'));
+    testWidgets('session detail games $mode', (t) => shot(t, 'session_detail_games', mode, path: '/session/s2'));
+    testWidgets('session detail bill $mode', (t) => shot(t, 'session_detail_bill', mode, path: '/session/s1?tab=bill'));
+  }
+}

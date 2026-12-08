@@ -223,7 +223,7 @@ void main() {
       expect(find.byKey(const ValueKey('act_a')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('act_a')));
       await tester.pumpAndSettle();
-      expect(find.text('Spending by type'), findsOneWidget);
+      expect(find.text('SPENDING BY TYPE'), findsOneWidget);
     });
 
     testWidgets('empty period says no data', (tester) async {
