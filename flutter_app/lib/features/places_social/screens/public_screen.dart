@@ -1,9 +1,11 @@
+import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
 import '../logic/dates.dart';
 import '../logic/geo.dart';
@@ -13,6 +15,7 @@ import '../services/location.dart';
 import '../widgets/calendar_strip.dart';
 import '../widgets/court_ui.dart';
 import '../widgets/person_menu.dart';
+import '../widgets/ps_ui.dart';
 import 'buddies_tab.dart';
 import 'directory_tab.dart';
 import 'market_tab.dart';
@@ -39,51 +42,39 @@ class PublicScreen extends ConsumerStatefulWidget {
   ConsumerState<PublicScreen> createState() => _PublicScreenState();
 }
 
-class _PublicScreenState extends ConsumerState<PublicScreen> with SingleTickerProviderStateMixin {
-  late final TabController _tc = TabController(length: publicTabs.length, vsync: this, initialIndex: publicTabs.indexOf(widget.initialTab).clamp(0, publicTabs.length - 1));
-
-  @override
-  void dispose() {
-    _tc.dispose();
-    super.dispose();
-  }
+class _PublicScreenState extends ConsumerState<PublicScreen> {
+  late String tab = publicTabs.contains(widget.initialTab) ? widget.initialTab : 'games';
 
   @override
   void didUpdateWidget(PublicScreen old) {
     super.didUpdateWidget(old);
-    final i = publicTabs.indexOf(widget.initialTab);
-    if (i >= 0 && i != _tc.index) _tc.animateTo(i);
+    if (publicTabs.contains(widget.initialTab) && widget.initialTab != old.initialTab && widget.initialTab != tab) tab = widget.initialTab;
   }
+
+  /// js page-public head: the pink banner, the Community title and the scrolling tab strip. Every tab puts it first in its
+  /// own list so the whole page scrolls together.
+  Widget _head() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        PsBanner(t('publicBanner')),
+        PsTitle(t('navCommunity'), icon: 'globe'),
+        PsTabStrip<String>(tabs: {for (final k in publicTabs) k: t(_tabLabel[k]!)}, value: tab, onChanged: (v) => setState(() => tab = v)),
+      ]);
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      Material(
-        color: Colors.transparent,
-        child: TabBar(
-          controller: _tc,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          tabs: [for (final k in publicTabs) Tab(text: t(_tabLabel[k]!))],
-        ),
-      ),
-      Expanded(
-        child: TabBarView(
-          controller: _tc,
-          physics: const NeverScrollableScrollPhysics(),
-          children: const [
-            _GamesTab(),
-            BuddiesTab(),
-            MarketTab(),
-            _GroupsTab(),
-            DirectoryTab(kind: DirectoryKind.court),
-            DirectoryTab(kind: DirectoryKind.restaurant),
-          ],
-        ),
-      ),
-    ]);
+    final head = _head();
+    return switch (tab) {
+      'buddies' => BuddiesTab(header: head),
+      'market' => MarketTab(header: head),
+      'groups' => _GroupsTab(header: head),
+      'courts' => DirectoryTab(kind: DirectoryKind.court, header: head),
+      'restaurants' => DirectoryTab(kind: DirectoryKind.restaurant, header: head),
+      _ => _GamesTab(header: head),
+    };
   }
 }
+
+/// Page padding of the web `.page`
+const EdgeInsets kPagePad = EdgeInsets.fromLTRB(Gs.s4, Gs.s3, Gs.s4, 110);
 
 /// The province filter on top of games, buddies, groups and market (js _cityFilterHtml)
 class CityFilter extends ConsumerWidget {
@@ -92,16 +83,12 @@ class CityFilter extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final city = ref.watch(publicCityProvider);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: DropdownButtonFormField<String>(
-        initialValue: city,
-        isDense: true,
-        decoration: const InputDecoration(prefixIcon: Icon(Icons.place_outlined)),
-        items: [
-          DropdownMenuItem(value: 'all', child: Text(t('allCities'))),
-          for (final c in City.all) DropdownMenuItem(value: c, child: Text(t(City.i18nKey(c)))),
-        ],
-        onChanged: (v) => ref.read(publicCityProvider.notifier).set(v ?? 'all'),
+      padding: const EdgeInsets.only(bottom: Gs.s2),
+      child: PsSelect<String>(
+        pill: true,
+        value: city,
+        items: {'all': t('allCities'), for (final c in City.all) c: t(City.i18nKey(c))},
+        onChanged: (v) => ref.read(publicCityProvider.notifier).set(v),
       ),
     );
   }
@@ -110,7 +97,8 @@ class CityFilter extends ConsumerWidget {
 // ---------------------------------------------------------------------------------------------- open games
 
 class _GamesTab extends ConsumerStatefulWidget {
-  const _GamesTab();
+  const _GamesTab({this.header});
+  final Widget? header;
   @override
   ConsumerState<_GamesTab> createState() => _GamesTabState();
 }
@@ -139,7 +127,8 @@ class _GamesTabState extends ConsumerState<_GamesTab> {
     }
     final games = visibleGames(all, city: city, me: me, nowMs: now, isBlocked: (u) => isBlockedPair(meDoc, u, users[u]));
     final shown = c.sel.isEmpty ? games : games.where((g) => g.date == c.sel).toList();
-    return ListView(padding: const EdgeInsets.all(12), children: [
+    return ListView(padding: kPagePad, children: [
+      ?widget.header,
       const CityFilter(),
       CalendarStrip(
         month: c.month,
@@ -152,13 +141,21 @@ class _GamesTabState extends ConsumerState<_GamesTab> {
         onToggle: () => setState(() => cal = c.toggle(today)),
       ),
       if (c.sel.isNotEmpty)
-        Row(children: [Text(fmtDate(c.sel), style: const TextStyle(fontWeight: FontWeight.w700)), TextButton(onPressed: () => setState(() => cal = c.pick(c.sel)), child: Text(t('clear')))]),
-      if (async.isLoading && all.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
-      if (async.hasError) EmptyBox(errorText(async.error!), icon: Icons.error_outline),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Text(fmtDate(c.sel), style: GsText.body.copyWith(fontWeight: FontWeight.w700, color: AppTokens.of(context).text)),
+            GsPressable(
+              onTap: () => setState(() => cal = c.pick(c.sel)),
+              child: Padding(padding: const EdgeInsets.all(4), child: Text(t('clear'), style: GsText.btnSm.copyWith(color: AppTokens.of(context).accentText(Theme.of(context).brightness)))),
+            ),
+          ]),
+        ),
+      if (async.isLoading && all.isEmpty) const PsSpinner(),
+      if (async.hasError) EmptyBox(errorText(async.error!), icon: 'warning'),
       if (!async.isLoading && shown.isEmpty)
-        EmptyBox(t('noOpenGames'), icon: Icons.public, action: FilledButton(onPressed: () => context.push('/game-create'), child: Text('+ ${t('newPublicGame')}'))),
+        EmptyBox(t('noOpenGames'), icon: 'globe', action: GsButton(label: '+ ${t('newPublicGame')}', onPressed: () => context.push('/game-create'))),
       for (final g in shown) OpenGameCard(g),
-      const SizedBox(height: 80),
     ]);
   }
 }
@@ -186,61 +183,91 @@ class OpenGameCard extends ConsumerWidget {
     final lv = g.levelMin != null || g.levelMax != null
         ? '${(g.levelMin ?? Level.bg).short}${g.levelMax != null && g.levelMax != g.levelMin ? '–${g.levelMax!.short}' : ''}'
         : '';
-    final chip = inGame
-        ? GsChip(t('youreIn'), color: tk.stSettled)
+    final status = inGame
+        ? GsPill(t('youreIn'), tone: GsPillTone.green)
         : left > 0
-            ? GsChip(t('slotsLeft', {'n': left}), color: tk.blue)
-            : GsChip('${t('gameFull')}${g.waitlist.isNotEmpty ? ' · ${t('waitlistN', {'n': g.waitlist.length})}' : ''}', color: tk.orange);
+            ? GsPill(t('slotsLeft', {'n': left}), tone: GsPillTone.blue)
+            : GsPill('${t('gameFull')}${g.waitlist.isNotEmpty ? ' · ${t('waitlistN', {'n': g.waitlist.length})}' : ''}', tone: GsPillTone.orange);
     final wd = g.date.length >= 10 ? weekdayShort(jsWeekdayOf(g.date)) : '';
+    final facts = GsText.small.copyWith(fontSize: 13, color: tk.textSecondary);
     return GsCard(
+      padding: const EdgeInsets.all(14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (g.photo != null) Padding(padding: const EdgeInsets.only(right: 10), child: GsImage(g.photo, size: 56)),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('$wd ${fmtDate(g.date)} · ${g.time}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-              Text('${g.courtName.isNotEmpty ? g.courtName : court?.name ?? ''}${dist.isEmpty ? '' : ' · $dist'}'),
-              Text('${fmtMoneyIn(g.price, g.currency)} ${t('each')}${lv.isEmpty ? '' : ' · ${t('levelShort')} $lv'}', style: Theme.of(context).textTheme.bodySmall),
+              Text('$wd ${fmtDate(g.date)} · ${g.time}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700).copyWith(color: tk.text)),
+              const SizedBox(height: 6),
+              Row(children: [
+                GsIcon('court', size: 13, color: tk.textSecondary),
+                const SizedBox(width: 4),
+                Expanded(child: Text('${g.courtName.isNotEmpty ? g.courtName : court?.name ?? ''}${dist.isEmpty ? '' : ' · $dist'}', style: facts)),
+              ]),
+              const SizedBox(height: 2),
+              Text('${fmtMoneyIn(g.price, g.currency)} ${t('each')}${lv.isEmpty ? '' : ' · ${t('levelShort')} $lv'}', style: facts.copyWith(fontWeight: FontWeight.w600)),
             ]),
           ),
-          chip,
+          const SizedBox(width: 10),
+          status,
         ]),
-        const SizedBox(height: 6),
-        Wrap(spacing: 6, runSpacing: 4, children: [
-          GsChip(t('gameType_${g.gameType.wire}')),
-          GsChip(t('mode_${g.mode.wire}'), color: tk.orange),
-          if (g.dinner) GsChip(t('dinnerAfterTag'), icon: Icons.restaurant),
-          if (g.seriesId != null) GsChip(t('repeatWeekly'), icon: Icons.repeat),
-        ]),
-        if (g.note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(g.note)),
         const SizedBox(height: 8),
-        Wrap(spacing: 10, runSpacing: 6, children: [
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          PsTag(t('gameType_${g.gameType.wire}')),
+          PsTag(t('mode_${g.mode.wire}'), accent: g.mode.wire == 'competition'),
+          if (g.dinner) PsTag(t('dinnerAfterTag'), icon: 'dinner'),
+          if (g.seriesId != null) PsTag(t('repeatWeekly'), icon: 'history'),
+        ]),
+        if (g.note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(g.note, style: GsText.small.copyWith(fontSize: 13, color: tk.text))),
+        const SizedBox(height: 10),
+        Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
           PersonLine(g.hostId, size: 22, suffix: t('hostWord')),
           for (final p in g.players.where((u) => u != g.hostId).take(4)) PersonLine(p, size: 22),
-          if (left > 0) Text('${'○' * (left > 6 ? 6 : left)}${left > 6 ? ' +${left - 6}' : ''}'),
+          if (left > 0)
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              for (var i = 0; i < (left > 6 ? 6 : left); i++)
+                Container(width: 26, height: 26, margin: const EdgeInsets.only(right: 4), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: tk.border, width: Gs.bwStrong))),
+              if (left > 6) Text('+${left - 6}', style: GsText.small.copyWith(color: tk.textMuted)),
+            ]),
         ]),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        const SizedBox(height: 12),
+        Row(children: [
           if (host) ...[
-            OutlinedButton.icon(onPressed: () => context.push('/game-create', extra: g), icon: const Icon(Icons.edit_outlined, size: 16), label: Text(t('edit'))),
+            Expanded(child: GsButton(label: t('edit'), icon: 'edit', kind: GsButtonKind.secondary, onPressed: () => context.push('/game-create', extra: g))),
+            const SizedBox(width: 12),
             PopupMenuButton<String>(
-              icon: const Icon(Icons.settings_outlined),
               tooltip: t('pollManage'),
               onSelected: (v) => v == 'cancel' ? _cancel(context, ref) : _delete(context, ref),
               itemBuilder: (_) => [PopupMenuItem(value: 'cancel', child: Text(t('cancelGame'))), PopupMenuItem(value: 'delete', child: Text(t('delete')))],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  GsIcon('settings', size: 14, color: tk.accentText(Theme.of(context).brightness)),
+                  const SizedBox(width: 4),
+                  Text(t('pollManage'), style: GsText.btnSm.copyWith(color: tk.accentText(Theme.of(context).brightness))),
+                ]),
+              ),
             ),
           ] else if (inGame || onWait)
-            OutlinedButton(onPressed: closed ? null : () => _toggle(context, ref), child: Text(t(onWait ? 'leaveWaitlist' : 'leaveGame')))
+            Expanded(child: GsButton(label: t(onWait ? 'leaveWaitlist' : 'leaveGame'), kind: GsButtonKind.secondary, onPressed: closed ? null : () => _toggle(context, ref)))
           else
-            FilledButton(onPressed: closed ? null : () => _toggle(context, ref), child: Text(t(left > 0 ? 'joinGame' : 'joinWaitlist'))),
-          if (court != null && hasPin(court.lat, court.lng))
-            TextButton.icon(
-              onPressed: () => launchUrl(Uri.parse(mapsUrl(court!.lat!, court.lng!)), mode: LaunchMode.externalApplication),
-              icon: const Icon(Icons.place_outlined, size: 16),
-              label: Text(t('directions')),
+            Expanded(child: GsButton(label: t(left > 0 ? 'joinGame' : 'joinWaitlist'), onPressed: closed ? null : () => _toggle(context, ref))),
+          if (court != null && hasPin(court.lat, court.lng)) ...[
+            const SizedBox(width: 12),
+            GsPressable(
+              onTap: () => launchUrl(Uri.parse(mapsUrl(court!.lat!, court.lng!)), mode: LaunchMode.externalApplication),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  GsIcon('pin', size: 16, color: tk.accentText(Theme.of(context).brightness)),
+                  const SizedBox(width: 4),
+                  Text(t('directions'), style: GsText.btnSm.copyWith(color: tk.accentText(Theme.of(context).brightness))),
+                ]),
+              ),
             ),
+          ],
         ]),
-        if (closed && !host) Text(t('joinClosed'), style: Theme.of(context).textTheme.bodySmall),
+        if (closed && !host) PsHint(t('joinClosed'), top: 6),
       ]),
     );
   }
@@ -263,14 +290,14 @@ class OpenGameCard extends ConsumerWidget {
   }
 
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
-    if (!await askYes(context, t('cancelGameConfirm'), danger: true, yes: t('confirm'))) return;
+    if (!await askSheet(context, t('cancelGameConfirm'), danger: true, yes: t('confirm'))) return;
     if (!context.mounted) return;
     final repos = ref.read(reposProvider);
     await runWrite(context, () => repos.openGames.patch(g.id, {'status': 'cancelled', 'cancelledAt': nowMs()}), ok: '${t('cancelGame')} ✔');
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    if (!await askYes(context, t('deleteGameConfirm'), danger: true, yes: t('delete'))) return;
+    if (!await askSheet(context, t('deleteGameConfirm'), danger: true, yes: t('delete'))) return;
     if (!context.mounted) return;
     final repos = ref.read(reposProvider);
     await runWrite(context, () => repos.openGames.remove(g.id), ok: '${t('delete')} ✔');
@@ -292,22 +319,25 @@ final publicGroupsProvider = FutureProvider.autoDispose<List<GroupDoc>>((ref) as
 });
 
 class _GroupsTab extends ConsumerWidget {
-  const _GroupsTab();
+  const _GroupsTab({this.header});
+  final Widget? header;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final city = ref.watch(publicCityProvider);
     final mems = ref.watch(myMembershipsProvider).value ?? const <MemberDoc>[];
     final async = ref.watch(publicGroupsProvider);
-    return ListView(padding: const EdgeInsets.all(12), children: [
+    final tk = AppTokens.of(context);
+    return ListView(padding: kPagePad, children: [
+      ?header,
       const CityFilter(),
       async.when(
-        loading: () => const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
-        error: (e, _) => EmptyBox(errorText(e), icon: Icons.error_outline),
+        loading: () => const PsSpinner(),
+        error: (e, _) => EmptyBox(errorText(e), icon: 'warning'),
         data: (all) {
           final list = all.where((g) => city == 'all' || g.city == city).toList();
           if (list.isEmpty) {
-            return EmptyBox(t('noPublicGroups'), icon: Icons.groups_outlined, action: FilledButton(onPressed: () => context.push('/group-create'), child: Text('+ ${t('createGroup')}')));
+            return EmptyBox(t('noPublicGroups'), icon: 'users', action: GsButton(label: '+ ${t('createGroup')}', onPressed: () => context.push('/group-create')));
           }
           return Column(children: [
             for (final g in list)
@@ -320,21 +350,22 @@ class _GroupsTab extends ConsumerWidget {
                 return GsCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Expanded(child: Text(g.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
-                      GsChip(t(g.joinMode == 'open' ? 'joinOpen' : 'joinAsk')),
+                      Expanded(child: Text(g.name, style: const TextStyle(fontSize: Gs.tMd, fontWeight: FontWeight.w700).copyWith(color: tk.text))),
+                      GsPill(t(g.joinMode == 'open' ? 'joinOpen' : 'joinAsk'), tone: g.joinMode == 'open' ? GsPillTone.green : GsPillTone.orange),
                     ]),
-                    Text('${t(City.i18nKey(g.city))}${days.isEmpty ? '' : ' · $days'}${g.usualTime.isEmpty ? '' : ' ${fmtTimeRangeText(g.usualTime, g.usualTimeTo)}'}'),
-                    if (g.description.isNotEmpty) Text(g.description),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
+                    Text('${t(City.i18nKey(g.city))}${days.isEmpty ? '' : ' · $days'}${g.usualTime.isEmpty ? '' : ' ${fmtTimeRangeText(g.usualTime, g.usualTimeTo)}'}', style: GsText.small.copyWith(fontSize: 13, color: tk.textSecondary)),
+                    if (g.description.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(g.description, style: GsText.small.copyWith(fontSize: 13, color: tk.text))),
+                    const SizedBox(height: 12),
                     if (m != null && m.isActive)
-                      OutlinedButton(onPressed: () {
+                      GsButton(label: t('open'), kind: GsButtonKind.secondary, onPressed: () {
                         ref.read(selectedGroupIdProvider.notifier).select(g.id);
                         context.go(Routes.homePath());
-                      }, child: Text(t('open')))
+                      })
                     else if (m != null)
-                      GsChip(t('requestPending'), color: AppTokens.of(context).orange)
+                      GsPill(t('requestPending'), tone: GsPillTone.orange)
                     else
-                      FilledButton(onPressed: () => _join(context, ref, g), child: Text(t(g.joinMode == 'open' ? 'joinGroup' : 'askToJoinShort'))),
+                      GsButton(label: t(g.joinMode == 'open' ? 'joinGroup' : 'askToJoinShort'), onPressed: () => _join(context, ref, g)),
                   ]),
                 );
               }),
@@ -348,12 +379,21 @@ class _GroupsTab extends ConsumerWidget {
   Future<void> _join(BuildContext context, WidgetRef ref, GroupDoc g) async {
     final ask = g.joinMode == 'ask';
     final msg = TextEditingController();
-    final go = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(t(ask ? 'askToJoin' : 'joinGroupQ', {'name': g.name})),
-        content: ask ? TextField(controller: msg, maxLength: 200, decoration: InputDecoration(hintText: t('messageToAdminHint'))) : Text(g.description),
-        actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('confirm')))],
+    final go = await showGsSheet<bool>(
+      context,
+      builder: (c) => GsSheet(
+        title: t(ask ? 'askToJoin' : 'joinGroupQ', {'name': g.name}),
+        body: ask ? null : g.description,
+        actions: [
+          GsButton(label: t('cancel'), kind: GsButtonKind.secondary, onPressed: () => Navigator.pop(c, false)),
+          GsButton(label: t('confirm'), onPressed: () => Navigator.pop(c, true)),
+        ],
+        child: ask
+            ? Padding(
+                padding: const EdgeInsets.only(top: Gs.s3),
+                child: GsInput(controller: msg, hint: t('messageToAdminHint'), maxLines: 3, group: false, inputFormatters: [LengthLimitingTextInputFormatter(200)]),
+              )
+            : null,
       ),
     );
     if (go != true || !context.mounted) return;

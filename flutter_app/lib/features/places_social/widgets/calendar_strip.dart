@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../logic/dates.dart';
 import '../logic/public_rules.dart';
 
@@ -30,100 +31,107 @@ class CalendarStrip extends StatelessWidget {
   final ValueChanged<int> onNav;
   final VoidCallback onToggle;
 
-  /// Days shown: the Monday-first week of [anchor], or whole weeks covering the month
-  List<String> days() {
-    String monday(String iso) {
+  /// Cells shown (null = a blank lead cell): the Sunday-first week of [anchor], or the whole month with blanks before the 1st
+  /// (js calendarHtml).
+  List<String?> cells() {
+    String sunday(String iso) {
       final p = iso.split('-').map(int.parse).toList();
-      final d = DateTime.utc(p[0], p[1], p[2]);
-      return addDays(iso, -((d.weekday + 6) % 7));
+      return addDays(iso, -(DateTime.utc(p[0], p[1], p[2]).weekday % 7));
     }
 
     if (!expanded) {
-      final m = monday(anchor);
+      final m = sunday(anchor);
       return [for (var i = 0; i < 7; i++) addDays(m, i)];
     }
     final p = month.split('-').map(int.parse).toList();
-    final first = '$month-01';
+    final lead = DateTime.utc(p[0], p[1], 1).weekday % 7;
     final last = DateTime.utc(p[0], p[1] + 1, 0).day;
-    final start = monday(first);
-    final end = '$month-${last.toString().padLeft(2, '0')}';
-    final out = <String>[];
-    var d = start;
-    while (d.compareTo(end) <= 0 || out.length % 7 != 0) {
-      out.add(d);
-      d = addDays(d, 1);
-    }
-    return out;
+    return [for (var i = 0; i < lead; i++) null, for (var d = 1; d <= last; d++) '$month-${d.toString().padLeft(2, '0')}'];
   }
 
   @override
   Widget build(BuildContext context) {
     final tk = AppTokens.of(context);
-    final p = month.split('-').map(int.parse).toList();
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final accent = tk.accentText(Theme.of(context).brightness);
     final today = DateTime.now();
     final todayIso = '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
-    final ds = days();
-    return GsCardLite(
-      child: Column(children: [
-        Row(children: [
-          IconButton(onPressed: () => onNav(-1), icon: const Icon(Icons.chevron_left)),
-          Expanded(child: Center(child: Text('${monthName(p[1] - 1)} ${p[0]}', style: const TextStyle(fontWeight: FontWeight.w700)))),
-          IconButton(onPressed: () => onNav(1), icon: const Icon(Icons.chevron_right)),
-          IconButton(onPressed: onToggle, icon: Icon(expanded ? Icons.expand_less : Icons.expand_more)),
-        ]),
-        Row(children: [
-          for (final wd in [1, 2, 3, 4, 5, 6, 0]) Expanded(child: Center(child: Text(weekdayNarrow(wd), style: Theme.of(context).textTheme.labelSmall))),
-        ]),
-        for (var r = 0; r < ds.length; r += 7)
-          Row(children: [
-            for (final d in ds.sublist(r, r + 7))
-              Expanded(
-                child: InkWell(
-                  onTap: () => onPick(d),
-                  borderRadius: BorderRadius.circular(10),
-                  child: Container(
-                    margin: const EdgeInsets.all(2),
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    decoration: BoxDecoration(
-                      color: d == selected ? tk.primary : null,
-                      border: d == todayIso ? Border.all(color: tk.accent) : null,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Column(children: [
-                      Text(
-                        '${int.parse(d.substring(8, 10))}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: d == selected ? Colors.white : (d.startsWith(month) ? null : Theme.of(context).disabledColor),
-                        ),
-                      ),
-                      SizedBox(
-                        height: 14,
-                        child: (counts[d] ?? 0) > 0
-                            ? Text('${counts[d]}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: d == selected ? Colors.white : tk.accent))
-                            : null,
-                      ),
-                    ]),
-                  ),
-                ),
-              ),
+    final cs = cells();
+    // title: the month shown; a week strip names the month its first day (Sunday) is in
+    final tp = (expanded ? month : cs.whereType<String>().first.substring(0, 7)).split('-').map(int.parse).toList();
+    Widget cell(String? d) {
+      if (d == null) return const SizedBox(height: 40);
+      final n = counts[d] ?? 0;
+      final sel = d == selected;
+      final fg = sel ? Colors.white : (n > 0 ? tk.text : tk.textSecondary);
+      return GsPressable(
+        onTap: () => onPick(d),
+        child: Container(
+          height: 40,
+          decoration: BoxDecoration(
+            color: sel ? tk.primary : (n > 0 ? tk.accent.withValues(alpha: dark ? .12 : .1) : null),
+            borderRadius: BorderRadius.circular(Gs.rInput),
+            border: d == todayIso && !sel ? Border.all(color: tk.border, width: 1.5) : null,
+          ),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text('${int.parse(d.substring(8, 10))}', style: TextStyle(fontSize: 13, fontWeight: n > 0 ? FontWeight.w800 : FontWeight.w500, color: fg)),
+            SizedBox(
+              height: 7,
+              child: n > 0
+                  ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      for (var i = 0; i < (n > 3 ? 3 : n); i++) Container(width: 6, height: 6, margin: const EdgeInsets.symmetric(horizontal: 1.5), decoration: BoxDecoration(shape: BoxShape.circle, color: sel ? Colors.white : tk.accent)),
+                    ])
+                  : null,
+            ),
           ]),
-      ]),
-    );
-  }
-}
+        ),
+      );
+    }
 
-class GsCardLite extends StatelessWidget {
-  const GsCardLite({super.key, required this.child});
-  final Widget child;
-  @override
-  Widget build(BuildContext context) {
-    final tk = AppTokens.of(context);
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 5),
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: tk.border)),
-      child: child,
+    Widget nav(String icon, int delta, String label) => GsPressable(
+          onTap: () => onNav(delta),
+          semanticLabel: label,
+          child: SizedBox(width: 44, height: 44, child: Center(child: Transform.rotate(angle: 0, child: GsIcon(icon, size: 18, color: tk.text)))),
+        );
+    final rows = <Widget>[];
+    for (var r = 0; r < cs.length; r += 7) {
+      final row = cs.sublist(r, (r + 7) > cs.length ? cs.length : r + 7);
+      rows.add(Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Row(children: [
+          for (var i = 0; i < 7; i++) ...[if (i > 0) const SizedBox(width: 2), Expanded(child: i < row.length ? cell(row[i]) : const SizedBox(height: 40))],
+        ]),
+      ));
+    }
+    return GsCard(
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 4),
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Column(children: [
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          nav('back', -1, t('prev')),
+          Text('${monthShort(tp[1] - 1)} ${tp[0]}', style: const TextStyle(fontSize: Gs.tMd, fontWeight: FontWeight.w700).copyWith(color: tk.text)),
+          nav('chevron', 1, t('next')),
+        ]),
+        Row(children: [
+          for (var i = 0; i < 7; i++) ...[
+            if (i > 0) const SizedBox(width: 2),
+            Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Center(child: Text(weekdayNarrow(i), style: GsText.small.copyWith(fontWeight: FontWeight.w700, color: tk.textMuted))))),
+          ],
+        ]),
+        ...rows,
+        GsPressable(
+          onTap: onToggle,
+          child: SizedBox(
+            height: 36,
+            width: double.infinity,
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text(t(expanded ? 'calWeek' : 'calMonth'), style: GsText.small.copyWith(fontWeight: FontWeight.w600, color: accent)),
+              const SizedBox(width: 4),
+              Transform.rotate(angle: expanded ? -1.5708 : 1.5708, child: GsIcon('chevron', size: 14, color: accent)),
+            ]),
+          ),
+        ),
+      ]),
     );
   }
 }

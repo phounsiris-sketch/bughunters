@@ -1,9 +1,12 @@
+import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
+import 'ps_ui.dart';
 import '../_contracts.dart';
 import '../logic/buddy_logic.dart';
 import '../logic/market_logic.dart';
@@ -24,38 +27,49 @@ class GearCard extends ConsumerWidget {
     final list = sortGear(ref.watch(gearOfUserProvider(uid)).value ?? const <GearDoc>[]);
     final shown = list.where((g) => !g.sold).toList();
     final selling = list.where((g) => g.forSale).length;
+    final tk = AppTokens.of(context);
+    final b = Theme.of(context).brightness;
     return GsCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text(t(editable ? 'myGear' : 'gear'), style: Theme.of(context).textTheme.titleMedium)),
-          if (editable && selling > 0) GsChip(t('sellingN', {'n': selling, 'max': maxListings})),
-        ]),
-        if (shown.isEmpty) Text(t(editable ? 'noGearYet' : 'noGear'), style: Theme.of(context).textTheme.bodySmall),
-        for (final g in shown)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            onTap: editable ? () => showGearForm(context, existing: g, mine: list) : null,
-            leading: GsImage(g.photo, size: 48, placeholder: g.kind == 'shoes' ? Icons.directions_run : g.kind == 'other' ? Icons.work_outline : Icons.sports_tennis),
-            title: Text('${g.name}${g.main ? '  ·  ${t('mainItem')}' : ''}'),
-            subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text([
-                t('gearKind_${g.kind}'),
-                if (g.brand.isNotEmpty) g.brand,
-                if (g.weight.isNotEmpty) g.weight,
-                if (g.string.isNotEmpty) '${g.string}${g.tension.isNotEmpty ? ' ${g.tension} lbs' : ''}',
-                if (g.shoeSize.isNotEmpty) 'EU ${g.shoeSize}',
-              ].join(' · ')),
-              if (g.forSale)
-                Text('${t('forSale')}${g.salePrice != null ? ' ${fmtMoney(g.salePrice!, Currency.parse(g.saleCurrency).symbol)}' : ''} · ${t(g.saleScope == 'public' ? 'saleScope_public' : 'saleScope_groups')}', style: TextStyle(color: AppTokens.of(context).accent)),
-            ]),
-            trailing: editable && g.forSale
-                ? PopupMenuButton<String>(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        PsCardTitle(t(editable ? 'myGear' : 'gear'), icon: 'shuttle', trailing: editable && selling > 0 ? GsPill(t('sellingN', {'n': selling, 'max': maxListings}), tone: GsPillTone.teal) : null),
+        if (shown.isEmpty) Padding(padding: const EdgeInsets.only(bottom: Gs.s3), child: Text(t(editable ? 'noGearYet' : 'noGear'), style: GsText.body.copyWith(color: tk.textMuted))),
+        for (var i = 0; i < shown.length; i++)
+          Builder(builder: (_) {
+            final g = shown[i];
+            return PsRow(
+              last: i == shown.length - 1 && !(editable && canAddGear(list.length)),
+              onTap: editable ? () => showGearForm(context, existing: g, mine: list) : null,
+              child: Row(children: [
+                GsImage(g.photo, size: 48, placeholder: g.kind == 'shoes' ? 'user' : g.kind == 'other' ? 'other' : 'shuttle'),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${g.name}${g.main ? '  ·  ${t('mainItem')}' : ''}', style: GsText.body.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: tk.text)),
+                    const SizedBox(height: 2),
+                    Text(
+                      [
+                        t('gearKind_${g.kind}'),
+                        if (g.brand.isNotEmpty) g.brand,
+                        if (g.weight.isNotEmpty) g.weight,
+                        if (g.string.isNotEmpty) '${g.string}${g.tension.isNotEmpty ? ' ${g.tension} lbs' : ''}',
+                        if (g.shoeSize.isNotEmpty) 'EU ${g.shoeSize}',
+                      ].join(' · '),
+                      style: GsText.small.copyWith(color: tk.textMuted),
+                    ),
+                    if (g.forSale)
+                      Text('${t('forSale')}${g.salePrice != null ? ' ${fmtMoney(g.salePrice!, Currency.parse(g.saleCurrency).symbol)}' : ''} · ${t(g.saleScope == 'public' ? 'saleScope_public' : 'saleScope_groups')}', style: GsText.small.copyWith(fontWeight: FontWeight.w600, color: tk.accentText(b))),
+                  ]),
+                ),
+                if (editable && g.forSale)
+                  PopupMenuButton<String>(
+                    icon: GsIcon('settings', size: 20, color: tk.textSecondary),
                     onSelected: (v) => v == 'sold' ? markGearSold(context, ref, g) : removeFromSale(context, ref, g),
                     itemBuilder: (_) => [PopupMenuItem(value: 'sold', child: Text(t('markSold'))), PopupMenuItem(value: 'off', child: Text(t('removeSale')))],
-                  )
-                : null,
-          ),
-        if (editable && canAddGear(list.length)) OutlinedButton.icon(onPressed: () => showGearForm(context, mine: list), icon: const Icon(Icons.add), label: Text(t('addGear'))),
+                  ),
+              ]),
+            );
+          }),
+        if (editable && canAddGear(list.length)) ...[const SizedBox(height: Gs.s2), PsDashedAdd('+ ${t('addGear')}', muted: true, onTap: () => showGearForm(context, mine: list))],
       ]),
     );
   }
@@ -63,7 +77,7 @@ class GearCard extends ConsumerWidget {
 
 /// Sold: the item leaves the market AND my gear list (deleted), with its photo
 Future<void> markGearSold(BuildContext context, WidgetRef ref, GearDoc g) async {
-  if (!await askYes(context, t('markSoldQ'), danger: true, yes: t('confirm'))) return;
+  if (!await askSheet(context, t('markSoldQ'), danger: true, yes: t('confirm'))) return;
   if (!context.mounted) return;
   final repos = ref.read(reposProvider);
   final photos = ref.read(photoServiceProvider);
@@ -74,7 +88,7 @@ Future<void> markGearSold(BuildContext context, WidgetRef ref, GearDoc g) async 
 }
 
 Future<void> removeFromSale(BuildContext context, WidgetRef ref, GearDoc g) async {
-  if (!await askYes(context, t('confirmRemoveSale'), danger: true, yes: t('confirm'))) return;
+  if (!await askSheet(context, t('confirmRemoveSale'), danger: true, yes: t('confirm'))) return;
   if (!context.mounted) return;
   final repos = ref.read(reposProvider);
   await runWrite(context, () => repos.gear.patch(g.id, {'forSale': false}), ok: '${t('removeSale')} ✔');
@@ -165,72 +179,63 @@ class _GearFormState extends ConsumerState<_GearForm> {
   Widget build(BuildContext context) {
     final g = widget.existing;
     final hasPhoto = newPhoto != null || (!removed && photoRef != null);
+    final tk = AppTokens.of(context);
     return SizedBox(
       height: MediaQuery.of(context).size.height * .9,
-      child: ListView(padding: const EdgeInsets.symmetric(horizontal: 16), children: [
-        Text(t(g != null ? 'editGear' : 'addGear'), style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 8),
-        SegmentedButton<String>(
-          segments: [for (final k in ['racket', 'shoes', 'other']) ButtonSegment(value: k, label: Text(t('gearKind_$k')))],
-          selected: {kind},
-          onSelectionChanged: (s) => setState(() => kind = s.first),
-        ),
-        TextField(controller: name, maxLength: 40, decoration: InputDecoration(labelText: '${t('name')} *')),
+      child: ListView(padding: const EdgeInsets.symmetric(horizontal: 18), children: [
+        PsFormTitle(t(g != null ? 'editGear' : 'addGear')),
+        GsSegmented<String>(options: {for (final k in ['racket', 'shoes', 'other']) k: t('gearKind_$k')}, value: kind, onChanged: (v) => setState(() => kind = v)),
+        const SizedBox(height: Gs.groupGap),
+        GsInput(label: '${t('name')} *', controller: name, inputFormatters: [LengthLimitingTextInputFormatter(40)]),
         Row(children: [
           if (newPhoto != null)
-            ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.memory(newPhoto!, width: 72, height: 72, fit: BoxFit.cover))
+            ClipRRect(borderRadius: BorderRadius.circular(Gs.rInput), child: Image.memory(newPhoto!, width: 72, height: 72, fit: BoxFit.cover))
           else
-            GsImage(removed ? null : photoRef, size: 72, placeholder: Icons.photo_camera_outlined),
+            GsImage(removed ? null : photoRef, size: 72, placeholder: 'camera'),
           const SizedBox(width: 12),
-          OutlinedButton.icon(onPressed: _pick, icon: const Icon(Icons.photo_camera_outlined, size: 16), label: Text(t(hasPhoto ? 'changePhoto' : 'addPhoto'))),
-          if (hasPhoto) TextButton(onPressed: () => setState(() {
+          Expanded(child: GsButton(label: t(hasPhoto ? 'changePhoto' : 'addPhoto'), icon: 'camera', kind: GsButtonKind.secondary, onPressed: _pick)),
+          if (hasPhoto)
+            GsPressable(
+              onTap: () => setState(() {
                 newPhoto = null;
                 removed = true;
-              }), child: Text(t('removePhoto'), style: TextStyle(color: AppTokens.of(context).red))),
+              }),
+              child: Padding(padding: const EdgeInsets.only(left: 10), child: Text(t('removePhoto'), style: GsText.btnSm.copyWith(color: tk.dangerText(Theme.of(context).brightness)))),
+            ),
         ]),
-        CheckboxListTile(contentPadding: EdgeInsets.zero, value: main, onChanged: (v) => setState(() => main = v ?? false), title: Text(t('mainItem')), subtitle: Text(t('mainItemHint'))),
-        CheckboxListTile(contentPadding: EdgeInsets.zero, value: forSale, onChanged: (v) => setState(() => forSale = v ?? false), title: Text(t('forSale')), subtitle: Text(t('forSaleHint'))),
+        const SizedBox(height: Gs.s3),
+        PsSwitchRow(title: t('mainItem'), subtitle: t('mainItemHint'), value: main, onChanged: (v) => setState(() => main = v)),
+        PsSwitchRow(title: t('forSale'), subtitle: t('forSaleHint'), value: forSale, onChanged: (v) => setState(() => forSale = v)),
+        const SizedBox(height: Gs.s2),
         if (forSale) ...[
-          TextField(controller: price, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: '${t('salePrice')} (${(ref.watch(currentGroupProvider)?.currency ?? Currency.lak).symbol})')),
-          const SizedBox(height: 8),
-          SegmentedButton<String>(
-            segments: [ButtonSegment(value: 'groups', label: Text(t('saleScope_groups'))), ButtonSegment(value: 'public', label: Text(t('saleScope_public')))],
-            selected: {scope},
-            onSelectionChanged: (s) => setState(() => scope = s.first),
-          ),
-          Text(t('saleScopeHint'), style: Theme.of(context).textTheme.bodySmall),
-          DropdownButtonFormField<String>(
-            initialValue: saleCity,
-            decoration: InputDecoration(labelText: t('city')),
-            items: [for (final c in City.all) DropdownMenuItem(value: c, child: Text(t(City.i18nKey(c))))],
-            onChanged: (v) => setState(() => saleCity = v ?? saleCity),
-          ),
+          GsInput(label: '${t('salePrice')} (${(ref.watch(currentGroupProvider)?.currency ?? Currency.lak).symbol})', controller: price, keyboardType: TextInputType.number),
+          GsSegmented<String>(options: {'groups': t('saleScope_groups'), 'public': t('saleScope_public')}, value: scope, onChanged: (v) => setState(() => scope = v)),
+          PsHint(t('saleScopeHint')),
+          const SizedBox(height: Gs.groupGap),
+          PsSelect<String>(label: t('city'), value: saleCity, items: {for (final c in City.all) c: t(City.i18nKey(c))}, onChanged: (v) => setState(() => saleCity = v)),
         ],
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          title: Text(t('moreDetails')),
+        PsMore(
+          title: t('moreDetails'),
           children: [
-            TextField(controller: brand, decoration: InputDecoration(labelText: t('brand'), hintText: 'Yonex, Li-Ning, Victor')),
+            GsInput(label: t('brand'), hint: 'Yonex, Li-Ning, Victor', controller: brand),
             if (kind == 'racket') ...[
-              DropdownButtonFormField<String>(
-                initialValue: weight,
-                decoration: InputDecoration(labelText: t('racketWeight')),
-                items: [const DropdownMenuItem(value: '', child: Text('—')), for (final w in ['2U', '3U', '4U', '5U']) DropdownMenuItem(value: w, child: Text(w))],
-                onChanged: (v) => setState(() => weight = v ?? ''),
-              ),
-              TextField(controller: tension, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: '${t('tension')} (lbs)')),
-              TextField(controller: stringName, decoration: InputDecoration(labelText: t('stringName'), hintText: 'BG80')),
+              PsSelect<String>(label: t('racketWeight'), value: weight, items: {'': '—', for (final w in ['2U', '3U', '4U', '5U']) w: w}, onChanged: (v) => setState(() => weight = v)),
+              GsInput(label: '${t('tension')} (lbs)', controller: tension, keyboardType: TextInputType.number),
+              GsInput(label: t('stringName'), hint: 'BG80', controller: stringName),
             ] else if (kind == 'shoes')
-              TextField(controller: shoe, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: '${t('shoeSize')} (EU)')),
-            TextField(controller: note, maxLength: 100, decoration: InputDecoration(labelText: t('note'))),
+              GsInput(label: '${t('shoeSize')} (EU)', controller: shoe, keyboardType: TextInputType.number),
+            GsInput(label: t('note'), controller: note, inputFormatters: [LengthLimitingTextInputFormatter(100)]),
           ],
         ),
-        const SizedBox(height: 8),
-        FilledButton(onPressed: saving ? null : _save, child: Text(t('save'))),
-        if (g != null)
-          TextButton(
+        const SizedBox(height: Gs.s2),
+        GsButton(label: t('save'), loading: saving, onPressed: saving ? null : _save),
+        if (g != null) ...[
+          const SizedBox(height: Gs.s2),
+          GsButton(
+            label: t('delete'),
+            kind: GsButtonKind.danger,
             onPressed: () async {
-              if (!await askYes(context, '${t('delete')}?', danger: true, yes: t('delete'))) return;
+              if (!await askSheet(context, '${t('delete')}?', danger: true, yes: t('delete'))) return;
               if (!context.mounted) return;
               final repos = ref.read(reposProvider);
               final photos = ref.read(photoServiceProvider);
@@ -240,8 +245,8 @@ class _GearFormState extends ConsumerState<_GearForm> {
               });
               if (ok && context.mounted) Navigator.pop(context);
             },
-            child: Text(t('delete'), style: TextStyle(color: AppTokens.of(context).red)),
           ),
+        ],
         const SizedBox(height: 24),
       ]),
     );
@@ -265,55 +270,60 @@ class StoryCard extends ConsumerWidget {
     final inGroup = gid != null && (ref.watch(groupMembersProvider(gid)).value ?? const <MemberDoc>[]).any((m) => m.uid == uid && m.isActive);
     if (!editable && (list.isEmpty || !canSeeField(u, 'story', me: me, inMyGroup: inGroup))) return const SizedBox.shrink();
     final vis = (u.vis['story'] as String?) ?? visDefault['story']!;
+    final tk = AppTokens.of(context);
+    final addTile = editable && list.length < PhotoLimits.story;
+    final cells = <Widget>[
+      for (var i = 0; i < list.length; i++)
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Gs.rInput),
+          child: Container(
+            decoration: BoxDecoration(color: tk.surface, border: Border.all(color: tk.border), borderRadius: BorderRadius.circular(Gs.rInput)),
+            child: Stack(fit: StackFit.expand, children: [
+              GestureDetector(onTap: () => _view(context, list[i].img), child: GsImage(list[i].img, width: 80, height: 100, radius: 0)),
+              if (editable)
+                Positioned(
+                  right: 3,
+                  top: 3,
+                  child: GsPressable(
+                    onTap: () => _remove(context, ref, u, list, i),
+                    semanticLabel: t('delete'),
+                    child: Container(width: 22, height: 22, alignment: Alignment.center, decoration: const BoxDecoration(color: Color(0x99000000), shape: BoxShape.circle), child: const GsIcon('close', size: 12, color: Colors.white)),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+      if (addTile)
+        GsPressable(
+          onTap: () => _add(context, ref, u, list),
+          child: CustomPaint(
+            painter: _TileDash(tk.border),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              GsIcon('plus', size: 18, color: tk.textSecondary),
+              const SizedBox(height: 2),
+              Text(t('addPhoto'), textAlign: TextAlign.center, style: GsText.small.copyWith(color: tk.textSecondary)),
+            ]),
+          ),
+        ),
+    ];
     return GsCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text('${t('storyTitle')}${editable ? '  ${list.length}/${PhotoLimits.story}' : ''}', style: Theme.of(context).textTheme.titleMedium)),
-          if (editable)
-            DropdownButton<String>(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        PsCardTitle('${t('storyTitle')}${editable ? '  ${list.length}/${PhotoLimits.story}' : ''}', icon: 'camera'),
+        if (editable)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Gs.s3),
+            child: PsSelect<String>(
+              pill: true,
               value: vis,
-              underline: const SizedBox.shrink(),
-              items: [for (final x in ['everyone', 'groups', 'me']) DropdownMenuItem(value: x, child: Text(t('vis_$x')))],
+              items: {for (final x in ['everyone', 'groups', 'me']) x: t('vis_$x')},
               onChanged: (v) {
-                if (v == null) return;
                 final repos = ref.read(reposProvider);
                 runWrite(context, () => repos.users.patch(uid, {'vis': {...visDefault, ...u.vis, 'story': v}}), ok: '${t('save')} ✔');
               },
             ),
-        ]),
-        const SizedBox(height: 6),
-        SizedBox(
-          height: 96,
-          child: ListView(scrollDirection: Axis.horizontal, children: [
-            for (var i = 0; i < list.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Stack(children: [
-                  GestureDetector(onTap: () => _view(context, list[i].img), child: GsImage(list[i].img, size: 96)),
-                  if (editable)
-                    Positioned(
-                      right: 2,
-                      top: 2,
-                      child: InkWell(
-                        onTap: () => _remove(context, ref, u, list, i),
-                        child: const CircleAvatar(radius: 12, backgroundColor: Colors.black54, child: Icon(Icons.close, size: 14, color: Colors.white)),
-                      ),
-                    ),
-                ]),
-              ),
-            if (editable && list.length < PhotoLimits.story)
-              InkWell(
-                onTap: () => _add(context, ref, u, list),
-                child: Container(
-                  width: 96,
-                  height: 96,
-                  decoration: BoxDecoration(border: Border.all(color: AppTokens.of(context).border), borderRadius: BorderRadius.circular(10)),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.add), Text(t('addPhoto'), style: const TextStyle(fontSize: 12))]),
-                ),
-              ),
-          ]),
-        ),
-        if (editable && list.isEmpty) Text(t('storyHint', {'n': PhotoLimits.story}), style: Theme.of(context).textTheme.bodySmall),
+          ),
+        if (cells.isNotEmpty) GridView.count(crossAxisCount: 5, mainAxisSpacing: 6, crossAxisSpacing: 6, childAspectRatio: 3 / 4, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), padding: EdgeInsets.zero, children: cells),
+        if (editable && list.isEmpty) PsHint(t('storyHint', {'n': PhotoLimits.story}), top: 8),
       ]),
     );
   }
@@ -343,7 +353,7 @@ class StoryCard extends ConsumerWidget {
   }
 
   Future<void> _remove(BuildContext context, WidgetRef ref, UserDoc u, List<StoryItem> list, int i) async {
-    if (!await askYes(context, '${t('delete')}?', danger: true, yes: t('delete'))) return;
+    if (!await askSheet(context, '${t('delete')}?', danger: true, yes: t('delete'))) return;
     if (!context.mounted) return;
     final plan = planStoryRemove(list, i);
     final repos = ref.read(reposProvider);
@@ -353,4 +363,26 @@ class StoryCard extends ConsumerWidget {
       await photos.discard(plan.garbage);
     });
   }
+}
+
+/// css `.story-add`: a dashed tile
+class _TileDash extends CustomPainter {
+  _TileDash(this.color);
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final path = Path()..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(.5), const Radius.circular(Gs.rInput)));
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 6) {
+        canvas.drawPath(m.extractPath(d, d + 3.5), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TileDash o) => o.color != color;
 }

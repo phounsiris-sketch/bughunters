@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,12 +6,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
 import '../logic/dates.dart';
 import '../logic/photo_logic.dart';
 import '../logic/public_rules.dart';
 import '../providers.dart';
 import '../widgets/court_ui.dart';
+import '../widgets/ps_ui.dart';
+import 'public_screen.dart' show kPagePad;
 
 /// New public game, or edit when [editing] is given (js loadGameCreate / renderGameForm / submitGame). Route /game-create.
 class GameCreateScreen extends ConsumerStatefulWidget {
@@ -122,115 +126,116 @@ class _GameCreateScreenState extends ConsumerState<GameCreateScreen> {
       return '${fmtDate(d.toIso8601String().substring(0, 10))} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
     }
 
-    Widget seg(String value, List<String> opts, ValueChanged<String> on, String Function(String) label) => Wrap(spacing: 6, runSpacing: 4, children: [
-          for (final o in opts) ChoiceChip(label: Text(label(o)), selected: value == o, onSelected: (_) => setState(() => on(o))),
-        ]);
-    Widget stepper(String text, VoidCallback minus, VoidCallback plus) => Row(children: [
-          IconButton.outlined(onPressed: () => setState(minus), icon: const Icon(Icons.remove)),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: Text(text, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18))),
-          IconButton.outlined(onPressed: () => setState(plus), icon: const Icon(Icons.add)),
-        ]);
-    return Scaffold(
-      appBar: AppBar(title: Text(t('newPublicGame')), leading: BackButton(onPressed: () => context.canPop() ? context.pop() : context.go(Routes.publicPath()))),
-      body: ListView(padding: const EdgeInsets.all(14), children: [
-        Row(children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.calendar_today, size: 16),
-              label: Text(fmtDate(date)),
-              onPressed: () async {
-                final d = await showDatePicker(context: context, initialDate: DateTime.parse(date), firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
-                if (d != null) setState(() => date = todayIso(d));
-              },
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.schedule, size: 16),
-              label: Text(time),
-              onPressed: () async {
-                final r = await showTimePicker(context: context, initialTime: TimeOfDay(hour: int.parse(time.substring(0, 2)), minute: int.parse(time.substring(3, 5))));
-                if (r != null) setState(() => time = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}');
-              },
-            ),
-          ),
-        ]),
-        const SizedBox(height: 12),
-        CourtPicker(value: court?.id, directory: true, onChanged: (c) => setState(() => court = c)),
-        const SizedBox(height: 12),
-        Text('${t('slots')} *', style: Theme.of(context).textTheme.labelLarge),
-        stepper('$slots', () => slots = slots > 2 ? slots - 1 : 2, () => slots = slots < 24 ? slots + 1 : 24),
-        Text(t('slotsHint'), style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 12),
-        Text('${t('gameType')} *', style: Theme.of(context).textTheme.labelLarge),
-        seg(gameType, const ['md', 'wd', 'xd', 'singles', 'any'], (v) => gameType = v, (x) => t('gameType_$x')),
-        const SizedBox(height: 12),
-        Text('${t('playMode')} *', style: Theme.of(context).textTheme.labelLarge),
-        seg(mode, const ['fun', 'exercise', 'competition'], (v) => mode = v, (x) => t('mode_$x')),
-        Text('${t('modeHint_$mode')}${mode == 'competition' ? ' ${t('publicNoRating')}' : ''}', style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 12),
-        TextField(
-          controller: price,
-          keyboardType: TextInputType.number,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(labelText: '${t('pricePerPerson')} (${(ref.watch(currentGroupProvider)?.currency ?? Currency.lak).symbol}) *', hintText: est > 0 ? '$est' : null, helperText: est > 0 ? t('priceEstimate', {'amount': fmtMoney(est)}) : null),
-        ),
-        const SizedBox(height: 12),
-        Text(t('duration'), style: Theme.of(context).textTheme.labelLarge),
-        stepper(fmtHours(duration), () => duration = duration > 1 ? duration - 0.5 : 1, () => duration = duration < 4 ? duration + 0.5 : 4),
-        CheckboxListTile(contentPadding: EdgeInsets.zero, value: hostPlays, onChanged: isEdit ? null : (v) => setState(() => hostPlays = v ?? true), title: Text(t('iAmPlaying'))),
-        Text(t('levelRange'), style: Theme.of(context).textTheme.labelLarge),
-        Row(children: [
-          for (final isMin in [true, false])
+    final tk = AppTokens.of(context);
+    Widget label(String text) => Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(text, style: GsText.formLabel.copyWith(color: tk.textSecondary)));
+    Widget seg(String value, List<String> opts, ValueChanged<String> on, String Function(String) text) => Padding(
+          padding: const EdgeInsets.only(bottom: Gs.groupGap),
+          child: GsChips(margin: EdgeInsets.zero, children: [for (final o in opts) GsChip(text(o), selected: value == o, onTap: () => setState(() => on(o)))]),
+        );
+    final cur = (ref.watch(currentGroupProvider)?.currency ?? Currency.lak).symbol;
+    return ListView(padding: kPagePad, children: [
+      PsBanner(t('publicGameBanner')),
+      PsTitle(t('newPublicGame'), icon: 'plus'),
+      GsCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
             Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(right: isMin ? 8 : 0),
-                child: DropdownButtonFormField<String>(
-                  initialValue: isMin ? levelMin : levelMax,
-                  isExpanded: true,
-                  items: [DropdownMenuItem(value: '', child: Text(t('anyLevel'))), for (final l in Level.values) DropdownMenuItem(value: l.wire, child: Text('${l.short} · ${t('lvName_${l.wire}')}', overflow: TextOverflow.ellipsis))],
-                  onChanged: (v) => setState(() => isMin ? levelMin = v ?? '' : levelMax = v ?? ''),
-                ),
+              child: GsButton(
+                label: fmtDate(date),
+                icon: 'calendar',
+                kind: GsButtonKind.secondary,
+                onPressed: () async {
+                  final d = await showDatePicker(context: context, initialDate: DateTime.parse(date), firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
+                  if (d != null) setState(() => date = todayIso(d));
+                },
               ),
             ),
-        ]),
-        Text(t('levelSelfHint'), style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 12),
-        Row(children: [
-          if (photo != null) ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.memory(photo!, width: 64, height: 64, fit: BoxFit.cover)) else GsImage(widget.editing?.photo, size: 64, placeholder: Icons.photo_camera_outlined),
-          const SizedBox(width: 12),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.photo_camera_outlined, size: 16),
-            label: Text('${t('gamePhoto')} (${t('optional')})'),
-            onPressed: () async {
-              final b = await pickPhoto();
-              if (b != null) setState(() => photo = b);
-            },
+            const SizedBox(width: 10),
+            Expanded(
+              child: GsButton(
+                label: time,
+                icon: 'clock',
+                kind: GsButtonKind.secondary,
+                onPressed: () async {
+                  final r = await showTimePicker(context: context, initialTime: TimeOfDay(hour: int.parse(time.substring(0, 2)), minute: int.parse(time.substring(3, 5))));
+                  if (r != null) setState(() => time = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}');
+                },
+              ),
+            ),
+          ]),
+          const SizedBox(height: Gs.groupGap),
+          CourtPicker(value: court?.id, directory: true, onChanged: (c) => setState(() => court = c)),
+          label('${t('slots')} *'),
+          Align(alignment: Alignment.centerLeft, child: GsStepper(value: slots, min: 2, max: 24, onChanged: (v) => setState(() => slots = v))),
+          PsHint(t('slotsHint')),
+          const SizedBox(height: Gs.groupGap),
+          label('${t('gameType')} *'),
+          seg(gameType, const ['md', 'wd', 'xd', 'singles', 'any'], (v) => gameType = v, (x) => t('gameType_$x')),
+          label('${t('playMode')} *'),
+          seg(mode, const ['fun', 'exercise', 'competition'], (v) => mode = v, (x) => t('mode_$x')),
+          PsHint('${t('modeHint_$mode')}${mode == 'competition' ? ' ${t('publicNoRating')}' : ''}', top: 0),
+          const SizedBox(height: Gs.groupGap),
+          GsInput(controller: price, keyboardType: TextInputType.number, onChanged: (_) => setState(() {}), label: '${t('pricePerPerson')} ($cur) *', hint: est > 0 ? '$est' : null),
+          if (est > 0) Padding(padding: const EdgeInsets.only(bottom: Gs.groupGap), child: PsHint(t('priceEstimate', {'amount': fmtMoney(est)}), top: 0)),
+          label(t('duration')),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: GsStepper(value: (duration * 2).round(), min: 2, max: 8, format: (v) => fmtHours(v / 2), onChanged: (v) => setState(() => duration = v / 2)),
+          ),
+          const SizedBox(height: Gs.groupGap),
+          PsSwitchRow(title: t('iAmPlaying'), value: hostPlays, onChanged: isEdit ? null : (v) => setState(() => hostPlays = v)),
+          const SizedBox(height: Gs.s2),
+          label(t('levelRange')),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final isMin in [true, false])
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(right: isMin ? 8 : 0),
+                  child: PsSelect<String>(
+                    value: isMin ? levelMin : levelMax,
+                    items: {'': t('anyLevel'), for (final l in Level.values) l.wire: '${l.short} · ${t('lvName_${l.wire}')}'},
+                    onChanged: (v) => setState(() => isMin ? levelMin = v : levelMax = v),
+                  ),
+                ),
+              ),
+          ]),
+          PsHint(t('levelSelfHint'), top: 6),
+          const SizedBox(height: Gs.groupGap),
+          Row(children: [
+            if (photo != null) ClipRRect(borderRadius: BorderRadius.circular(Gs.rInput), child: Image.memory(photo!, width: 64, height: 64, fit: BoxFit.cover)) else GsImage(widget.editing?.photo, size: 64, placeholder: 'camera'),
+            const SizedBox(width: 12),
+            Expanded(
+              child: GsButton(
+                label: '${t('gamePhoto')} (${t('optional')})',
+                icon: 'camera',
+                kind: GsButtonKind.secondary,
+                onPressed: () async {
+                  final b = await pickPhoto();
+                  if (b != null) setState(() => photo = b);
+                },
+              ),
+            ),
+          ]),
+          if (!isEdit) ...[
+            const SizedBox(height: Gs.groupGap),
+            label(t('repeatLabel')),
+            seg(repeat, const ['none', 'weekly'], (v) => repeat = v, (x) => t(x == 'weekly' ? 'repeatWeekly' : 'repeatNone')),
+            if (repeat == 'weekly') Align(alignment: Alignment.centerLeft, child: GsStepper(value: repeatN, min: 2, max: 12, format: (v) => t('repeatTimes', {'n': v}), onChanged: (v) => setState(() => repeatN = v))),
+          ],
+          PsMore(
+            title: t('moreDetails'),
+            initiallyOpen: isEdit,
+            children: [
+              GsInput(label: t('gameTitle'), hint: t('gameTitleAuto'), controller: title, inputFormatters: [LengthLimitingTextInputFormatter(60)]),
+              PsSwitchRow(title: t('dinnerAfterTag'), value: dinner, onChanged: (v) => setState(() => dinner = v)),
+              GsInput(controller: note, label: t('note'), maxLines: 3, inputFormatters: [LengthLimitingTextInputFormatter(200)]),
+            ],
           ),
         ]),
-        if (!isEdit) ...[
-          const SizedBox(height: 12),
-          Text(t('repeatLabel'), style: Theme.of(context).textTheme.labelLarge),
-          seg(repeat, const ['none', 'weekly'], (v) => repeat = v, (x) => t(x == 'weekly' ? 'repeatWeekly' : 'repeatNone')),
-          if (repeat == 'weekly') stepper(t('repeatTimes', {'n': repeatN}), () => repeatN = repeatN > 2 ? repeatN - 1 : 2, () => repeatN = repeatN < 12 ? repeatN + 1 : 12),
-        ],
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          initiallyExpanded: isEdit,
-          title: Text(t('moreDetails')),
-          children: [
-            TextField(controller: title, maxLength: 60, decoration: InputDecoration(labelText: t('gameTitle'), hintText: t('gameTitleAuto'))),
-            CheckboxListTile(contentPadding: EdgeInsets.zero, value: dinner, onChanged: (v) => setState(() => dinner = v ?? false), title: Text(t('dinnerAfterTag'))),
-            TextField(controller: note, maxLength: 200, minLines: 2, maxLines: 3, decoration: InputDecoration(labelText: t('note'))),
-          ],
-        ),
-        GsCard(child: Text(t('gameSummary', {'n': slots, 'price': fmtMoney(_price > 0 ? _price : est), 'close': closeText()}))),
-        const SizedBox(height: 8),
-        FilledButton.icon(onPressed: saving ? null : _submit, icon: Icon(isEdit ? Icons.check : Icons.public), label: Text(t(isEdit ? 'save' : 'postPublicly'))),
-        if (!isEdit) Padding(padding: const EdgeInsets.only(top: 8), child: Text(t('publicSafety'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall)),
-        const SizedBox(height: 40),
-      ]),
-    );
+      ),
+      GsCard(child: Text(t('gameSummary', {'n': slots, 'price': fmtMoney(_price > 0 ? _price : est), 'close': closeText()}), style: GsText.body.copyWith(color: tk.textSecondary))),
+      GsButton(label: t(isEdit ? 'save' : 'postPublicly'), icon: isEdit ? 'check' : 'globe', loading: saving, onPressed: saving ? null : _submit),
+      if (!isEdit) Padding(padding: const EdgeInsets.only(top: 10), child: Text(t('publicSafety'), textAlign: TextAlign.center, style: GsText.small.copyWith(color: tk.textMuted))),
+    ]);
   }
 }

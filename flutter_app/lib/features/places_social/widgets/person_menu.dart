@@ -1,7 +1,10 @@
+import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
+import 'ps_ui.dart';
 import '../_contracts.dart';
 import '../providers.dart';
 import '../logic/buddy_logic.dart';
@@ -26,17 +29,18 @@ class _PersonMenu extends ConsumerWidget {
     final me = ref.watch(myUserDocProvider);
     final u = ref.watch(usersByIdProvider)[uid];
     final blocked = me?.blocked.contains(uid) ?? false;
+    final tk = AppTokens.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(u?.name ?? '', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 10),
-        OutlinedButton.icon(
-          icon: const Icon(Icons.block),
-          label: Text(t(blocked ? 'unblock' : 'block')),
+        Padding(padding: const EdgeInsets.only(bottom: Gs.s3), child: Text(u?.name ?? '', textAlign: TextAlign.center, style: GsText.sheetTitle.copyWith(color: tk.text))),
+        GsButton(
+          label: t(blocked ? 'unblock' : 'block'),
+          icon: 'noshow',
+          kind: GsButtonKind.secondary,
           onPressed: () async {
             if (me == null) return;
-            if (!blocked && !await askYes(context, t('blockConfirm', {'name': u?.name ?? ''}), danger: true, yes: t('blocked'))) return;
+            if (!blocked && !await askSheet(context, t('blockConfirm', {'name': u?.name ?? ''}), danger: true, yes: t('blocked'))) return;
             if (!context.mounted) return;
             final list = [...me.blocked];
             blocked ? list.remove(uid) : list.add(uid);
@@ -45,12 +49,11 @@ class _PersonMenu extends ConsumerWidget {
             if (ok && context.mounted) Navigator.pop(context);
           },
         ),
-        Text(t('blockHint'), style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 10),
-        FilledButton.icon(
-          style: FilledButton.styleFrom(backgroundColor: AppTokens.of(context).red),
-          icon: const Icon(Icons.flag_outlined),
-          label: Text(t('report')),
+        Padding(padding: const EdgeInsets.fromLTRB(0, 6, 0, Gs.s3), child: Text(t('blockHint'), textAlign: TextAlign.center, style: GsText.small.copyWith(color: tk.textMuted))),
+        GsButton(
+          label: t('report'),
+          icon: 'warning',
+          kind: GsButtonKind.danger,
           onPressed: () async {
             Navigator.pop(context);
             await showReportSheet(context, uid, publicZone: true);
@@ -83,21 +86,18 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
     final gid = ref.watch(currentGroupIdProvider);
     // a person of my group (a real member) reported outside the public zone = a group report
     final inGroup = !widget.publicZone && gid != null && u != null;
+    final tk = AppTokens.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(t('reportName', {'name': u?.name ?? ''}), style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
-          initialValue: reason,
-          decoration: InputDecoration(labelText: '${t('reason')} *'),
-          items: [for (final r in reportReasons) DropdownMenuItem(value: r, child: Text(t('reason_$r')))],
-          onChanged: (v) => setState(() => reason = v ?? 'rude'),
-        ),
-        TextField(controller: details, maxLength: 300, minLines: 3, maxLines: 4, decoration: InputDecoration(labelText: t('details'))),
-        Text(t(inGroup ? 'reportToAdmins' : 'reportToOwner'), style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 12),
-        FilledButton(
+        Padding(padding: const EdgeInsets.only(bottom: Gs.s3), child: Text(t('reportName', {'name': u?.name ?? ''}), textAlign: TextAlign.center, style: GsText.sheetTitle.copyWith(color: tk.text))),
+        PsSelect<String>(label: '${t('reason')} *', value: reason, items: {for (final r in reportReasons) r: t('reason_$r')}, onChanged: (v) => setState(() => reason = v)),
+        GsInput(controller: details, label: t('details'), maxLines: 4, inputFormatters: [LengthLimitingTextInputFormatter(300)]),
+        PsHint(t(inGroup ? 'reportToAdmins' : 'reportToOwner'), top: 0),
+        const SizedBox(height: Gs.s3),
+        GsButton(
+          label: t('report'),
+          kind: GsButtonKind.danger,
           onPressed: () async {
             final me = ref.read(currentUidProvider) ?? '';
             final repos = ref.read(reposProvider);
@@ -105,7 +105,6 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
             final ok = await runWrite(context, () => repos.reports.create(data), ok: '${t('reportSent')} ✔');
             if (ok && context.mounted) Navigator.pop(context);
           },
-          child: Text(t('report')),
         ),
       ]),
     );
