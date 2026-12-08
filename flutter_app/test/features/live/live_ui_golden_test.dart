@@ -8,10 +8,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
 import 'package:godsmash/features/live/engine/live_engine.dart';
 import 'package:godsmash/features/live/ui/add_player_sheet.dart';
 import 'package:godsmash/features/live/ui/live_screen.dart';
 import 'package:godsmash/features/live/ui/pick_settings_view.dart';
+import 'package:godsmash/features/live/ui/session_games_tab.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -28,6 +30,15 @@ Future<void> _loadFonts() async {
 
   await load('Montserrat', ['Montserrat-Regular.ttf', 'Montserrat-Medium.ttf', 'Montserrat-SemiBold.ttf', 'Montserrat-Bold.ttf', 'Montserrat-ExtraBold.ttf']);
   await load('Noto Sans Lao', ['NotoSansLao-Regular.ttf', 'NotoSansLao-Bold.ttf']);
+}
+
+class _NoBackend implements WriteBackend {
+  @override
+  String newId(String collectionPath) => 'new1';
+  @override
+  Future<void> commit(List<WriteOp> o) async {}
+  @override
+  Future<bool> createIfAbsent(String path, Map<String, dynamic> data) async => true;
 }
 
 const _webNames = {'a': 'Me', 'b': 'Ton', 'c': 'Al', 'd': 'Bo', 'e': 'John', 'f': 'Mike', 'me': 'Me'};
@@ -136,6 +147,57 @@ void main() {
         expect(tester.takeException(), isNull);
         if (Platform.isMacOS) {
           await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${s.key}_$mode.png'));
+        }
+      });
+    }
+  }
+
+  // the session Games tab (web 06-session-detail-games): launch tiles, summary bars, saved matches; and the Add score form
+  for (final mode in themes.keys) {
+    for (final open in [false, true]) {
+      testWidgets('golden games tab ${open ? 'form' : 'list'} $mode', (tester) async {
+        tester.view.devicePixelRatio = 2;
+        tester.view.physicalSize = const Size(780, 1688);
+        addTearDown(tester.view.reset);
+        SharedPreferences.setMockInitialValues({});
+        final env = AppEnv.parse(envName: 'test', testApiKey: 'k', testAppId: 'a', testSenderId: 's');
+        final repos = GsRepos(env: env, db: () => throw StateError('no db'), backend: _NoBackend());
+        final session = SessionDoc('s1', {'groupId': 'g1', 'date': '2026-12-07', 'players': ['me', 'a', 'b', 'c'], 'mode': 'competition', 'gameType': 'md', 'createdBy': 'me'});
+        final users = {for (final e in _webNames.entries) e.key: UserDoc(e.key, {'displayName': e.value})};
+        final ms = [
+          MatchDoc('m1', {'groupId': 'g1', 'sessionId': 's1', 'type': 'md', 'teamA': ['a', 'b'], 'teamB': ['c', 'me'], 'games': [{'a': 21, 'b': 10}], 'createdBy': 'me', 'createdAt': 1000, 'live': true, 'minutes': 20}),
+          MatchDoc('m2', {'groupId': 'g1', 'sessionId': 's1', 'type': 'md', 'teamA': ['a', 'c'], 'teamB': ['b', 'me'], 'games': [{'a': 18, 'b': 21}], 'createdBy': 'a', 'createdAt': 2000}),
+        ];
+        await tester.runAsync(() async {
+          await tester.pumpWidget(ProviderScope(
+            overrides: [
+              reposProvider.overrideWithValue(repos),
+              currentGroupIdProvider.overrideWithValue('g1'),
+              currentUidProvider.overrideWithValue('me'),
+              isSuperAdminProvider.overrideWithValue(false),
+              currentGroupProvider.overrideWithValue(null),
+              currentMemberProvider.overrideWithValue(MemberDoc('g1_me', {'gid': 'g1', 'uid': 'me', 'role': 'member', 'status': 'active'})),
+              usersByIdProvider.overrideWithValue(users),
+              sessionByIdProvider((gid: 'g1', id: 's1')).overrideWithValue(session),
+              groupMatchesProvider('g1').overrideWithValue(AsyncData(ms)),
+            ],
+            child: MaterialApp(debugShowCheckedModeBanner: false, theme: themes[mode], home: Scaffold(appBar: GsAppBar(title: 'Godsmash', showBack: false), body: const SingleChildScrollView(padding: EdgeInsets.all(16), child: SessionGamesTab('s1')))),
+          ));
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+        });
+        await tester.pump();
+        if (open) {
+          await tester.tap(find.byKey(const ValueKey('addScoreBtn')));
+          await tester.pump();
+          await tester.tap(find.byKey(const ValueKey('gfAa')));
+          await tester.tap(find.byKey(const ValueKey('gfAb')));
+          await tester.pump();
+        }
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.takeException(), isNull);
+        if (Platform.isMacOS) {
+          await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/live_games_tab_${open ? 'form' : 'list'}_$mode.png'));
         }
       });
     }
