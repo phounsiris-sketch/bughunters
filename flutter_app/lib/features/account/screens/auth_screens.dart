@@ -153,7 +153,7 @@ Widget _authBody(BuildContext context, List<Widget> children) {
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: box.maxHeight - 56 - 140),
               child: Center(
-                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 320), child: Column(mainAxisSize: MainAxisSize.min, children: children)),
+                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 320), child: AutofillGroup(child: Column(mainAxisSize: MainAxisSize.min, children: children))),
               ),
             ),
           ),
@@ -249,8 +249,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         child: GsSegmented<bool>(tabs: true, options: {false: t('signIn'), true: t('register')}, value: _register, onChanged: (v) => setState(() => _register = v)),
       ),
       if (_register) ...[
-        AccountField(label: '${t('displayName')} *', controller: _name, maxLength: 40),
+        AccountField(label: '${t('displayName')} *', controller: _name, maxLength: 40, autofill: const [AutofillHints.name]),
         AccountField(
+          autofill: const [AutofillHints.telephoneNumberNational],
           label: t('phone'),
           controller: _phone,
           keyboard: TextInputType.number,
@@ -260,15 +261,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           formatters: [FilteringTextInputFormatter.digitsOnly],
         ),
       ],
-      AccountField(key: const ValueKey('authEmail'), label: t('emailLabel'), hint: 'name@example.com', controller: _email, keyboard: TextInputType.emailAddress),
+      AccountField(key: const ValueKey('authEmail'), label: t('emailLabel'), hint: 'name@example.com', controller: _email, keyboard: TextInputType.emailAddress, autofill: const [AutofillHints.email]),
       AccountField(
+        autofill: [_register ? AutofillHints.newPassword : AutofillHints.password],
         key: const ValueKey('authPassword'),
         label: t('password'),
         controller: _pw,
         obscure: !_showPw,
         inside: PwToggle(shown: _showPw, onTap: () => setState(() => _showPw = !_showPw)),
       ),
-      if (_register) AccountField(label: t('confirmPassword'), controller: _pw2, obscure: !_showPw),
+      if (_register) AccountField(label: t('confirmPassword'), controller: _pw2, obscure: !_showPw, autofill: const [AutofillHints.newPassword]),
       GsButton(label: _register ? t('createAccount') : t('signIn'), loading: _busy, onPressed: _busy ? null : _submit),
       if (!_register)
         Center(

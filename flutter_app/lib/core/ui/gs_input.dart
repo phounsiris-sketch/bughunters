@@ -27,6 +27,9 @@ class GsInput extends StatelessWidget {
     this.textInputAction,
     this.onSubmitted,
     this.group = true,
+    this.autofillHints,
+    this.maxLength,
+    this.suffix,
   });
 
   final String? label;
@@ -50,6 +53,15 @@ class GsInput extends StatelessWidget {
   /// wrap in the `.form-group` margin (bottom 14)
   final bool group;
 
+  /// OS autofill (email / password / new-password / tel ...); wrap a form in an AutofillGroup so it is saved
+  final Iterable<String>? autofillHints;
+
+  /// web `maxlength` (no counter shown)
+  final int? maxLength;
+
+  /// a control inside the right edge of the box (the "Show" of `.pw-wrap` + `.pw-toggle`)
+  final Widget? suffix;
+
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
@@ -72,11 +84,17 @@ class GsInput extends StatelessWidget {
       obscureText: obscure,
       focusNode: focusNode,
       textInputAction: textInputAction,
+      autofillHints: autofillHints,
+      maxLength: maxLength,
+      maxLengthEnforcement: MaxLengthEnforcement.enforced,
+      buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
       style: GsText.input.copyWith(color: t.text, letterSpacing: prefixText != null ? 1 : null),
       cursorColor: t.accent,
       decoration: InputDecoration(
         hintText: hint,
         errorText: errorText,
+        suffixIcon: suffix == null ? null : Padding(padding: const EdgeInsets.only(right: 4), child: suffix),
+        suffixIconConstraints: const BoxConstraints(minHeight: 44),
         enabledBorder: border(t.controlBorder),
         border: border(t.controlBorder),
         focusedBorder: border(t.primary),

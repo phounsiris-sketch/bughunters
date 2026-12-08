@@ -1,7 +1,7 @@
 // Account-only compositions built from core/ui (no re-drawn buttons, cards or inputs). Everything that has a web
 // equivalent in core/ui is used from there directly; this file only holds what needs account state (avatars of users,
 // group logos) or glues core/ui pieces together (page layout, labelled field, nav rows, password field).
-import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter, TextInputFormatter;
+import 'package:flutter/services.dart' show TextInputFormatter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -209,8 +209,7 @@ class FormGroup extends StatelessWidget {
   }
 }
 
-/// GsInput with a max length (web `maxlength`) and an optional control inside the right edge (the "Show" of the
-/// password field, web `.pw-wrap` + `.pw-toggle`).
+/// Account-form alias of GsInput (max length, autofill and the inside "Show" control now live in core GsInput).
 class AccountField extends StatelessWidget {
   const AccountField({
     super.key,
@@ -226,6 +225,7 @@ class AccountField extends StatelessWidget {
     this.prefix,
     this.inside,
     this.formatters,
+    this.autofill,
   });
   final String? label;
   final TextEditingController? controller;
@@ -239,28 +239,24 @@ class AccountField extends StatelessWidget {
   final String? prefix;
   final Widget? inside;
   final List<TextInputFormatter>? formatters;
+  final Iterable<String>? autofill;
 
   @override
-  Widget build(BuildContext context) {
-    final input = GsInput(
-      label: label,
-      controller: controller,
-      hint: hint,
-      keyboardType: keyboard,
-      obscure: obscure,
-      onChanged: onChanged,
-      enabled: enabled,
-      maxLines: maxLines,
-      prefixText: prefix,
-      inputFormatters: [if (maxLength != null) LengthLimitingTextInputFormatter(maxLength), ...?formatters],
-    );
-    if (inside == null) return input;
-    // the label (if any) sits above the box: the inside control is centred on the 44 px box line
-    return Stack(alignment: Alignment.bottomRight, children: [
-      input,
-      Positioned(right: 4, bottom: Gs.groupGap, child: SizedBox(height: 44, child: Center(child: inside))),
-    ]);
-  }
+  Widget build(BuildContext context) => GsInput(
+        label: label,
+        controller: controller,
+        hint: hint,
+        keyboardType: keyboard,
+        obscure: obscure,
+        onChanged: onChanged,
+        enabled: enabled,
+        maxLines: maxLines,
+        prefixText: prefix,
+        maxLength: maxLength,
+        suffix: inside,
+        autofillHints: autofill,
+        inputFormatters: formatters,
+      );
 }
 
 /// The "Show / Hide" text button inside a password box (web `.pw-toggle`: accent text, 13/600)
