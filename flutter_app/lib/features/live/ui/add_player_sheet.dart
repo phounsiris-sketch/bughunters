@@ -1,18 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../engine/live_engine.dart';
 import '../logic/live_rules.dart';
 import 'live_support.dart';
 
 /// "+ Add player" (v277): someone who may edit the session adds a session player or a group member (who joins the session first).
 /// Guests (manual players) are created in Settings > Players (P1); the web's inline guest field needs the manual-player write of P1.
-Future<void> showAddPlayerSheet(BuildContext context, LiveEngine engine) => showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => _AddSheet(engine: engine),
-    );
+/// Look: css `.ls-addsheet` inside the core sheet.
+Future<void> showAddPlayerSheet(BuildContext context, LiveEngine engine) => showGsSheet<void>(context, builder: (_) => _AddSheet(engine: engine));
 
 class _AddSheet extends StatefulWidget {
   const _AddSheet({required this.engine});
@@ -34,40 +31,45 @@ class _AddSheetState extends State<_AddSheet> {
     Widget section(String title, List<String> l) => l.isEmpty
         ? const SizedBox.shrink()
         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: const EdgeInsets.only(top: 12, bottom: 4), child: Text('$title (${l.length})', style: TextStyle(color: tk.textMuted, fontWeight: FontWeight.w700))),
+            // css `.ls-add-h`
+            Padding(padding: const EdgeInsets.only(top: 6, bottom: 4), child: Text('$title (${l.length})'.toUpperCase(), style: TextStyle(color: tk.textMuted, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .5))),
             for (final u in l)
-              ListTile(
-                key: ValueKey('add$u'),
-                dense: true,
-                leading: LiveAvatar(e.nameOf(u), uid: u, size: 30),
-                title: Text(e.nameOf(u), style: TextStyle(color: tk.text)),
-                trailing: const Icon(Icons.add),
-                onTap: () async {
-                  final nav = Navigator.of(context);
-                  final ok = await e.addPickedPlayer(u);
-                  if (ok) nav.pop();
-                },
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: GsPressable(
+                  key: ValueKey('add$u'),
+                  onTap: () async {
+                    final nav = Navigator.of(context);
+                    final ok = await e.addPickedPlayer(u);
+                    if (ok) nav.pop();
+                  },
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 46),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(color: tk.surface, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: tk.border)),
+                    child: Row(children: [
+                      LiveAvatar(e.nameOf(u), uid: u, size: 30),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(e.nameOf(u), style: TextStyle(color: tk.text, fontSize: 14, fontWeight: FontWeight.w600))),
+                      Container(width: 18, height: 18, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: tk.primary.withValues(alpha: .8)), child: const GsIcon('plus', size: 12, color: Colors.white)),
+                    ]),
+                  ),
+                ),
               ),
           ]);
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Container(
-        color: tk.card,
-        padding: const EdgeInsets.all(16),
-        child: ListView(shrinkWrap: true, children: [
-          Text(t('lsAddPlayerBtn'), style: TextStyle(color: tk.text, fontSize: 18, fontWeight: FontWeight.w800)),
+    return GsSheet(
+      title: t('lsAddPlayerBtn'),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: SizedBox(width: double.infinity, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          GsInput(key: const ValueKey('addSearch'), hint: t('lsAddSearch'), group: false, onChanged: (v) => setState(() => q = v)),
           const SizedBox(height: 8),
-          TextField(
-            key: const ValueKey('addSearch'),
-            decoration: InputDecoration(hintText: t('lsAddSearch'), prefixIcon: const Icon(Icons.search)),
-            onChanged: (v) => setState(() => q = v),
-          ),
           section(t('lsAddInSession'), lists.inSession),
           section(t('lsAddGroup'), lists.group),
-          if (lists.inSession.isEmpty && lists.group.isEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(t('lsAddNone'), style: TextStyle(color: tk.textMuted))),
-          const SizedBox(height: 8),
-          OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(t('close'))),
-        ]),
+          if (lists.inSession.isEmpty && lists.group.isEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(t('lsAddNone'), style: TextStyle(color: tk.textMuted, fontSize: 13))),
+          const SizedBox(height: 12),
+          GsButton(label: t('close'), kind: GsButtonKind.secondary, onPressed: () => Navigator.pop(context)),
+        ])),
       ),
     );
   }

@@ -1,6 +1,7 @@
 // UI parity goldens of the live package at 390 x 844 dpr 2 (light = mint, dark = navy), compared by eye with the web
 // screenshots of v288 (webref 10-live-*.png). Goldens are compared on macOS only (fonts rasterise per OS); elsewhere the
 // test only checks that everything renders. Update: flutter test --update-goldens test/features/live/live_ui_golden_test.dart
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -8,7 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/core/core.dart';
 import 'package:godsmash/features/live/engine/live_engine.dart';
+import 'package:godsmash/features/live/ui/add_player_sheet.dart';
 import 'package:godsmash/features/live/ui/live_screen.dart';
+import 'package:godsmash/features/live/ui/pick_settings_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -65,6 +68,21 @@ void main() {
     'live_setup_empty': (e) async {
       await e.chooseSession('s1');
     },
+    'live_settings': (e) async {
+      await e.startFromPair('s1', ['a', 'b'], ['c', 'd']);
+      e.openSettings();
+    },
+    'live_watch': (e) async {
+      e.startWatch('s_s1', {
+        'id': 's_s1', 'sid': 's1', 'a': ['a', 'b'], 'b': ['c', 'd'], 'sa': 7, 'sb': 4, 'bo': 1, 'serve': 'A', 'sw': {'A': 0, 'B': 0}, 'gl': [], 'saved': 0,
+        'tc': ['#0d9488', '#2dd4bf', '#ea580c', '#fb923c'], 'scorer': {'uid': 'u2', 'dev': 'x', 'name': 'Zed'}, 'updatedAt': 1, 'phase': 'count',
+      });
+    },
+    'live_pick': (e) async {},
+    'live_add_sheet': (e) async {
+      await e.chooseSession('s1');
+      e.addPlayer('a');
+    },
     'live_menu': (e) async {
       await e.startFromPair('s1', ['a', 'b'], ['c', 'd']);
       for (var i = 0; i < 3; i++) {
@@ -87,13 +105,32 @@ void main() {
         addTearDown(e.dispose);
         final prefs = await SharedPreferences.getInstance();
         await s.value(e);
+        final isPick = s.key == 'live_pick';
         await tester.runAsync(() async {
           await tester.pumpWidget(ProviderScope(
             overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
-            child: MaterialApp(debugShowCheckedModeBanner: false, theme: themes[mode], home: LiveScreen(sid: 's1', engine: e, keepAwake: false, autoOpen: false)),
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: themes[mode],
+              home: isPick
+                  ? PickView(
+                      engine: e,
+                      sessions: const [
+                        LiveSession(id: 's1', date: '2026-12-05', mode: 'competition', players: ['a', 'b', 'c', 'd', 'e'], courtName: 'Sports Center'),
+                        LiveSession(id: 's0', date: '2026-12-01', mode: 'competition', players: ['a', 'b'], courtName: 'Lao Hall'),
+                      ],
+                      onClose: () {},
+                      onChoose: (_) {})
+                  : LiveScreen(sid: 's1', engine: e, keepAwake: false, autoOpen: false),
+            ),
           ));
           await Future<void>.delayed(const Duration(milliseconds: 300)); // flutter_svg parses off-frame
         });
+        if (s.key == 'live_add_sheet') {
+          unawaited(showAddPlayerSheet(tester.element(find.byType(Scaffold).first), e));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 600));
+        }
         await tester.pump(const Duration(milliseconds: 100));
         await tester.pump();
         expect(tester.takeException(), isNull);

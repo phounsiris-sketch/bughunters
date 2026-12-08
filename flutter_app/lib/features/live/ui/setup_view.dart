@@ -146,51 +146,15 @@ class _Opts extends StatelessWidget {
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(
         flex: 12,
-        child: _SegSm<String>([for (final x in ['md', 'wd', 'xd', 'singles']) (x, t('lsTypeShort_$x'), t('gameType_$x'))], g.type, (x) async {
+        child: LsSegSm<String>([for (final x in ['md', 'wd', 'xd', 'singles']) (x, t('lsTypeShort_$x'), t('gameType_$x'))], g.type, (x) async {
           if (x == g.type) return;
           if (g.hasScore && !await askYes(context, t('lsLoseScoreConfirm'), danger: true)) return;
           engine.setType(x);
         }),
       ),
       const SizedBox(width: 8),
-      Expanded(flex: 10, child: _SegSm<int>([(1, t('lsTabSingle'), boLabel(1)), (2, t('lsTabRematch'), boLabel(2)), (3, t('lsTabBo3Short'), t('lsTabBo3'))], g.bo, engine.setBo)),
+      Expanded(flex: 10, child: LsSegSm<int>([(1, t('lsTabSingle'), boLabel(1)), (2, t('lsTabRematch'), boLabel(2)), (3, t('lsTabBo3Short'), t('lsTabBo3'))], g.bo, engine.setBo)),
     ]);
-  }
-}
-
-/// css `.seg.ls-seg-sm`: track (surface, 1px border, radius 12, padding 3, gap 2), buttons 36 high, 12/600, active = primary
-class _SegSm<T> extends StatelessWidget {
-  const _SegSm(this.items, this.cur, this.on);
-  final List<(T, String, String)> items;
-  final T cur;
-  final void Function(T) on;
-  @override
-  Widget build(BuildContext context) {
-    final tk = AppTokens.of(context);
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: tk.surface, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: tk.border)),
-      child: Row(children: [
-        for (var i = 0; i < items.length; i++) ...[
-          if (i > 0) const SizedBox(width: 2),
-          Expanded(
-            child: Tooltip(
-              message: items[i].$3,
-              child: GsPressable(
-                onTap: () => on(items[i].$1),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 36),
-                  padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: items[i].$1 == cur ? tk.primary : null, borderRadius: BorderRadius.circular(Gs.rSeg)),
-                  child: Text(items[i].$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: items[i].$1 == cur ? Colors.white : tk.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ]),
-    );
   }
 }
 

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/core.dart';
 import '../../../core/ui/ui.dart';
 
 // The full-bleed live score paints on the two team gradients, not on the theme surface, so its controls use the fixed
@@ -224,3 +225,40 @@ class LsPlate extends StatelessWidget {
         child: GsIcon(icon, size: size * .58, color: Colors.white),
       );
 }
+
+/// css `.seg.ls-seg-sm`: track (surface, 1px border, radius 12, padding 3, gap 2), buttons 36 high, 12/600, active = primary
+class LsSegSm<T> extends StatelessWidget {
+  const LsSegSm(this.items, this.cur, this.on, {super.key});
+  final List<(T, String, String)> items;
+  final T cur;
+  final void Function(T) on;
+  @override
+  Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: tk.surface, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: tk.border)),
+      child: Row(children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(width: 2),
+          Expanded(
+            child: Tooltip(
+              message: items[i].$3,
+              child: GsPressable(
+                onTap: () => on(items[i].$1),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 36),
+                  padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: items[i].$1 == cur ? tk.primary : null, borderRadius: BorderRadius.circular(Gs.rSeg)),
+                  child: Text(items[i].$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: items[i].$1 == cur ? Colors.white : tk.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
