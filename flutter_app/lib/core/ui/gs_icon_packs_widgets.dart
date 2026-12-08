@@ -24,7 +24,16 @@ const List<String> kGsIconLooks = ['classic', '3d', 'clay', 'sticker', 'glass'];
 String gsIconLook(String? saved) => kGsIconLooks.contains(saved) ? saved! : '3d';
 
 /// The user's icon look, read from the account package's `themeChoiceProvider.iconStyle` (pref key 'iconStyle').
-final iconStyleProvider = Provider<String>((ref) => gsIconLook(ref.watch(themeChoiceProvider.select((c) => c.iconStyle))));
+final iconStyleProvider = Provider<String>((ref) {
+  try {
+    return gsIconLook(ref.watch(themeChoiceProvider.select((c) => c.iconStyle)));
+  } on UnimplementedError {
+    // a ProviderScope without the prefs override (widget tests): the web default look
+    return gsIconLook(null);
+  } catch (_) {
+    return gsIconLook(null);
+  }
+});
 
 enum GsIcon3DVariant { real, clay, glossy }
 

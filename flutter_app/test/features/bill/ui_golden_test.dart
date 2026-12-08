@@ -67,6 +67,8 @@ void main() {
     testWidgets('session create step 1 $mode', (t) => shot(t, 'session_create', mode, path: '/session-create'));
     testWidgets('session create step 2 $mode', (t) async {
       await shot(t, 'session_create_step2', mode, path: '/session-create', before: (t) async {
+        // the step 1 form is taller than the screen: scroll the list until the button is built
+        await t.scrollUntilVisible(find.byKey(const ValueKey('wizNext')), 200, scrollable: find.byType(Scrollable).first);
         await t.tap(find.byKey(const ValueKey('wizNext')));
         await t.pumpAndSettle();
       });
