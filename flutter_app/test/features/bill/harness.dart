@@ -49,7 +49,7 @@ class BillHarness {
 
   late final repos = GsRepos(env: testEnv, db: () => throw StateError('no database'), backend: backend);
 
-  Future<void> pump(WidgetTester tester, Widget home, {String initial = '/'}) async {
+  Future<void> pump(WidgetTester tester, Widget home, {String initial = '/', ThemeData? theme}) async {
     installTestI18n();
     final member = MemberDoc('g_$me', {'gid': 'g', 'uid': me, 'role': role, 'status': 'active'});
     final group = GroupDoc('g', {'name': 'G', 'currency': currency, 'minPlayers': 4});
@@ -87,7 +87,7 @@ class BillHarness {
         imageSourceProvider.overrideWith((ref, src) async => null),
         for (final s in sessions) sessionDocProvider(s.id).overrideWith((ref) => Stream.value(s)),
       ],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(routerConfig: router, theme: theme, debugShowCheckedModeBanner: false),
     ));
     await tester.pumpAndSettle();
   }

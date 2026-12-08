@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/format.dart';
@@ -9,7 +10,7 @@ import '../logic/poll_logic.dart';
 import '../state/bill_providers.dart';
 import '../widgets/common.dart';
 import '../widgets/fields.dart';
-import 'session_create_screen.dart' show WizBar;
+import 'session_create_screen.dart' show PlanFact, WizBar;
 
 class PollCreateScreen extends ConsumerStatefulWidget {
   const PollCreateScreen({super.key});
@@ -39,13 +40,14 @@ class _State extends ConsumerState<PollCreateScreen> {
     final group = ref.watch(currentGroupProvider);
     if (courts.isNotEmpty && (courtId == null || !courts.any((c) => c.id == courtId))) courtId = courts.first.id;
     final court = look.find(courtId);
+    // the header bar and the bottom bar are drawn by the app shell
     return Scaffold(
-      appBar: AppBar(title: Text(t('createPoll'))),
       body: courts.isEmpty
-          ? StateMessage(icon: Icons.sports_tennis, text: t('noCourtsYet'), action: OutlinedButton(onPressed: () => context.push(Routes.configPath('courts')), child: Text('${t('configuration')} → ${t('tabCourts')}')))
-          : ListView(padding: const EdgeInsets.all(16), children: [
+          ? StateMessage(icon: 'court', text: t('noCourtsYet'), action: GsButton(label: '${t('configuration')} → ${t('tabCourts')}', kind: GsButtonKind.secondary, expand: false, onPressed: () => context.push(Routes.configPath('courts'))))
+          : ListView(padding: const EdgeInsets.fromLTRB(Gs.s4, Gs.s3, Gs.s4, 96), children: [
+              BillCrumb([(t('navGames'), () => context.go(Routes.gamesPath()))], t('createPoll')),
               WizBar(step: step - 1, labels: [t('wzWhenWhere'), t('wzVoteOptions')]),
-              const SizedBox(height: 12),
+              const SizedBox(height: Gs.s3),
               if (step == 1) ..._one() else ..._two(k, court, minPlayersOf(group)),
             ]),
     );
@@ -54,16 +56,16 @@ class _State extends ConsumerState<PollCreateScreen> {
   List<Widget> _one() => [
         BillCard(
           title: t('plan'),
-          icon: Icons.calendar_today_outlined,
+          icon: 'calendar',
           child: Column(children: [
             DayStrip(selected: date, onPick: (d) => setState(() => date = d)),
-            const SizedBox(height: 12),
-            Row(children: [
+            const SizedBox(height: Gs.groupGap),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: DateField(fieldKey: const ValueKey('pollDate'), label: t('date'), value: date, onChanged: (v) => setState(() => date = v))),
               const SizedBox(width: 12),
               Expanded(child: TimeField(fieldKey: const ValueKey('pollTime'), label: t('startTime'), value: time, onChanged: (v) => setState(() => time = v))),
             ]),
-            const SizedBox(height: 12),
+            const SizedBox(height: Gs.groupGap),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(flex: 2, child: CourtField(value: courtId, showPrice: false, onChanged: (v) => setState(() => courtId = v))),
               const SizedBox(width: 12),
@@ -71,38 +73,38 @@ class _State extends ConsumerState<PollCreateScreen> {
             ]),
           ]),
         ),
-        FilledButton(key: const ValueKey('wizNext'), onPressed: () => setState(() => step = 2), child: Text('${t('wzNext')}  ›')),
+        KeyedSubtree(key: const ValueKey('wizNext'), child: GsButton(label: '${t('wzNext')}  ›', onPressed: () => setState(() => step = 2))),
       ];
 
   List<Widget> _two(AppTokens k, CourtDoc? court, int groupMin) => [
-        BillCard(child: Wrap(spacing: 16, runSpacing: 4, children: [IconStat(Icons.calendar_today_outlined, fmtDate(date)), IconStat(Icons.schedule, time), IconStat(Icons.place_outlined, court?.name ?? '')])),
+        BillCard(child: Wrap(spacing: 16, runSpacing: 8, children: [PlanFact('calendar', fmtDate(date), k.shareGreen), PlanFact('clock', time, k.red), PlanFact('pin', court?.name ?? '', k.shareGreen)])),
         PlayModeFields(mode: mode, gameType: gameType, onMode: (v) => setState(() => mode = v), onGameType: (v) => setState(() => gameType = v)),
         BillCard(
-          child: TextFormField(key: const ValueKey('pollNote'), initialValue: note, decoration: InputDecoration(labelText: t('pollNote'), hintText: t('pollNotePlaceholder')), onChanged: (v) => note = v),
+          child: GsInput(key: const ValueKey('pollNote'), group: false, label: t('pollNote'), hint: t('pollNotePlaceholder'), initialValue: note, onChanged: (v) => note = v),
         ),
         BillCard(
           title: t('answers'),
-          icon: Icons.how_to_vote_outlined,
+          icon: 'vote',
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (var i = 0; i < answers.length; i++)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: Gs.s2),
                 child: Row(children: [
-                  Icon(Icons.radio_button_unchecked, size: 18, color: k.textMuted),
-                  const SizedBox(width: 8),
-                  Expanded(child: TextFormField(key: ValueKey('answer_${i}_${answers.length}'), initialValue: answers[i], onChanged: (v) => answers[i] = v)),
-                  if (i >= 2) IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => answers.removeAt(i))),
+                  Container(width: 18, height: 18, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: k.textMuted, width: Gs.bwStrong))),
+                  const SizedBox(width: Gs.s2),
+                  Expanded(child: GsInput(key: ValueKey('answer_${i}_${answers.length}'), group: false, initialValue: answers[i], onChanged: (v) => answers[i] = v)),
+                  if (i >= 2) ...[const SizedBox(width: Gs.s2), RoundIconButton(icon: 'close', tooltip: t('delete'), onTap: () => setState(() => answers.removeAt(i)))],
                 ]),
               ),
-            Text(t('firstAnswerJoins', {'n': groupMin}), style: TextStyle(fontSize: Gs.tXs, color: k.textMuted)),
-            if (answers.length < 4) OutlinedButton(key: const ValueKey('addAnswer'), onPressed: () => setState(() => answers.add('')), child: Text('+ ${t('addAnswer')}')),
+            Padding(padding: const EdgeInsets.only(bottom: Gs.s3), child: Text(t('firstAnswerJoins', {'n': groupMin}), style: TextStyle(fontSize: Gs.tMd - 2, color: k.textMuted))),
+            if (answers.length < 4) KeyedSubtree(key: const ValueKey('addAnswer'), child: GsButton(kind: GsButtonKind.secondary, label: '+ ${t('addAnswer')}', onPressed: () => setState(() => answers.add('')))),
           ]),
         ),
         RepeatField(repeat: repeat, repeatN: repeatN, onRepeat: (v) => setState(() => repeat = v), onN: (v) => setState(() => repeatN = v)),
         Row(children: [
-          Expanded(child: OutlinedButton(key: const ValueKey('wizBack'), onPressed: () => setState(() => step = 1), child: Text('‹  ${t('wzBack')}'))),
-          const SizedBox(width: 12),
-          Expanded(child: FilledButton(key: const ValueKey('createPoll'), onPressed: saving ? null : () => _submit(groupMin), child: Text(t('createPoll')))),
+          Expanded(child: KeyedSubtree(key: const ValueKey('wizBack'), child: GsButton(kind: GsButtonKind.secondary, label: '‹  ${t('wzBack')}', onPressed: () => setState(() => step = 1)))),
+          const SizedBox(width: Gs.s3),
+          Expanded(flex: 2, child: KeyedSubtree(key: const ValueKey('createPoll'), child: GsButton(label: t('createPoll'), loading: saving, onPressed: saving ? null : () => _submit(groupMin)))),
         ]),
       ];
 

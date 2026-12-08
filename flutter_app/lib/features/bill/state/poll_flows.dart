@@ -4,6 +4,7 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/poll_logic.dart';
@@ -110,11 +111,11 @@ class PollFlows {
   }
 
   Future<void> edit(PollDoc p) async {
-    await showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => EditPollSheet(poll: p));
+    await showGsSheet<void>(context, builder: (_) => EditPollSheet(poll: p));
   }
 
   Future<void> voteForOthers(PollDoc p) async {
-    await showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => VoteForOthersSheet(poll: p));
+    await showGsSheet<void>(context, builder: (_) => VoteForOthersSheet(poll: p));
   }
 }
 
@@ -180,43 +181,30 @@ class _EditState extends ConsumerState<EditPollSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => SafeArea(
+  Widget build(BuildContext context) => GsSheet(
+        title: t('editPoll'),
+        align: CrossAxisAlignment.stretch,
+        actions: [KeyedSubtree(key: const ValueKey('pollSave'), child: GsButton(label: t('save'), loading: saving, onPressed: saving ? null : _save))],
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
-          child: SingleChildScrollView(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-              Text(t('editPoll'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 12),
-              Row(children: [
-                Expanded(child: DateField(label: t('date'), value: date, onChanged: (v) => setState(() => date = v))),
-                const SizedBox(width: 12),
-                Expanded(child: TimeField(label: t('startTime'), value: time, onChanged: (v) => setState(() => time = v))),
-              ]),
-              const SizedBox(height: 12),
-              CourtField(value: courtId, onChanged: (v) => setState(() => courtId = v)),
-              const SizedBox(height: 12),
-              Row(children: [
-                Expanded(child: DurationField(value: duration, onChanged: (v) => setState(() => duration = v))),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: InputDecorator(
-                    decoration: InputDecoration(labelText: t('minPlayersLabel')),
-                    child: Row(children: [
-                      IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.remove), onPressed: minPlayers > 2 ? () => setState(() => minPlayers--) : null),
-                      Expanded(child: Text('$minPlayers', textAlign: TextAlign.center, key: const ValueKey('minPlayersValue'))),
-                      IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.add), onPressed: minPlayers < 40 ? () => setState(() => minPlayers++) : null),
-                    ]),
-                  ),
-                ),
-              ]),
-              const SizedBox(height: 12),
-              TextField(key: const ValueKey('pollNote'), controller: note, maxLines: 2, decoration: InputDecoration(labelText: t('note'))),
-              const SizedBox(height: 16),
-              FilledButton(key: const ValueKey('pollSave'), onPressed: saving ? null : _save, child: Text(t('save'))),
+          padding: const EdgeInsets.only(top: Gs.s3),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: DateField(label: t('date'), value: date, onChanged: (v) => setState(() => date = v))),
+              const SizedBox(width: Gs.s3),
+              Expanded(child: TimeField(label: t('startTime'), value: time, onChanged: (v) => setState(() => time = v))),
             ]),
-          ),
-        ),
-      );
+            const SizedBox(height: Gs.groupGap),
+            CourtField(value: courtId, onChanged: (v) => setState(() => courtId = v)),
+            const SizedBox(height: Gs.groupGap),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: DurationField(value: duration, onChanged: (v) => setState(() => duration = v))),
+              const SizedBox(width: Gs.s3),
+              Expanded(child: CountField(label: t('minPlayersLabel'), value: minPlayers, onChanged: (v) => setState(() => minPlayers = v), valueKey: const ValueKey('minPlayersValue'))),
+            ]),
+            const SizedBox(height: Gs.groupGap),
+            GsInput(key: const ValueKey('pollNote'), group: false, label: t('note'), controller: note, maxLines: 2),
+          ]),
+        ),      );
 }
 
 /// js showVoteForOthers: the organiser answers for people who replied in chat or have no account.
@@ -256,34 +244,36 @@ class _VoteOthersState extends ConsumerState<VoteForOthersSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final k = AppTokens.of(context);
     final roster = ref.watch(rosterProvider);
-    return SafeArea(
+    return GsSheet(
+      title: t('addVotesForOthers'),
+      body: t('voteForOthersHint'),
+      align: CrossAxisAlignment.stretch,
+      actions: [KeyedSubtree(key: const ValueKey('proxySave'), child: GsButton(label: t('save'), loading: saving, onPressed: saving ? null : _save))],
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(t('addVotesForOthers'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
-          Text(t('voteForOthersHint'), style: TextStyle(fontSize: Gs.tXs, color: k.textMuted)),
-          const SizedBox(height: 8),
-          Flexible(
-            child: ListView(shrinkWrap: true, children: [
-              for (final u in roster)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(children: [
-                    Expanded(child: PersonChip(u.id)),
-                    for (var i = 0; i < np.answers.length; i++)
-                      Padding(padding: const EdgeInsets.only(left: 4), child: ChoiceChip(key: ValueKey('proxy_${u.id}_$i'), label: Text(answerLabel(np.answers[i])), selected: chosen[u.id] == i, onSelected: (_) => setState(() => chosen[u.id] = i))),
-                    Padding(padding: const EdgeInsets.only(left: 4), child: ChoiceChip(key: ValueKey('proxy_${u.id}_none'), label: const Text('—'), selected: !chosen.containsKey(u.id), onSelected: (_) => setState(() => chosen.remove(u.id)))),
-                  ]),
-                ),
-            ]),
-          ),
-          const SizedBox(height: 12),
-          FilledButton(key: const ValueKey('proxySave'), onPressed: saving ? null : _save, child: Text(t('save'))),
+        padding: const EdgeInsets.only(top: Gs.s3),
+        child: Column(children: [
+          for (final u in roster)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(children: [
+                Expanded(child: PersonChip(u.id)),
+                for (var i = 0; i < np.answers.length; i++)
+                  Padding(padding: const EdgeInsets.only(left: 4), child: _ProxyChip(key: ValueKey('proxy_${u.id}_$i'), label: answerLabel(np.answers[i]), selected: chosen[u.id] == i, onTap: () => setState(() => chosen[u.id] = i))),
+                Padding(padding: const EdgeInsets.only(left: 4), child: _ProxyChip(key: ValueKey('proxy_${u.id}_none'), label: '—', selected: !chosen.containsKey(u.id), onTap: () => setState(() => chosen.remove(u.id)))),
+              ]),
+            ),
         ]),
-      ),
-    );
+      ),    );
   }
+}
+
+class _ProxyChip extends StatelessWidget {
+  const _ProxyChip({super.key, required this.label, required this.selected, required this.onTap});
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GsChip(label, selected: selected, onTap: onTap);
 }

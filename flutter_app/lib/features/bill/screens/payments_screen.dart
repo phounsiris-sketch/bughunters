@@ -3,9 +3,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../_contracts.dart';
+import 'package:godsmash/core/ui/gs_text_util.dart';
 import '../logic/format.dart';
 import '../logic/session_logic.dart';
 import '../state/bill_providers.dart';
@@ -21,9 +23,8 @@ class PaymentsScreen extends ConsumerWidget {
     final gid = ref.watch(currentGroupIdProvider);
     final async = ref.watch(sessionsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(t('myPayments'))),
       body: gid == null
-          ? StateMessage(icon: Icons.group_outlined, text: billText('fl_bill_noGroup'))
+          ? StateMessage(icon: 'users', text: billText('fl_bill_noGroup'))
           : asyncBody<List<SessionDoc>>(async, (sessions) => _body(context, ref, sessions), onRetry: () => ref.invalidate(groupSessionsProvider(gid))),
     );
   }
@@ -34,23 +35,21 @@ class PaymentsScreen extends ConsumerWidget {
     final me = ref.watch(currentUidProvider);
     final sum = myPaymentSummary(sessions, me, roundTo: money.roundTo);
     final sym = money.symbol;
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(Gs.s4, Gs.s3, Gs.s4, 96), children: [
+      BillCrumb([(t('navGames'), () => context.go(Routes.gamesPath()))], t('myPayments')),
       Row(children: [
         Expanded(child: _Total(label: t('youOwe'), value: fmtLak(sum.oweTotal, sym), color: k.orange, keyName: 'oweTotal')),
-        const SizedBox(width: 12),
+        const SizedBox(width: Gs.s3),
         Expanded(child: _Total(label: t('owedToYou'), value: fmtLak(sum.owedTotal, sym), color: k.accent, keyName: 'owedTotal')),
       ]),
-      const SizedBox(height: 16),
-      Text(t('toPayNow'), style: TextStyle(fontWeight: FontWeight.w700, color: k.textSecondary)),
-      const SizedBox(height: 8),
+      const SizedBox(height: Gs.s3),
+      BillSection(t('toPayNow'), 'wallet', k.orange),
       if (sum.oweSorted.isEmpty)
-        BillCard(child: StateMessage(icon: Icons.check_circle_outline, text: t('allPaidUp')))
+        BillCard(child: StateMessage(icon: 'check', text: t('allPaidUp')))
       else
         for (final g in sum.oweSorted) _PersonCard(group: g, side: 'owe', symbol: sym, roundTo: money.roundTo),
       if (sum.owedSorted.isNotEmpty) ...[
-        const SizedBox(height: 8),
-        Text(t('owedToYou'), style: TextStyle(fontWeight: FontWeight.w700, color: k.textSecondary)),
-        const SizedBox(height: 8),
+        BillSection(t('owedToYou'), 'users', k.shareGreen),
         for (final g in sum.owedSorted) _PersonCard(group: g, side: 'owed', symbol: sym, roundTo: money.roundTo),
       ],
     ]);
@@ -66,12 +65,13 @@ class _Total extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = AppTokens.of(context);
+    final lao = hasLao(label);
     return BillCard(
       margin: EdgeInsets.zero,
       child: Column(children: [
-        Text(label, style: TextStyle(fontSize: Gs.tXs, color: k.textSecondary)),
+        Text(lao ? label : label.toUpperCase(), style: TextStyle(fontSize: Gs.tMd - 1, letterSpacing: lao ? 0 : 1, color: k.textMuted)),
         const SizedBox(height: 4),
-        Text(value, key: ValueKey(keyName), style: TextStyle(fontSize: Gs.tLg, fontWeight: FontWeight.w800, color: color)),
+        Text(value, key: ValueKey(keyName), style: TextStyle(fontSize: Gs.tXl - 2, fontWeight: FontWeight.w800, color: color)),
       ]),
     );
   }
@@ -97,31 +97,41 @@ class _PersonCard extends ConsumerWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           BillAvatar(group.uid, size: owe ? 44 : 40),
-          const SizedBox(width: 12),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [if (owe) Text(t('payTo'), style: TextStyle(fontSize: Gs.tXs, color: k.textMuted)), Text(name, style: TextStyle(fontWeight: FontWeight.w700, color: k.text))])),
-          Text(fmtLak(group.total, symbol), key: ValueKey('personTotal_${side}_${group.uid}'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: Gs.tMd, color: owe ? k.orange : k.accent)),
+          const SizedBox(width: Gs.s3),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [if (owe) Text(t('payTo'), style: TextStyle(fontSize: Gs.tMd - 1, color: k.textMuted)), Text(name, style: TextStyle(fontWeight: FontWeight.w700, fontSize: Gs.tMd + 2, color: k.text))])),
+          Text(fmtLak(group.total, symbol), key: ValueKey('personTotal_${side}_${group.uid}'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: Gs.tMd + 2, color: owe ? k.orange : k.accent)),
         ]),
-        if (owe) Padding(padding: const EdgeInsets.only(top: 10), child: QrStrip(uid: group.uid)),
-        const SizedBox(height: 8),
+        if (owe) Padding(padding: const EdgeInsets.only(top: Gs.s3), child: QrStrip(uid: group.uid)),
+        const SizedBox(height: Gs.s2),
         for (final it in items)
-          InkWell(
+          GsPressable(
             key: ValueKey('item_${it.session.id}_${it.transfer.key}'),
+            scale: 1,
             onTap: () => context.push(Routes.sessionPath(it.session.id, tab: 'bill')),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: Gs.s3),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: k.border, width: Gs.bw))),
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${fmtDate(it.session.date)} • ${it.session.courtName}', style: TextStyle(fontWeight: FontWeight.w600, color: k.text)),
-                    Text(transferBreakdown(it.transfer), style: TextStyle(fontSize: Gs.tXs, color: k.textMuted)),
+                    Text('${fmtDate(it.session.date)} · ${it.session.courtName}', style: TextStyle(fontWeight: FontWeight.w600, fontSize: Gs.tMd - 1, color: k.text)),
+                    Padding(padding: const EdgeInsets.only(top: 2), child: Text(transferBreakdown(it.transfer), style: TextStyle(fontSize: Gs.tMd - 2, color: k.textMuted))),
                   ]),
                 ),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(fmtLak(it.transfer.amount, symbol), style: const TextStyle(fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  owe
-                      ? FilledButton.icon(key: ValueKey('pay_${it.session.id}_${it.transfer.key}'), style: _small, onPressed: () => _mark(context, ref, it, name), icon: const Icon(Icons.check, size: 14), label: Text(t('payItemPaid')))
-                      : OutlinedButton.icon(key: ValueKey('pay_${it.session.id}_${it.transfer.key}'), style: _small, onPressed: () => _mark(context, ref, it, name), icon: const Icon(Icons.check, size: 14), label: Text(t('payItemReceived'))),
+                  Text(fmtLak(it.transfer.amount, symbol), style: TextStyle(fontWeight: FontWeight.w800, fontSize: Gs.tMd, color: k.text)),
+                  const SizedBox(height: Gs.s2),
+                  KeyedSubtree(
+                    key: ValueKey('pay_${it.session.id}_${it.transfer.key}'),
+                    child: GsButton(
+                      size: GsButtonSize.small,
+                      expand: false,
+                      icon: 'check',
+                      kind: owe ? GsButtonKind.primary : GsButtonKind.secondary,
+                      label: t(owe ? 'payItemPaid' : 'payItemReceived'),
+                      onPressed: () => _mark(context, ref, it, name),
+                    ),
+                  ),
                 ]),
               ]),
             ),
@@ -129,8 +139,6 @@ class _PersonCard extends ConsumerWidget {
       ]),
     );
   }
-
-  static final ButtonStyle _small = FilledButton.styleFrom(minimumSize: const Size(0, 34), padding: const EdgeInsets.symmetric(horizontal: 10));
 
   /// js markPaymentOne: confirm ONE payment as paid / received, never several at once
   Future<void> _mark(BuildContext context, WidgetRef ref, ({SessionDoc session, LedgerTransfer transfer}) it, String name) {

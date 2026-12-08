@@ -2,6 +2,7 @@
 // dinner, discount, summary, "Calculate split" with a preview before the bill goes out.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../_contracts.dart';
@@ -87,17 +88,24 @@ class _State extends ConsumerState<BillEditForm> {
     final dinner = e.dinner;
 
     Widget lock(bool allowed, Widget child) => allowed ? child : Opacity(opacity: .5, child: IgnorePointer(child: child));
-    Widget payerPicker({required String label, required String value, required List<String> from, required ValueChanged<String> onPick, Key? key}) => DropdownButtonFormField<String>(
-          key: key ?? ValueKey('payer_${label}_$value'),
-          isExpanded: true,
-          initialValue: from.contains(value) ? value : '',
-          decoration: InputDecoration(labelText: label),
-          items: [
-            DropdownMenuItem(value: '', child: Text(t('selectPayer'))),
-            for (final u in from) DropdownMenuItem(value: u, child: Text(plainUserName(users[u]))),
-          ],
-          onChanged: (v) => onPick(v ?? ''),
-        );
+    Widget payerPicker({required String label, required String value, required List<String> from, required ValueChanged<String> onPick, Key? key}) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          FieldLabel(label),
+          DropdownButtonFormField<String>(
+            key: key ?? ValueKey('payer_${label}_$value'),
+            isExpanded: true,
+            initialValue: from.contains(value) ? value : '',
+            icon: dropChevron(k.textSecondary),
+            dropdownColor: k.card,
+            borderRadius: BorderRadius.circular(Gs.rMenu),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: k.text, fontSize: Gs.tMd),
+            decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: Gs.s3, vertical: 13)),
+            items: [
+              DropdownMenuItem(value: '', child: Text(t('selectPayer'))),
+              for (final u in from) DropdownMenuItem(value: u, child: Text(plainUserName(users[u]))),
+            ],
+            onChanged: (v) => onPick(v ?? ''),
+          ),
+        ]);
 
     final courtParts = data['courtParts'];
     final courtLine = courtParts is List && courtParts.isNotEmpty
@@ -106,11 +114,11 @@ class _State extends ConsumerState<BillEditForm> {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (!canDetails || !canBill)
-        Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [const Icon(Icons.lock_outline, size: 14), const SizedBox(width: 6), Expanded(child: Text(t(canBill ? 'onlyBillEditable' : 'onlyDetailsEditable'), style: TextStyle(color: k.textMuted, fontSize: Gs.tXs)))])),
+        Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [GsIcon('lock', size: 14, color: k.textMuted), const SizedBox(width: 6), Expanded(child: Text(t(canBill ? 'onlyBillEditable' : 'onlyDetailsEditable'), style: TextStyle(color: k.textMuted, fontSize: Gs.tXs)))])),
       // ---- when and where
       BillCard(
         title: t('courtDetails'),
-        icon: Icons.calendar_today_outlined,
+        icon: 'calendar',
         child: Column(children: [
           lock(canDetails, Column(children: [
             Row(children: [
@@ -167,7 +175,7 @@ class _State extends ConsumerState<BillEditForm> {
         canDetails,
         BillCard(
           title: '${t('players')} (${e.players.length})',
-          icon: Icons.people_outline,
+          icon: 'users',
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 8, runSpacing: 8, children: [for (final u in pickable) PersonChip(u, selected: e.players.contains(u), onTap: () => _togglePlayer(u))]),
             const SizedBox(height: 6),
@@ -184,20 +192,15 @@ class _State extends ConsumerState<BillEditForm> {
       ])),
       // ---- summary
       BillCard(title: t('total'), child: _summary(k, sym, data)),
-      FilledButton(key: const ValueKey('calculateSplit'), onPressed: saving ? null : _save, child: Text(t('calculateSplit'))),
+      keyedBtn('calculateSplit', t('calculateSplit'), saving ? null : _save),
       const SizedBox(height: 8),
-      OutlinedButton(key: const ValueKey('cancelEdit'), onPressed: saving ? null : _cancel, child: Text(t('cancel'))),
+      keyedBtn('cancelEdit', t('cancel'), saving ? null : _cancel, kind: GsButtonKind.secondary),
       if (!s.calculated && actor.canDeleteSession(s))
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: FilledButton(
-            key: const ValueKey('deleteFromForm'),
-            style: FilledButton.styleFrom(backgroundColor: k.red),
-            onPressed: () async {
-              if (await deleteSessionFlow(context, ref, s)) widget.onDeleted();
-            },
-            child: Text(t('deleteSession')),
-          ),
+          child: keyedBtn('deleteFromForm', t('deleteSession'), () async {
+            if (await deleteSessionFlow(context, ref, s)) widget.onDeleted();
+          }, kind: GsButtonKind.danger),
         ),
     ]);
   }
@@ -209,7 +212,7 @@ class _State extends ConsumerState<BillEditForm> {
           const SizedBox(width: 8),
           Text(t('receipt')),
           const Spacer(),
-          IconButton(tooltip: t('removeReceipt'), icon: const Icon(Icons.close, size: 18), onPressed: onRemove),
+          MiniIconButton(tooltip: t('removeReceipt'), icon: 'close', onTap: onRemove),
         ]),
       );
 
@@ -217,7 +220,7 @@ class _State extends ConsumerState<BillEditForm> {
   Widget _shuttleCard(AppTokens k, String sym, Map<String, dynamic> data, Widget Function({required String label, required String value, required List<String> from, required ValueChanged<String> onPick, Key? key}) payerPicker) {
     return BillCard(
       title: '${t('shuttlecocks')}  ${t('splitEqually')}',
-      icon: Icons.sports,
+      icon: 'shuttle',
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (var i = 0; i < e.shuttlecocks.length; i++)
           Padding(
@@ -229,17 +232,17 @@ class _State extends ConsumerState<BillEditForm> {
                   Text('${fmtLak(asDouble(e.shuttlecocks[i]['price']), sym)} / ${e.shuttlecocks[i]['cocksPerTube']} ${t('cocks')}', style: TextStyle(fontSize: Gs.tXs, color: k.textMuted)),
                 ]),
               ),
-              IconButton(key: ValueKey('cockMinus_$i'), icon: const Icon(Icons.remove), onPressed: () => setState(() => e.shuttlecocks[i]['qty'] = (asInt(e.shuttlecocks[i]['qty']) - 1).clamp(0, 9999))),
+              MiniIconButton(key: ValueKey('cockMinus_$i'), icon: 'minus', onTap: () => setState(() => e.shuttlecocks[i]['qty'] = (asInt(e.shuttlecocks[i]['qty']) - 1).clamp(0, 9999))),
               SizedBox(width: 32, child: Text('${e.shuttlecocks[i]['qty']}', key: ValueKey('cockQty_$i'), textAlign: TextAlign.center)),
-              IconButton(key: ValueKey('cockPlus_$i'), icon: const Icon(Icons.add), onPressed: () => setState(() => e.shuttlecocks[i]['qty'] = asInt(e.shuttlecocks[i]['qty']) + 1)),
+              MiniIconButton(key: ValueKey('cockPlus_$i'), icon: 'plus', onTap: () => setState(() => e.shuttlecocks[i]['qty'] = asInt(e.shuttlecocks[i]['qty']) + 1)),
               SizedBox(
                 width: 84,
                 child: Text(fmtLak(asDouble(e.shuttlecocks[i]['qty']) / (asDouble(e.shuttlecocks[i]['cocksPerTube']) > 0 ? asDouble(e.shuttlecocks[i]['cocksPerTube']) : 12) * asDouble(e.shuttlecocks[i]['price']), sym), textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
               ),
-              IconButton(icon: const Icon(Icons.close, size: 18), onPressed: () => setState(() => e.shuttlecocks.removeAt(i))),
+              MiniIconButton(icon: 'close', onTap: () => setState(() => e.shuttlecocks.removeAt(i))),
             ]),
           ),
-        OutlinedButton(key: const ValueKey('addBrand'), onPressed: _addBrand, child: Text('+ ${t('addBrand')}')),
+        keyedBtn('addBrand', '+ ${t('addBrand')}', _addBrand, kind: GsButtonKind.secondary),
         const SizedBox(height: 10),
         payerPicker(label: t('shuttlePayer'), value: e.shuttlePayer, from: e.players, onPick: (v) => setState(() => e.shuttlePayer = v), key: const ValueKey('shuttlePayer')),
         if (e.shuttleReceipt != null && e.shuttleReceipt!.isNotEmpty) _receiptRow(e.shuttleReceipt!, () => setState(() => e.shuttleReceipt = null)),
@@ -257,16 +260,15 @@ class _State extends ConsumerState<BillEditForm> {
     final sym = ref.read(groupMoneyProvider).symbol;
     var picked = brands.first.id;
     var qty = 1;
-    final ok = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
+    final ok = await showGsSheet<bool>(
+      context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) => SafeArea(
+        builder: (ctx, set) => GsSheet(
+          align: CrossAxisAlignment.stretch,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.of(ctx).viewInsets.bottom),
+            padding: EdgeInsets.zero,
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(t('addBrand'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              Text(t('addBrand'), textAlign: TextAlign.center, style: GsText.sheetTitle.copyWith(color: AppTokens.of(ctx).text)),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 isExpanded: true,
@@ -279,13 +281,13 @@ class _State extends ConsumerState<BillEditForm> {
               InputDecorator(
                 decoration: InputDecoration(labelText: t('cocksUsed')),
                 child: Row(children: [
-                  IconButton(icon: const Icon(Icons.remove), onPressed: qty > 1 ? () => set(() => qty--) : null),
+                  MiniIconButton(icon: 'minus', onTap: qty > 1 ? () => set(() => qty--) : null),
                   Expanded(child: Text('$qty', textAlign: TextAlign.center, key: const ValueKey('brandQty'))),
-                  IconButton(icon: const Icon(Icons.add), onPressed: () => set(() => qty++)),
+                  MiniIconButton(icon: 'plus', onTap: () => set(() => qty++)),
                 ]),
               ),
               const SizedBox(height: 16),
-              FilledButton(key: const ValueKey('brandAdd'), onPressed: () => Navigator.of(ctx).pop(true), child: Text(t('add'))),
+              keyedBtn('brandAdd', t('add'), () => Navigator.of(ctx).pop(true)),
             ]),
           ),
         ),
@@ -308,7 +310,7 @@ class _State extends ConsumerState<BillEditForm> {
   Widget _otherCard(AppTokens k, String sym, Map<String, UserDoc> users, List<String> pickable) {
     return BillCard(
       title: t('otherCosts'),
-      icon: Icons.local_drink_outlined,
+      icon: 'other',
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(t('otherCostHint'), style: TextStyle(fontSize: Gs.tXs, color: k.textMuted)),
         for (var i = 0; i < e.otherCosts.length; i++) ...[
@@ -322,13 +324,13 @@ class _State extends ConsumerState<BillEditForm> {
                 ]),
               ),
               Text(fmtLak(asDouble(e.otherCosts[i]['amount']), sym), style: const TextStyle(fontWeight: FontWeight.w700)),
-              IconButton(icon: const Icon(Icons.close, size: 18), onPressed: () => setState(() => e.otherCosts.removeAt(i))),
+              MiniIconButton(icon: 'close', onTap: () => setState(() => e.otherCosts.removeAt(i))),
             ]),
           ),
           if (asStrOrNull(e.otherCosts[i]['receipt']) != null && (e.otherCosts[i]['receipt'] as String).isNotEmpty)
             _receiptRow(e.otherCosts[i]['receipt'] as String, () => setState(() => e.otherCosts[i]['receipt'] = null)),
         ],
-        OutlinedButton(key: const ValueKey('addOther'), onPressed: () => _addOther(pickable), child: Text('+ ${t('addOtherCost')}')),
+        keyedBtn('addOther', '+ ${t('addOtherCost')}', () => _addOther(pickable), kind: GsButtonKind.secondary),
       ]),
     );
   }
@@ -345,17 +347,16 @@ class _State extends ConsumerState<BillEditForm> {
     var amount = 0.0;
     var paidBy = pickable.contains(me) ? me : '';
     String? forUid;
-    final result = await showModalBottomSheet<Map<String, dynamic>>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
+    final result = await showGsSheet<Map<String, dynamic>>(
+      context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) => SafeArea(
+        builder: (ctx, set) => GsSheet(
+          align: CrossAxisAlignment.stretch,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.of(ctx).viewInsets.bottom),
+            padding: EdgeInsets.zero,
             child: SingleChildScrollView(
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(t('addOtherCost'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                Text(t('addOtherCost'), textAlign: TextAlign.center, style: GsText.sheetTitle.copyWith(color: AppTokens.of(ctx).text)),
                 const SizedBox(height: 12),
                 TextField(key: const ValueKey('ocDesc'), decoration: InputDecoration(labelText: t('description'), hintText: t('otherCostPlaceholder')), onChanged: (v) => desc = v),
                 const SizedBox(height: 12),
@@ -382,17 +383,13 @@ class _State extends ConsumerState<BillEditForm> {
                   onChanged: (v) => set(() => forUid = (v == null || v.isEmpty) ? null : v),
                 ),
                 const SizedBox(height: 16),
-                FilledButton(
-                  key: const ValueKey('ocAdd'),
-                  onPressed: () {
-                    if (desc.trim().isEmpty || amount <= 0 || paidBy.isEmpty) {
-                      billToast(ctx, t('fillAllFields'));
-                      return;
-                    }
-                    Navigator.of(ctx).pop({'desc': desc.trim(), 'amount': amount, 'paidBy': paidBy, 'forUid': forUid, 'receipt': null});
-                  },
-                  child: Text(t('add')),
-                ),
+                keyedBtn('ocAdd', t('add'), () {
+                  if (desc.trim().isEmpty || amount <= 0 || paidBy.isEmpty) {
+                    billToast(ctx, t('fillAllFields'));
+                    return;
+                  }
+                  Navigator.of(ctx).pop({'desc': desc.trim(), 'amount': amount, 'paidBy': paidBy, 'forUid': forUid, 'receipt': null});
+                }),
               ]),
             ),
           ),
@@ -407,16 +404,12 @@ class _State extends ConsumerState<BillEditForm> {
     final restaurant = ref.watch(dinnerRestaurantFieldBuilderProvider);
     return BillCard(
       title: t('dinnerBill'),
-      icon: Icons.restaurant_outlined,
+      icon: 'dinner',
       child: d == null
-          ? OutlinedButton(
-              key: const ValueKey('addDinner'),
-              onPressed: () => setState(() {
+          ? keyedBtn('addDinner', '+ ${t('addDinner')}', () => setState(() {
                 final yes = dinnerYes(widget.session);
                 e.dinner = {'totalBill': 0.0, 'paidBy': '', 'diners': yes.isNotEmpty ? yes : [...e.players], 'receiptUrl': null, 'restaurantId': '', 'restaurantName': ''};
-              }),
-              child: Text('+ ${t('addDinner')}'),
-            )
+              }), kind: GsButtonKind.secondary)
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               MoneyField(fieldKey: const ValueKey('dinnerTotal'), label: '${t('totalBill')} ($sym)', value: asDouble(d['totalBill']), onChanged: (v) => setState(() => d['totalBill'] = v)),
               const SizedBox(height: 12),
@@ -438,7 +431,7 @@ class _State extends ConsumerState<BillEditForm> {
               ]),
               if (asStrOrNull(d['receiptUrl']) != null && (d['receiptUrl'] as String).isNotEmpty) _receiptRow(d['receiptUrl'] as String, () => setState(() => d['receiptUrl'] = null)),
               const SizedBox(height: 8),
-              Align(alignment: Alignment.centerLeft, child: TextButton(key: const ValueKey('removeDinner'), style: TextButton.styleFrom(foregroundColor: k.red), onPressed: () => setState(() => e.dinner = null), child: Text(t('removeDinner')))),
+              Align(alignment: Alignment.centerLeft, child: keyedBtn('removeDinner', t('removeDinner'), () => setState(() => e.dinner = null), kind: GsButtonKind.danger, expand: false)),
             ]),
     );
   }
@@ -447,7 +440,7 @@ class _State extends ConsumerState<BillEditForm> {
   Widget _discountCard(AppTokens k, String sym) {
     return BillCard(
       title: '${t('discount')} (${t('optional')})',
-      icon: Icons.percent,
+      icon: 'percent',
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SegRow<String>(
           options: [('none', t('discountNone')), ('amount', sym), ('percent', '%')],
@@ -580,18 +573,17 @@ class _State extends ConsumerState<BillEditForm> {
   Future<bool> _billPreview(Map<String, dynamic> data, GroupMoney money) async {
     final l = computeLedger(data, roundTo: money.roundTo);
     final sym = money.symbol;
-    final res = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
+    final res = await showGsSheet<bool>(
+      context,
       builder: (ctx) {
         final k = AppTokens.of(ctx);
-        return SafeArea(
+        return GsSheet(
+          align: CrossAxisAlignment.stretch,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            padding: EdgeInsets.zero,
             child: SingleChildScrollView(
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(t('billPreviewTitle'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                Text(t('billPreviewTitle'), textAlign: TextAlign.center, style: GsText.sheetTitle.copyWith(color: k.text)),
                 const SizedBox(height: 12),
                 Center(child: Text(fmtLak(l.totals.grand, sym), key: const ValueKey('previewTotal'), style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: k.accent))),
                 const SizedBox(height: 8),
@@ -600,7 +592,7 @@ class _State extends ConsumerState<BillEditForm> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(children: [
-                      Expanded(child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [PersonChip(tr.from, size: 22), const Icon(Icons.arrow_forward, size: 14), PersonChip(tr.to, size: 22)])),
+                      Expanded(child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [PersonChip(tr.from, size: 22), GsIcon('next', size: 14, color: AppTokens.of(context).textMuted), PersonChip(tr.to, size: 22)])),
                       Text(fmtLak(tr.amount, sym), style: const TextStyle(fontWeight: FontWeight.w700)),
                     ]),
                   ),
@@ -608,9 +600,9 @@ class _State extends ConsumerState<BillEditForm> {
                 Text(t('billRounded', {'n': fmtLak(money.roundTo, sym)}), style: TextStyle(fontSize: Gs.tXs, color: k.textMuted)),
                 const SizedBox(height: 16),
                 Row(children: [
-                  Expanded(child: OutlinedButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(t('cancel')))),
-                  const SizedBox(width: 12),
-                  Expanded(child: FilledButton(key: const ValueKey('publishBill'), onPressed: () => Navigator.of(ctx).pop(true), child: Text(t('publishBill')))),
+                  Expanded(child: GsButton(kind: GsButtonKind.secondary, label: t('cancel'), onPressed: () => Navigator.of(ctx).pop(false))),
+                  const SizedBox(width: Gs.s3),
+                  Expanded(child: keyedBtn('publishBill', t('publishBill'), () => Navigator.of(ctx).pop(true))),
                 ]),
               ]),
             ),
