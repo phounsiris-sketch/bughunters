@@ -58,7 +58,20 @@ Future<bool> askYes(BuildContext context, String message, {bool danger = false, 
           if (body != null)
             Padding(padding: const EdgeInsets.only(top: 8), child: Text(body, textAlign: TextAlign.center, style: GsText.body.copyWith(color: k.textSecondary, height: 1.45))),
           const SizedBox(height: 20),
-          GsButton(label: yes ?? t('confirm'), kind: danger ? GsButtonKind.danger : GsButtonKind.primary, onPressed: () => Navigator.pop(c, true)),
+          if (danger)
+            // css `.ask-btns .btn-danger`: solid #dc2626, 50 high, radius 14, 16/700 white
+            GsPressable(
+              onTap: () => Navigator.pop(c, true),
+              semanticLabel: yes ?? t('confirm'),
+              child: Container(
+                height: 50,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: const Color(0xFFDC2626), borderRadius: BorderRadius.circular(14)),
+                child: Text(yes ?? t('confirm'), style: GsText.btn.copyWith(color: Colors.white)),
+              ),
+            )
+          else
+            GsButton(label: yes ?? t('confirm'), onPressed: () => Navigator.pop(c, true)),
           const SizedBox(height: 8),
           GsButton(label: no ?? t('cancel'), kind: GsButtonKind.ghost, onPressed: () => Navigator.pop(c, false)),
         ]),
