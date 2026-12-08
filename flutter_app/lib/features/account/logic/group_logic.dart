@@ -17,7 +17,7 @@ String shortId(int n, {Random? rng}) {
 /// js _newInviteCode: 6 upper case characters
 String newInviteCode({Random? rng}) => shortId(6, rng: rng).toUpperCase();
 
-/// js parseInviteText: "...#join=<gid>.<code>", "/join/<gid>.<code>" or "<gid>.<code>"
+/// js parseInviteText: "...#join={gid}.{code}", "/join/{gid}.{code}" or "{gid}.{code}"
 ({String gid, String code})? parseInviteText(String? text) {
   final s = text ?? '';
   final m = RegExp(r'join[=/]([a-z0-9]+)\.([A-Za-z0-9]+)').firstMatch(s) ?? RegExp(r'^([a-z0-9]+)\.([A-Za-z0-9]+)$').firstMatch(s.trim());
@@ -25,7 +25,7 @@ String newInviteCode({Random? rng}) => shortId(6, rng: rng).toUpperCase();
   return (gid: m.group(1)!, code: m.group(2)!.toUpperCase());
 }
 
-/// The link shared from the group settings: the app deep link /join/<gid>.<code>
+/// The link shared from the group settings: the app deep link /join/{gid}.{code}
 String inviteLink(String baseUrl, String gid, String code) => '${baseUrl.replaceAll(RegExp(r'/+$'), '')}/join/$gid.$code';
 
 /// How a join goes (js joinGroup): invite-only without a code is refused; an open public group joins at once;
