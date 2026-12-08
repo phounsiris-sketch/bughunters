@@ -5,8 +5,9 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/data/write_ops.dart' show FieldOp;
 import '../../../core/i18n/i18n.dart';
+import '../../../core/data/write_guard.dart' show isWriteRefused, writeRefusedText;
+import '../../../core/live/live_result.dart';
 import '../../../core/models/play_models.dart' show MatchDoc;
-import '../_contracts.dart';
 import '../logic/live_game.dart';
 import '../logic/live_rules.dart';
 import '../services/board_data.dart';
@@ -954,7 +955,7 @@ class LiveEngine extends ChangeNotifier {
       return res;
     } catch (e) {
       _saving = false;
-      _msg(e.toString());
+      _msg(isWriteRefused(e) ? writeRefusedText() : e.toString());
       return null;
     }
   }

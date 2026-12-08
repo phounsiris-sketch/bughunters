@@ -24,7 +24,7 @@ dependencies:
   qr_flutter: ">=4.1.0"
   share_plus: ^13.3.1
   url_launcher: ^6.3.3
-  wakelock_plus: ^1.8.2
+  wakelock_plus: ">=1.2.0 <1.8.2" # 1.8.2 needs dbus ^0.8 but geolocator_linux needs ^0.7 (Linux only)
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
   geolocator: ^14.1.2

@@ -1,6 +1,4 @@
-// TEMP until P0 core: the only contract P3 needs that core does not have yet.
-// P4 (tournament) consumes [LiveResult] through the engine's `onFinish`, and supplies the tournament pair
-// preset / stand-in data through [TourneyLiveBridge]. When P0 adds the same types, delete this file and import core.
+// What a saved live game hands back to its caller (P3 live produces it, the tournament wiring consumes it).
 
 /// What a saved live game hands back to the caller (the web `tourFromLive(tour, a, b, la, lb, win)`).
 class LiveResult {
@@ -42,13 +40,4 @@ class LiveResult {
 
   /// "A" or "B"
   String get winner => scoreA > scoreB ? 'A' : 'B';
-}
-
-/// Implemented by the tournament package (P4). P3 never reads the content of `tour`.
-abstract class TourneyLiveBridge {
-  /// A tournament pair already set for this session (web tourLivePreset), or null
-  Map<String, dynamic>? preset(String sid);
-
-  /// A tournament game was saved: go back to the tournament screen (web tourFromLive)
-  void onGameSaved(LiveResult result);
 }

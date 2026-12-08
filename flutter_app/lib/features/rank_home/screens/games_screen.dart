@@ -149,13 +149,13 @@ Future<void> openCardMenu(BuildContext context, WidgetRef ref, GameItem it) {
   if (it.kind == 'poll') {
     final mine = it.poll!.createdBy == me;
     if (!(can('createPoll') || mine)) return Future.value();
-    entries.add((key: 'editVote', label: context.t('cmEditVote'), icon: Icons.edit_outlined, danger: false, run: () => acts.editPoll(context, it.id)));
-    entries.add((key: 'deleteVote', label: context.t('cmDeleteVote'), icon: Icons.delete_outline, danger: true, run: () => acts.deletePoll(context, it.id)));
+    entries.add((key: 'editVote', label: context.t('cmEditVote'), icon: Icons.edit_outlined, danger: false, run: () => acts.editPoll(context, ref, it.id)));
+    entries.add((key: 'deleteVote', label: context.t('cmDeleteVote'), icon: Icons.delete_outline, danger: true, run: () => acts.deletePoll(context, ref, it.id)));
   } else {
     final s = it.session!, mine = s.createdBy == me;
-    if (can('editSession') || mine) entries.add((key: 'editDetails', label: context.t('cmEditDetails'), icon: Icons.edit_outlined, danger: false, run: () => acts.editDetails(context, it.id)));
-    if (can('editBill') || mine) entries.add((key: 'bill', label: context.t('cmBill'), icon: Icons.receipt_long_outlined, danger: false, run: () => acts.openBill(context, it.id)));
-    if (can('editSession') || mine) entries.add((key: 'deleteSession', label: context.t('cmDeleteSession'), icon: Icons.delete_outline, danger: true, run: () => acts.deleteSession(context, it.id)));
+    if (can('editSession') || mine) entries.add((key: 'editDetails', label: context.t('cmEditDetails'), icon: Icons.edit_outlined, danger: false, run: () => acts.editDetails(context, ref, it.id)));
+    if (can('editBill') || mine) entries.add((key: 'bill', label: context.t('cmBill'), icon: Icons.receipt_long_outlined, danger: false, run: () => acts.openBill(context, ref, it.id)));
+    if (can('editSession') || mine) entries.add((key: 'deleteSession', label: context.t('cmDeleteSession'), icon: Icons.delete_outline, danger: true, run: () => acts.deleteSession(context, ref, it.id)));
   }
   if (entries.isEmpty) return Future.value();
   return showModalBottomSheet<void>(

@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
-import '../_contracts.dart';
 import '../engine/live_engine.dart';
 import '../logic/live_rules.dart';
 import '../services/board_data.dart';
@@ -11,19 +10,8 @@ import '../services/live_store.dart';
 
 // ------------------------------------------------------------------------------------------ strings
 
-/// Flutter-only strings of the live package (prefix fl_). Lao is the same as English until the owner reviews them.
-const Map<String, String> _flEn = {
-  'fl_matchPoint': 'MATCH POINT',
-  'fl_liveHold': 'Hold the phone to keep the screen on',
-};
-
-/// Web key (js/i18n.js) when the asset has it, else our own fl_ text
-String lt(String key, [Map<String, Object?>? args]) {
-  if (I18n.instance.has(key, 'en')) return t(key, args);
-  var s = _flEn[key] ?? key;
-  args?.forEach((k, v) => s = s.replaceAll('{$k}', '${v ?? ''}'));
-  return s;
-}
+/// Text of a key: fl_* live strings are in assets/i18n/fl_en.json and fl_la.json (Lao is a draft, not native-reviewed).
+String lt(String key, [Map<String, Object?>? args]) => t(key, args);
 
 // ------------------------------------------------------------------------------------------ colours
 
@@ -177,21 +165,3 @@ class LivePerson extends StatelessWidget {
       ]);
 }
 
-/// "Are you sure" dialog (web askYes)
-Future<bool> askYes(BuildContext context, String text, {bool danger = false, String? yes}) async {
-  final r = await showDialog<bool>(
-    context: context,
-    builder: (c) => AlertDialog(
-      content: Text(text),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))),
-        FilledButton(
-          style: danger ? FilledButton.styleFrom(backgroundColor: AppTokens.of(c).red) : null,
-          onPressed: () => Navigator.pop(c, true),
-          child: Text(yes ?? t('confirm')),
-        ),
-      ],
-    ),
-  );
-  return r == true;
-}

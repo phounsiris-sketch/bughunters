@@ -12,7 +12,7 @@ import 'package:godsmash/core/core.dart';
 
 import 'engine.dart';
 
-const String _gsEnv = String.fromEnvironment('GS_ENV', defaultValue: 'test');
+const String _gsEnv = buildWriteEnv; // 'test' = this build may write (core/data/write_guard.dart)
 
 /// Pure rule: tournament writes are allowed only when the env is `test`.
 bool tournamentWritesAllowedFor(String env) => env.trim().toLowerCase() == 'test';

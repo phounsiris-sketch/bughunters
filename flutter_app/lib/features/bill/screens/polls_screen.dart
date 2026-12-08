@@ -30,14 +30,12 @@ class _State extends ConsumerState<PollsScreen> {
   Widget build(BuildContext context) {
     final gid = ref.watch(currentGroupIdProvider);
     final async = ref.watch(pollsProvider);
-    return PollAutoConfirmer(
-      child: Scaffold(
-        appBar: AppBar(title: Text(t('navPolls'))),
-        floatingActionButton: gid == null ? null : FloatingActionButton.extended(key: const ValueKey('newPollFab'), onPressed: () => context.push('/poll-create'), icon: const Icon(Icons.add), label: Text(t('createPoll'))),
-        body: gid == null
-            ? StateMessage(icon: Icons.group_outlined, text: billText('fl_bill_noGroup'))
-            : asyncBody<List<PollDoc>>(async, (all) => _list(context, all), onRetry: () => ref.invalidate(groupPollsProvider(gid))),
-      ),
+    // The + button is drawn by the app shell (P5); PollAutoConfirmer wraps the shell once (lib/app_wiring.dart).
+    return Scaffold(
+      appBar: AppBar(title: Text(t('navPolls'))),
+      body: gid == null
+          ? StateMessage(icon: Icons.group_outlined, text: billText('fl_bill_noGroup'))
+          : asyncBody<List<PollDoc>>(async, (all) => _list(context, all), onRetry: () => ref.invalidate(groupPollsProvider(gid))),
     );
   }
 

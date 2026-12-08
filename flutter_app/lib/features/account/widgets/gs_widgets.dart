@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
-import '../data/account_service.dart' show AccountWriteRefused;
 import '../state/providers.dart';
 
 const List<Color> avatarColors = [
@@ -30,43 +29,12 @@ Color colorFor(String? uid) {
 
 const List<String> avatarFrames = ['gold', 'court', 'neon', 'dash'];
 
-/// js showToast
-void gsToast(BuildContext context, String msg) {
-  final m = ScaffoldMessenger.maybeOf(context);
-  m?.hideCurrentSnackBar();
-  m?.showSnackBar(SnackBar(content: Text(msg), duration: const Duration(seconds: 3)));
-}
-
-/// A string that may not be in the i18n files yet (TEMP until P0 adds the fl_ key): uses the key when it exists.
-String xt(String key, String en, String la) => I18n.instance.has(key) ? t(key) : (I18n.instance.lang == 'la' ? la : en);
-
 /// js _permError: a readable text for a failed write
 String permError(Object e) {
   final s = e.toString();
-  if (s.contains('permission-denied')) return xt('permissionDenied', 'You do not have permission for this.', 'ທ່ານບໍ່ມີສິດເຮັດສິ່ງນີ້');
-  if (e is LiveWriteBlocked || e is AccountWriteRefused) {
-    return xt('fl_liveReadOnly', 'This build only reads the live data and cannot save.', 'ສະບັບນີ້ອ່ານຂໍ້ມູນຈິງໄດ້ຢ່າງດຽວ ບັນທຶກບໍ່ໄດ້');
-  }
+  if (isWriteRefused(e)) return writeRefusedText();
+  if (s.contains('permission-denied')) return t('fl_permissionDenied');
   return s.replaceFirst('Exception: ', '');
-}
-
-/// js askYes: a confirm sheet. true = confirmed.
-Future<bool> askYes(BuildContext context, String message, {String? yes, bool danger = false}) async {
-  final tk = AppTokens.of(context);
-  final r = await showDialog<bool>(
-    context: context,
-    builder: (c) => AlertDialog(
-      content: Text(message),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))),
-        TextButton(
-          onPressed: () => Navigator.pop(c, true),
-          child: Text(yes ?? t('confirm'), style: TextStyle(color: danger ? tk.red : tk.accent, fontWeight: FontWeight.w700)),
-        ),
-      ],
-    ),
-  );
-  return r == true;
 }
 
 /// A text prompt sheet (js askConfirm with input). Returns the text or null when cancelled.

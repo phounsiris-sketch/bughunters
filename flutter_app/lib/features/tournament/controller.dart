@@ -415,7 +415,7 @@ class TnController extends ChangeNotifier {
   }
 
   /// The live score saved a game that was started from the tournament: put its score on that game
-  Future<void> fromLive(J tour, LiveResult r) async {
+  Future<void> fromLive(J tour, TourLiveResult r) async {
     final tt = T;
     if (tt == null) return;
     final win = r.startAt != null && r.endAt != null ? <String, dynamic>{'startAt': r.startAt, 'endAt': r.endAt} : null;

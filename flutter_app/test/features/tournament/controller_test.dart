@@ -274,8 +274,8 @@ class _FakeLive implements LiveBridge {
   @override
   bool get available => true;
   @override
-  Future<LiveResult?> startLive(LiveRequest request) async {
+  Future<TourLiveResult?> startLive(LiveRequest request) async {
     requests.add(request);
-    return LiveResult(sa: 21, sb: 17, a: wrongTeams ? ['x', 'y'] : request.a, b: request.b, startAt: 1000, endAt: 1000 + 600000);
+    return TourLiveResult(sa: 21, sb: 17, a: wrongTeams ? ['x', 'y'] : request.a, b: request.b, startAt: 1000, endAt: 1000 + 600000);
   }
 }

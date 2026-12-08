@@ -12,7 +12,7 @@ import '_contracts.dart';
 import 'logic/poll_logic.dart';
 import 'logic/session_logic.dart';
 
-const String _gsEnv = String.fromEnvironment('GS_ENV', defaultValue: 'test');
+const String _gsEnv = buildWriteEnv; // 'test' = this build may write (core/data/write_guard.dart)
 
 class BillWriteRefused implements Exception {
   const BillWriteRefused(this.what);

@@ -11,7 +11,7 @@ Port of `js/livescore.js` (v288) and the Games tab of `js/stats.js`. All writes 
 | `engine/live_engine.dart` | `LiveEngine`: the state machine (modes pick / setup / count / menu / settings / players / watch) |
 | `services/` | `live_backend.dart` (boards + match save through core repos), `live_store.dart` (phone copy, device id, swap, saved ids), `board_data.dart` (exact board fields), `live_write_gate.dart` |
 | `ui/` | `LiveScreen`, count / setup / watch / pick / settings views, add-player sheet, `SessionGamesTab` |
-| `_contracts.dart` | TEMP until P0: `LiveResult`, `TourneyLiveBridge` |
+| (core) | `LiveResult` lives in `lib/core/live/live_result.dart` |
 | `routes.dart` | `routes()` -> `Routes.live` (`/live/:sid`, `/live/_` = pick a session) |
 
 ## For P4 (tournament): start a game and get the result
@@ -37,7 +37,6 @@ await e.startFromSlots(sid, a: ['u1'], b: []);                         // half f
 - Player changes during a tournament game use the same Players editor as any game. Each change is in `r.changes`
   (`{out, in, at, sa, sb, swap?}`) so the tournament can write its stand-ins (the web `tourLiveChange` / `live.tour.subs` is P4's part).
 - `onFinish` also fires for every non-tournament game saved (tour == null), so a caller can refresh.
-- `TourneyLiveBridge` (in `_contracts.dart`) is the shape P4 can implement for `preset(sid)` and `onGameSaved`.
 
 ## For P2 (session detail): the Games tab
 

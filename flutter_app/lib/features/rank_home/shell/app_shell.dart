@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../_contracts.dart';
 import '../actions.dart';
 import '../state/providers.dart';
 import '../widgets/bell_panel.dart';
@@ -146,7 +147,10 @@ class _AppHeader extends ConsumerWidget {
                   child: InkWell(
                     key: const ValueKey('groupSwitch'),
                     borderRadius: BorderRadius.circular(10),
-                    onTap: () => showGroupSwitcher(context, ref),
+                    onTap: () {
+                      final custom = ref.read(groupSwitcherProvider);
+                      custom != null ? custom(context) : showGroupSwitcher(context, ref);
+                    },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [

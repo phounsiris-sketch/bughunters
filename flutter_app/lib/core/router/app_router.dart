@@ -12,6 +12,15 @@ import 'shell.dart';
 /// Feature packages provide their builders here (lib/app_routes.dart), core never imports a feature.
 final routeTableProvider = Provider<RouteTable>((ref) => const <String, GsRouteBuilder>{});
 
+/// How the shell (header, bottom bar, + button) is drawn around the pages of the shell routes. Core ships the plain
+/// 5-tab [AppShell]; lib/app_wiring.dart overrides this with the P5 shell wrapped in the app-level helpers.
+typedef ShellBuilder = Widget Function(BuildContext context, String location, Widget child);
+
+final shellBuilderProvider = Provider<ShellBuilder>((ref) => (context, location, child) => AppShell(location: location, child: child));
+
+/// The root navigator, so code outside the widget tree (the tournament asking for a live game) can push a full-screen page.
+final rootNavigatorKeyProvider = Provider<GlobalKey<NavigatorState>>((ref) => GlobalKey<NavigatorState>(debugLabel: 'root'));
+
 /// Built-in screens that exist before the packages land. Core ships only the splash; `main.dart` overrides this
 /// with the F0 prototype screens (login, home, session). A feature package that registers the same route name
 /// in [routeTableProvider] wins over these.
@@ -30,6 +39,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   return buildRouter(
     table: table,
     refresh: refresh,
+    shell: ref.watch(shellBuilderProvider),
+    navigatorKey: ref.watch(rootNavigatorKeyProvider),
     state: () {
       final auth = ref.read(authUserProvider);
       final ms = ref.read(myMembershipsProvider);
@@ -49,6 +60,8 @@ GoRouter buildRouter({
   required Listenable refresh,
   required ({bool authKnown, bool signedIn, bool groupsKnown, String? currentGroupId}) Function() state,
   String initialLocation = '/splash',
+  ShellBuilder? shell,
+  GlobalKey<NavigatorState>? navigatorKey,
 }) {
   GoRoute routeOf(RouteSpec spec) => GoRoute(
         name: spec.name,
@@ -61,6 +74,7 @@ GoRouter buildRouter({
   final shellSpecs = routeSpecs.where((s) => s.shell).toList();
   final fullSpecs = routeSpecs.where((s) => !s.shell).toList();
   return GoRouter(
+    navigatorKey: navigatorKey,
     initialLocation: initialLocation,
     refreshListenable: refresh,
     redirect: (context, st) {
@@ -75,7 +89,7 @@ GoRouter buildRouter({
     },
     routes: [
       ShellRoute(
-        builder: (context, st, child) => AppShell(location: st.uri.path, child: child),
+        builder: (context, st, child) => shell != null ? shell(context, st.uri.path, child) : AppShell(location: st.uri.path, child: child),
         routes: [for (final s in shellSpecs) routeOf(s)],
       ),
       for (final s in fullSpecs) routeOf(s),

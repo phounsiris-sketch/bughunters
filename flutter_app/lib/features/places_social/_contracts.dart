@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/core.dart';
 import 'services/photo_service.dart';
-import 'strings.dart';
 
 int nowMs() => DateTime.now().millisecondsSinceEpoch;
 
@@ -18,37 +17,14 @@ String todayIso([DateTime? d]) {
   return '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
 }
 
-/// js showToast
-void showToast(BuildContext context, String message) {
-  final m = ScaffoldMessenger.maybeOf(context);
-  m?.hideCurrentSnackBar();
-  m?.showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
-}
+/// js showToast (shared copy in core)
+void showToast(BuildContext context, String message) => gsToast(context, message);
 
 /// Message for a failed action: a refused live write says so plainly, rules refusals are shown as the web `_permError`.
 String errorText(Object e) {
-  if (e is LiveWriteBlocked) return tx('fl_liveReadOnly');
+  if (isWriteRefused(e)) return writeRefusedText();
   final s = '$e';
   return s.contains('permission-denied') ? t('noPermission') : s.replaceFirst('Exception: ', '');
-}
-
-/// js askYes: confirm sheet
-Future<bool> askYes(BuildContext context, String message, {bool danger = false, String? yes}) async {
-  final r = await showDialog<bool>(
-    context: context,
-    builder: (c) => AlertDialog(
-      content: Text(message),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))),
-        FilledButton(
-          style: danger ? FilledButton.styleFrom(backgroundColor: AppTokens.of(c).red) : null,
-          onPressed: () => Navigator.pop(c, true),
-          child: Text(yes ?? t('confirm')),
-        ),
-      ],
-    ),
-  );
-  return r == true;
 }
 
 /// Run a write; show the toast on success or the error text on failure. Returns true on success.

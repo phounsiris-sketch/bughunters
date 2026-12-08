@@ -2,10 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:godsmash/features/places_social/strings.dart';
 
 /// Every static `t('key')` / `tx('key')` used by this package exists in the English strings (web keys from
-/// assets/i18n/en.json, or this package's own p6Strings). A typo would show the raw key on screen.
+/// assets/i18n/en.json). A typo would show the raw key on screen.
 void main() {
   test('all translation keys used in lib/features/places_social exist', () {
     final en = (jsonDecode(File('assets/i18n/en.json').readAsStringSync()) as Map).keys.toSet();
@@ -17,7 +16,7 @@ void main() {
       for (final m in re.allMatches(f.readAsStringSync())) {
         final k = m.group(1)!;
         total++;
-        if (!en.contains(k) && !fl.contains(k) && !p6Strings.containsKey(k)) missing.add('$k  (${f.path})');
+        if (!en.contains(k) && !fl.contains(k)) missing.add('$k  (${f.path})');
       }
     }
     expect(total, greaterThan(150));

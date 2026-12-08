@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/core.dart';
 import '../data/auth_api.dart';
 import '../state/lock_controller.dart';
-import '../widgets/gs_widgets.dart';
 
 /// Route `lock` and the overlay of [AccountGate]: Face ID / fingerprint lock screen (js lockShow)
 class LockScreen extends ConsumerStatefulWidget {

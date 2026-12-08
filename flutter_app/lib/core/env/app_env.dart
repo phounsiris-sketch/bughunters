@@ -149,9 +149,12 @@ class AppEnv {
     }
     final ios = (platform ?? defaultTargetPlatform) == TargetPlatform.iOS;
     const webAppId = '1:433540643983:web:7447507a2075f7838204fa';
+    // The Android app of the live project (public id, not a secret): needed so FCM tokens work on a phone.
+    const androidAppId = '1:433540643983:android:4f4c01f6cfc8a1a58204fa';
+    final isAndroid = (platform ?? defaultTargetPlatform) == TargetPlatform.android;
     final appId = ios
         ? (liveIosAppId.isNotEmpty ? liveIosAppId : webAppId)
-        : (liveAndroidAppId.isNotEmpty ? liveAndroidAppId : webAppId);
+        : (liveAndroidAppId.isNotEmpty ? liveAndroidAppId : (isAndroid ? androidAppId : webAppId));
     return FirebaseOptions(
       apiKey: 'AIzaSyC09Xv4oCPmQ4YLOFx7GW_FUDYJ7Qis5nI',
       appId: appId,

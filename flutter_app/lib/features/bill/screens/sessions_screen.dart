@@ -31,14 +31,7 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
     final groupId = ref.watch(currentGroupIdProvider);
     return Scaffold(
       appBar: AppBar(title: Text(t('navSessions'))),
-      floatingActionButton: groupId == null
-          ? null
-          : FloatingActionButton.extended(
-              key: const ValueKey('newSessionFab'),
-              onPressed: () => context.push('/session-create'),
-              icon: const Icon(Icons.add),
-              label: Text(t('newSession')),
-            ),
+      // the + button is drawn by the app shell (P5)
       body: groupId == null
           ? StateMessage(icon: Icons.group_outlined, text: billText('fl_bill_noGroup'))
           : asyncBody<List<SessionDoc>>(sessionsAsync, (all) => _list(context, k, all), onRetry: () => ref.invalidate(groupSessionsProvider(groupId))),

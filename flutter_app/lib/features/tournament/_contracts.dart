@@ -26,8 +26,8 @@ class LiveRequest {
 }
 
 /// What P3 hands back when the live game is saved (web `tourFromLive(tour, sa, sb, la, lb, win)`)
-class LiveResult {
-  const LiveResult({required this.sa, required this.sb, required this.a, required this.b, this.subs = const [], this.startAt, this.endAt});
+class TourLiveResult {
+  const TourLiveResult({required this.sa, required this.sb, required this.a, required this.b, this.subs = const [], this.startAt, this.endAt});
   final int sa;
   final int sb;
 
@@ -44,7 +44,7 @@ class LiveResult {
 /// P3 implements this (LiveEngine). Until then [NoLiveBridge] says "not available" and the screen offers Add score.
 abstract class LiveBridge {
   bool get available;
-  Future<LiveResult?> startLive(LiveRequest request);
+  Future<TourLiveResult?> startLive(LiveRequest request);
 }
 
 class NoLiveBridge implements LiveBridge {
@@ -52,18 +52,13 @@ class NoLiveBridge implements LiveBridge {
   @override
   bool get available => false;
   @override
-  Future<LiveResult?> startLive(LiveRequest request) async => null;
+  Future<TourLiveResult?> startLive(LiveRequest request) async => null;
 }
 
 final liveBridgeProvider = Provider<LiveBridge>((ref) => const NoLiveBridge());
 
-/// Text that is new in Flutter (no web key yet). P0 will move these into assets/i18n/fl_*.json with the `fl_` prefix.
-const Map<String, String> _flEn = {
-  'fl_tnLiveSoon': 'Live score is not available in this build yet. Use Add score.',
-  'fl_tnNoSession': 'Session not found.',
-  'fl_tnReadOnly': 'This build cannot save to the live database.',
-};
-String flt(String key) => I18n.instance.has(key) ? t(key) : (_flEn[key] ?? key);
+/// Text of a key: fl_tn* are in assets/i18n/fl_en.json and fl_la.json.
+String flt(String key) => t(key);
 
 /// Photo of a player: `img:ID` refs live in images/{id} as a data URL (js/storage.js); https and data URLs pass through.
 final tnImageProvider = FutureProvider.family<ImageProvider?, String>((ref, url) async {

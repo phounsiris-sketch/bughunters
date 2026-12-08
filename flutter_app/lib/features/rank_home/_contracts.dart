@@ -75,24 +75,29 @@ String userNameOf(Map<String, UserDoc> users, String uid) {
   return t('unknownPlayer');
 }
 
-/// TEMP until P2: what the "..." menu of a game card does. P2 replaces the defaults with its real flows
-/// (edit vote, edit session details, open the bill, delete with trash). The Games list only decides who sees which item.
+/// What the "..." menu of a game card does (edit vote, edit session details, open the bill, delete with trash).
+/// The Games list only decides who sees which item; lib/app_wiring.dart provides P2's real flows. Every callback gets
+/// the [WidgetRef] of the list so a flow can read providers.
 class GameCardActions {
   const GameCardActions({required this.editPoll, required this.editDetails, required this.openBill, required this.deletePoll, required this.deleteSession});
-  final void Function(BuildContext context, String pollId) editPoll;
-  final void Function(BuildContext context, String sessionId) editDetails;
-  final void Function(BuildContext context, String sessionId) openBill;
-  final void Function(BuildContext context, String pollId) deletePoll;
-  final void Function(BuildContext context, String sessionId) deleteSession;
+  final void Function(BuildContext context, WidgetRef ref, String pollId) editPoll;
+  final void Function(BuildContext context, WidgetRef ref, String sessionId) editDetails;
+  final void Function(BuildContext context, WidgetRef ref, String sessionId) openBill;
+  final void Function(BuildContext context, WidgetRef ref, String pollId) deletePoll;
+  final void Function(BuildContext context, WidgetRef ref, String sessionId) deleteSession;
 }
 
 final gameCardActionsProvider = Provider<GameCardActions>((ref) {
-  void soon(BuildContext c) => ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content: Text('P2')));
+  void soon(BuildContext c, WidgetRef r, String id) => ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content: Text('P2')));
   return GameCardActions(
-    editPoll: (c, id) => GoRouter.of(c).push('/poll-create?edit=${Uri.encodeComponent(id)}'),
-    editDetails: (c, id) => GoRouter.of(c).push('${Routes.sessionPath(id)}?edit=details'),
-    openBill: (c, id) => GoRouter.of(c).push(Routes.sessionPath(id, tab: 'bill')),
-    deletePoll: (c, id) => soon(c),
-    deleteSession: (c, id) => soon(c),
+    editPoll: soon,
+    editDetails: soon,
+    openBill: (c, r, id) => GoRouter.of(c).push(Routes.sessionPath(id, tab: 'bill')),
+    deletePoll: soon,
+    deleteSession: soon,
   );
 });
+
+/// The group switcher sheet of the header. Null = this package's own simple sheet; lib/app_wiring.dart provides P1's full
+/// flow (my groups, create, join with a link, find a group).
+final groupSwitcherProvider = Provider<void Function(BuildContext context)?>((ref) => null);

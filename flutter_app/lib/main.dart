@@ -3,10 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'app_routes.dart';
+import 'app_wiring.dart';
 import 'core/core.dart';
-import 'legacy_routes.dart';
-import 'theme.dart';
+import 'features/account/theme/account_theme.dart' show AccountAppWrap, themeFor;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +23,9 @@ Future<void> main() async {
   await Firebase.initializeApp(options: env.firebaseOptions());
   final prefs = await SharedPreferences.getInstance();
   final i18n = await I18n.load(prefs: prefs);
+  installAccountSlots();
+  // a write that nobody caught (read-only live build) shows a toast instead of failing silently
+  installWriteRefusedNet();
 
   runApp(
     ProviderScope(
@@ -33,8 +35,7 @@ Future<void> main() async {
         appEnvProvider.overrideWithValue(env),
         sharedPrefsProvider.overrideWithValue(prefs),
         i18nProvider.overrideWithValue(i18n),
-        builtInRoutesProvider.overrideWithValue(legacyRoutes()),
-        routeTableProvider.overrideWithValue(featureRoutes()),
+        ...integrationOverrides(),
       ],
       child: const GodsmashApp(),
     ),
@@ -49,16 +50,19 @@ class GodsmashApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     final env = ref.watch(appEnvProvider);
     final i18n = ref.watch(i18nProvider);
+    final choice = ref.watch(themeChoiceProvider);
+    final banner = envBannerBuilder(env);
     return I18nScope(
       i18n: i18n,
       child: MaterialApp.router(
         title: 'Godsmash',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
+        scaffoldMessengerKey: gsMessengerKey,
+        theme: themeFor(choice),
         routerConfig: router,
-        // Every screen shows which environment this build uses (a TEST DATA banner when env=test).
-        builder: envBannerBuilder(env),
+        // The account package draws the special theme and the gates (verify e-mail, profile, lock) above the router;
+        // every screen shows which environment this build uses (TEST DATA / LIVE - read only banner).
+        builder: (context, child) => banner(context, AccountAppWrap(child: child)),
       ),
     );
   }

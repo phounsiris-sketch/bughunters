@@ -228,7 +228,7 @@ class _SessionGamesTabState extends ConsumerState<SessionGamesTab> {
       _sync();
       if (editing) _open = false;
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isWriteRefused(e) ? writeRefusedText() : "$e")));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -344,7 +344,7 @@ class _SessionGamesTabState extends ConsumerState<SessionGamesTab> {
       await liveWrite('delete matches/${m.id}', () => ref.read(reposProvider).matches.remove(m.id));
       _toast('delete');
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isWriteRefused(e) ? writeRefusedText() : "$e")));
     }
   }
 }

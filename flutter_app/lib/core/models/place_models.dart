@@ -15,8 +15,11 @@ class CourtDoc extends GsDoc {
   double? get lng => asNumOrNull(raw['lng'])?.toDouble();
   String get phone => asStr(raw['phone']);
   int get courtsCount => asInt(raw['courtsCount'], 1);
-  List<dynamic> get courtLabels => raw['courtLabels'] is List ? List<dynamic>.from(raw['courtLabels'] as List) : <dynamic>[];
-  Map<String, dynamic>? get hours => asMapOrNull(raw['hours']);
+  /// How the courts of the venue are named: "number" (default) or "letter" (the web stores this string)
+  String get courtLabels => raw['courtLabels'] == 'letter' ? 'letter' : 'number';
+
+  /// Opening hours as the web stores them: free text, e.g. "06:00-23:00"
+  String get hours => asStr(raw['hours']);
   bool get aircon => raw['aircon'] == true;
   String? get photo => asStrOrNull(raw['photo']);
 
@@ -46,7 +49,7 @@ class CourtDoc extends GsDoc {
   }
 }
 
-/// shuttlecocks/{id}: {groupId, brand, name, price, cocksPerTube}
+/// shuttlecocks/{id}: {groupId, brand, name, pricePerTube, cocksPerTube}
 class ShuttlecockDoc extends GsDoc {
   ShuttlecockDoc(super.id, super.raw);
   factory ShuttlecockDoc.fromMap(String id, Map<String, dynamic> m) => ShuttlecockDoc(id, m);
@@ -54,7 +57,9 @@ class ShuttlecockDoc extends GsDoc {
   String get groupId => asStr(raw['groupId']);
   String get brand => asStr(raw['brand']);
   String get name => asStr(raw['name'], brand);
-  double get price => asDouble(raw['price']);
+  /// Price of one tube. The web field is `pricePerTube` (older docs may have `price`)
+  double get pricePerTube => asDouble(raw['pricePerTube'], asDouble(raw['price']));
+  double get price => pricePerTube;
   int get cocksPerTube => asInt(raw['cocksPerTube'], 12);
 }
 

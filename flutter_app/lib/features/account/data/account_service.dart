@@ -6,7 +6,7 @@ import '../logic/merge_logic.dart';
 import '../logic/trash_logic.dart';
 
 /// The build's environment name. Writes of this package run only when it is `test`.
-const String _gsEnv = String.fromEnvironment('GS_ENV', defaultValue: 'test');
+const String _gsEnv = buildWriteEnv; // 'test' = this build may write (core/data/write_guard.dart)
 
 class AccountWriteRefused implements Exception {
   const AccountWriteRefused(this.what);

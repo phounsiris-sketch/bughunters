@@ -59,7 +59,8 @@ void main() {
     final o = live.firebaseOptions(TargetPlatform.android);
     expect(o.projectId, 'godsmash-badminton');
     expect(o.messagingSenderId, '433540643983');
-    expect(o.appId, '1:433540643983:web:7447507a2075f7838204fa');
+    expect(o.appId, '1:433540643983:android:4f4c01f6cfc8a1a58204fa'); // the live Android app
+    expect(live.firebaseOptions(TargetPlatform.macOS).appId, '1:433540643983:web:7447507a2075f7838204fa');
     expect(o.iosBundleId, isNull);
     final ios = live.firebaseOptions(TargetPlatform.iOS);
     expect(ios.iosBundleId, 'app.godsmash.badminton');

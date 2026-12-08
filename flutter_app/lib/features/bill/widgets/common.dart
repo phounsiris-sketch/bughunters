@@ -177,11 +177,7 @@ Future<bool> showConfirmSheet(
 }
 
 /// A short message (js showToast)
-void billToast(BuildContext context, String msg) {
-  final m = ScaffoldMessenger.maybeOf(context);
-  m?.hideCurrentSnackBar();
-  m?.showSnackBar(SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 3)));
-}
+void billToast(BuildContext context, String msg) => gsToast(context, msg);
 
 /// A message with an Undo button (js showUndoToast, 8 seconds)
 void billUndoToast(BuildContext context, String msg, VoidCallback onUndo) {
@@ -198,13 +194,13 @@ void billUndoToast(BuildContext context, String msg, VoidCallback onUndo) {
 /// Turn what a write threw into a readable line (js _permError)
 String billErrorText(Object e) {
   if (e is BillError) return t(e.key, e.args);
+  if (isWriteRefused(e)) return writeRefusedText();
   final s = e.toString();
   if (s.contains('permission-denied')) return t('noPermission');
   if (s.contains('unavailable') || s.contains('deadline-exceeded')) return t('errOffline');
   if (s.contains('resource-exhausted')) return t('errQuota');
   if (s.contains('not-found')) return t('errGone');
   if (s.contains('unauthenticated')) return t('errSignIn');
-  if (s.startsWith('BillWriteRefused') || s.startsWith('LiveWriteBlocked')) return billText('fl_bill_writesOff');
   return t('errGeneric');
 }
 

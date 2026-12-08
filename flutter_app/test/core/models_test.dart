@@ -334,13 +334,16 @@ void main() {
 
   test('CourtDoc (directory and group court)', () {
     final m = withFuture({
-      'name': 'Court One', 'location': 'Vientiane, Sikhottabong', 'lat': 17.97, 'lng': 102.6, 'phone': '020 5555', 'courtsCount': 6, 'courtLabels': ['1', '2'], 'hours': {'open': '06:00', 'close': '23:00'}, 'aircon': true,
+      'name': 'Court One', 'location': 'Vientiane, Sikhottabong', 'lat': 17.97, 'lng': 102.6, 'phone': '020 5555', 'courtsCount': 6, 'courtLabels': 'letter', 'hours': '06:00-23:00', 'aircon': true,
       'priceBands': [{'from': '18:00', 'to': '21:00', 'price': 150000}], 'createdBy': 'u1', 'createdAt': DateTime.fromMillisecondsSinceEpoch(1764000000000),
     });
     final d = CourtDoc.fromMap('c1', m);
     roundTrip(d, m);
     expect(d.lat, 17.97);
     expect(d.courtsCount, 6);
+    expect(d.courtLabels, 'letter');
+    expect(d.hours, '06:00-23:00');
+    expect(CourtDoc('x', {}).courtLabels, 'number');
     expect(d.priceBands.first['price'], 150000);
     expect(d.isGroupCourt, isFalse);
     expect(d.createdAtMs, 1764000000000);
@@ -352,11 +355,13 @@ void main() {
   });
 
   test('ShuttlecockDoc', () {
-    final m = withFuture({'groupId': 'main', 'brand': 'RSL', 'name': 'RSL Super 7', 'price': 120000, 'cocksPerTube': 12});
+    final m = withFuture({'groupId': 'main', 'brand': 'RSL', 'name': 'RSL Super 7', 'pricePerTube': 120000, 'cocksPerTube': 12});
     final d = ShuttlecockDoc.fromMap('k1', m);
     roundTrip(d, m);
     expect(d.name, 'RSL Super 7');
+    expect(d.pricePerTube, 120000.0);
     expect(d.price, 120000.0);
+    expect(ShuttlecockDoc('o', {'price': 5}).pricePerTube, 5.0); // an older doc
     expect(d.cocksPerTube, 12);
   });
 
