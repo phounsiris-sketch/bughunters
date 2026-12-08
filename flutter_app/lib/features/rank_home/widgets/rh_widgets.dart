@@ -5,56 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
 import '../logic/stats_helpers.dart';
 
-/// js app.js COLORS
-const List<Color> _avatarColors = [
-  Color(0xFF4F46E5), Color(0xFF059669), Color(0xFFD97706), Color(0xFFDC2626),
-  Color(0xFF7C3AED), Color(0xFF0891B2), Color(0xFFDB2777), Color(0xFF65A30D),
-];
-
 /// js colorFor: the same colour for the same person everywhere
-Color uidColor(String uid) {
-  var h = 0;
-  for (final c in uid.codeUnits) {
-    h = (h * 31 + c) & 0xFFFFFFFF;
-  }
-  return _avatarColors[h % _avatarColors.length];
-}
-
-/// Map a web icon name (js icons.js) to a Material icon
-IconData rhIcon(String name) => switch (name) {
-      'dashboard' => Icons.dashboard_outlined,
-      'sessions' => Icons.event_note_outlined,
-      'ranking' => Icons.leaderboard_outlined,
-      'globe' => Icons.public,
-      'settings' => Icons.settings_outlined,
-      'bell' => Icons.notifications_none,
-      'polls' || 'vote' => Icons.how_to_vote_outlined,
-      'users' => Icons.groups_outlined,
-      'clock' => Icons.schedule,
-      'lock' => Icons.lock_outline,
-      'check' => Icons.check_circle_outline,
-      'close' => Icons.close,
-      'wallet' => Icons.account_balance_wallet_outlined,
-      'bill' => Icons.receipt_long_outlined,
-      'court' => Icons.sports_tennis,
-      'chart' => Icons.show_chart,
-      'medal' => Icons.military_tech_outlined,
-      'crown' => Icons.emoji_events_outlined,
-      'shuttle' => Icons.sports_tennis,
-      'scoreboard' => Icons.scoreboard_outlined,
-      'pin' => Icons.place_outlined,
-      'add' => Icons.add,
-      'chevron' => Icons.chevron_right,
-      'trash' => Icons.delete_outline,
-      'shareOut' => Icons.ios_share,
-      'manual' => Icons.edit_note,
-      'other' => Icons.storefront_outlined,
-      'trophy' => Icons.emoji_events_outlined,
-      _ => Icons.circle_outlined,
-    };
+Color uidColor(String uid) => gsAvatarColor(uid);
 
 /// Photo (https or data URL) or a coloured initial; frames are a ring in the frame's colour. "img:" photo references
 /// need the image loader of P0 (parity gap: they show the initial for now, the web does the same until loaded).
@@ -62,8 +18,6 @@ class RhAvatar extends ConsumerWidget {
   const RhAvatar(this.uid, {super.key, this.size = 32});
   final String uid;
   final double size;
-
-  static const _frameColors = {'gold': Color(0xFFF5B301), 'court': Color(0xFF16A34A), 'neon': Color(0xFF22D3EE), 'dash': Color(0xFFE2E8F0)};
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -80,20 +34,39 @@ class RhAvatar extends ConsumerWidget {
         } catch (_) {}
       }
     }
-    final initial = name.isEmpty ? '?' : String.fromCharCodes(name.runes.take(1)).toUpperCase();
-    Widget inner = Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: uidColor(uid), image: img == null ? null : DecorationImage(image: img, fit: BoxFit.cover)),
-      child: img == null ? Text(initial, style: TextStyle(color: Colors.white, fontSize: size * 0.42, fontWeight: FontWeight.w700)) : null,
-    );
-    final fr = _frameColors[u?.frame];
-    if (fr != null && size >= 22) {
-      final r = math.max(2.0, (size * 0.075).roundToDouble());
-      inner = Container(padding: EdgeInsets.all(r), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: fr, width: r)), child: inner);
+    return Semantics(label: name, child: ExcludeSemantics(child: GsAvatar(name: name, uid: uid, image: img, size: size, frame: gsFrameFromName(u?.frame))));
+  }
+}
+
+/// css .me-btn avatar: square, fills its parent, the photo or the initial (15 / 700)
+class RhAvatarSquare extends ConsumerWidget {
+  const RhAvatarSquare(this.uid, {super.key});
+  final String uid;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final u = ref.watch(usersByIdProvider.select((m) => m[uid]));
+    final name = userNameOf({uid: ?u}, uid);
+    final url = u?.avatarUrl;
+    ImageProvider? img;
+    if (url != null && url.startsWith('https://')) img = NetworkImage(url);
+    if (url != null && url.startsWith('data:image/')) {
+      try {
+        img = MemoryImage(base64Decode(url.substring(url.indexOf(',') + 1)));
+      } catch (_) {}
     }
-    return Semantics(label: name, child: ExcludeSemantics(child: inner));
+    final initial = name.isEmpty ? '?' : String.fromCharCodes(name.runes.take(1)).toUpperCase();
+    return Semantics(
+      label: name,
+      child: ExcludeSemantics(
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: uidColor(uid), image: img == null ? null : DecorationImage(image: img, fit: BoxFit.cover)),
+          child: img == null ? Text(initial, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)) : null,
+        ),
+      ),
+    );
   }
 }
 
@@ -110,40 +83,47 @@ class RhAvatarStack extends StatelessWidget {
       );
 }
 
-/// js .card
+/// js .card (GsCard): card fill, 1px border, radius 16, padding 16, shadow
 class RhCard extends StatelessWidget {
-  const RhCard({super.key, required this.child, this.padding = const EdgeInsets.all(14), this.margin = const EdgeInsets.only(bottom: 12), this.onTap});
+  const RhCard({super.key, required this.child, this.padding = const EdgeInsets.all(Gs.s4), this.margin = const EdgeInsets.only(bottom: Gs.s3), this.onTap, this.color, this.borderColor});
   final Widget child;
-  final EdgeInsets padding;
-  final EdgeInsets margin;
+  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry margin;
   final VoidCallback? onTap;
+  final Color? color;
+  final Color? borderColor;
+  @override
+  Widget build(BuildContext context) => GsCard(padding: padding, margin: margin, onTap: onTap, color: color, borderColor: borderColor, child: child);
+}
+
+/// The page title of the web (icon + 22 / 700 text, css .page-title): 20 above, 14 below
+class PageTitle extends StatelessWidget {
+  const PageTitle({super.key, required this.icon, required this.text, this.trailing});
+  final String icon;
+  final String text;
+  final Widget? trailing;
   @override
   Widget build(BuildContext context) {
     final k = AppTokens.of(context);
     return Padding(
-      padding: margin,
-      child: Material(
-        color: k.card,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: k.border)),
-            child: child,
-          ),
-        ),
-      ),
+      padding: const EdgeInsets.fromLTRB(4, 20, 0, 14),
+      child: Row(children: [
+        GsIcon(icon, size: 28, color: k.accent),
+        const SizedBox(width: 14),
+        Expanded(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.text, fontSize: 22, fontWeight: FontWeight.w700))),
+        ?trailing,
+      ]),
     );
   }
 }
 
-/// js calPageHtml (v288): a calendar page with the month and the year on the top band, the day big, the weekday under it
+/// js calPageHtml (v288): a calendar page with the month and the year on the top band, the day big, the weekday under it.
+/// [onGradient] = the glass version on the gradient "Next session" card (.home-next-date).
 class CalPage extends StatelessWidget {
-  const CalPage(this.iso, {super.key, this.width = 64});
+  const CalPage(this.iso, {super.key, this.width = 69, this.onGradient = false});
   final String iso;
   final double width;
+  final bool onGradient;
 
   @override
   Widget build(BuildContext context) {
@@ -151,28 +131,36 @@ class CalPage extends StatelessWidget {
     if (d == null) return const SizedBox.shrink();
     final k = AppTokens.of(context);
     final lang = context.lang;
+    final lao = lang == 'la';
     final wd = weekdayShortOf(d.weekday % 7, lang: lang);
+    final mon = '${monthShortOf(d.month - 1, lang: lang)} ${d.year}';
+    final fg = onGradient ? Colors.white : k.text;
+    final muted = onGradient ? Colors.white : k.textMuted;
     return Semantics(
       label: '$wd ${fmtDateIso(iso, lang: lang)}',
       child: ExcludeSemantics(
         child: Container(
           key: const ValueKey('calPage'),
           width: width,
-          decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(10), border: Border.all(color: k.border)),
+          decoration: BoxDecoration(
+            color: onGradient ? Colors.white.withValues(alpha: .2) : k.bg,
+            borderRadius: BorderRadius.circular(onGradient ? Gs.rMd : Gs.rInput),
+            border: onGradient ? null : Border.all(color: k.border, width: Gs.bw),
+          ),
           clipBehavior: Clip.antiAlias,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
               width: double.infinity,
-              color: k.primary,
-              padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
-              child: Text('${monthShortOf(d.month - 1, lang: lang)} ${d.year}',
-                  key: const ValueKey('calMonthYear'), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+              color: onGradient ? Colors.white.withValues(alpha: .28) : k.primary,
+              padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 2),
+              child: Text(lao ? mon : mon.toUpperCase(),
+                  key: const ValueKey('calMonthYear'), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: lao ? 0 : .5)),
             ),
             Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text('${d.day}', style: TextStyle(color: k.text, fontSize: 26, fontWeight: FontWeight.w800, height: 1.1)),
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('${d.day}', style: TextStyle(color: fg, fontSize: 26, fontWeight: FontWeight.w800, height: 1)),
             ),
-            Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(wd, style: TextStyle(color: k.textMuted, fontSize: 12))),
+            Padding(padding: const EdgeInsets.only(top: 3, bottom: 6), child: Text(lao ? wd : wd.toUpperCase(), style: TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w700))),
           ]),
         ),
       ),
@@ -197,41 +185,15 @@ class TrendText extends StatelessWidget {
   }
 }
 
-/// Equal-width segmented control (js ma-seg)
+/// Equal-width segmented control (js .seg, GsSegmented)
 class SegChips<T> extends StatelessWidget {
-  const SegChips({super.key, required this.value, required this.options, required this.onChanged});
+  const SegChips({super.key, required this.value, required this.options, required this.onChanged, this.tabs = false});
   final T value;
   final List<(T, String)> options;
   final ValueChanged<T> onChanged;
+  final bool tabs;
   @override
-  Widget build(BuildContext context) {
-    final k = AppTokens.of(context);
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: k.chipBg, borderRadius: BorderRadius.circular(12)),
-      child: Row(children: [
-        for (final o in options)
-          Expanded(
-            child: Semantics(
-              button: true,
-              selected: o.$1 == value,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onChanged(o.$1),
-                child: AnimatedContainer(
-                  duration: Gs.durFast,
-                  alignment: Alignment.center,
-                  constraints: const BoxConstraints(minHeight: 36),
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                  decoration: BoxDecoration(color: o.$1 == value ? k.primary : Colors.transparent, borderRadius: BorderRadius.circular(9)),
-                  child: Text(o.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: o.$1 == value ? Colors.white : k.textSecondary)),
-                ),
-              ),
-            ),
-          ),
-      ]),
-    );
-  }
+  Widget build(BuildContext context) => GsSegmented<T>(options: {for (final o in options) o.$1: o.$2}, value: value, onChanged: onChanged, tabs: tabs);
 }
 
 /// Line chart of numbers (js _sparkline); [startHollow] draws the first dot hollow, a dashed [baseline] is optional
@@ -305,74 +267,75 @@ class _SparkPainter extends CustomPainter {
   bool shouldRepaint(_SparkPainter old) => old.vals != vals || old.color != color;
 }
 
-/// js pillHtml: a small coloured tag
+/// js pillHtml: a small coloured tag (GsPill). [color] picks the nearest tone.
 class Pill extends StatelessWidget {
   const Pill(this.text, {super.key, required this.color});
   final String text;
   final Color color;
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(999), border: Border.all(color: color.withValues(alpha: 0.5))),
-        child: Text(text, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
-      );
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    final tone = color == k.blue
+        ? GsPillTone.blue
+        : color == k.orange
+            ? GsPillTone.orange
+            : color == k.red
+                ? GsPillTone.red
+                : color == k.stSettled
+                    ? GsPillTone.green
+                    : color == k.accent || color == k.primary
+                        ? GsPillTone.teal
+                        : GsPillTone.gray;
+    return GsPill(text, tone: tone);
+  }
 }
 
-/// Section title (js settings-section)
+/// Section title (js section-title, GsSectionTitle)
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {super.key});
   final String text;
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(2, 6, 2, 8),
-        child: Text(text, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTokens.of(context).textSecondary)),
-      );
+  Widget build(BuildContext context) => GsSectionTitle(text);
 }
 
-/// Empty state (js empty-state)
+/// Empty state (js empty-state, GsEmpty)
 class EmptyBox extends StatelessWidget {
   const EmptyBox(this.text, {super.key, this.icon = 'ranking', this.action});
   final String text;
   final String icon;
   final Widget? action;
   @override
-  Widget build(BuildContext context) {
-    final k = AppTokens.of(context);
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(rhIcon(icon), size: 44, color: k.textMuted),
-        const SizedBox(height: 8),
-        Text(text, textAlign: TextAlign.center, style: TextStyle(color: k.textSecondary)),
-        if (action != null) ...[const SizedBox(height: 10), action!],
-      ]),
-    );
-  }
+  Widget build(BuildContext context) => GsEmpty(title: text, icon: icon, action: action);
 }
 
-/// A bottom sheet with a grab handle and a title row with a close button (js sheet + lg-head)
-Future<T?> showRhSheet<T>(BuildContext context, {required String title, required Widget Function(BuildContext) builder, IconData? icon, bool full = true}) {
-  return showModalBottomSheet<T>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    backgroundColor: AppTokens.of(context).surface,
+/// A bottom sheet (js sheet + lg-head): grab handle, title row with a close button (GsSheet)
+Future<T?> showRhSheet<T>(BuildContext context, {required String title, required Widget Function(BuildContext) builder, String? icon, bool full = true}) {
+  return showGsSheet<T>(
+    context,
     builder: (ctx) {
       final k = AppTokens.of(ctx);
       return ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * (full ? 0.92 : 0.7)),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 8, 4),
-            child: Row(children: [
-              if (icon != null) ...[Icon(icon, size: 18, color: k.text), const SizedBox(width: 6)],
-              Expanded(child: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: k.text))),
-              IconButton(tooltip: ctx.t('close'), icon: const Icon(Icons.close), onPressed: () => Navigator.of(ctx).pop()),
-            ]),
-          ),
-          Flexible(child: builder(ctx)),
-        ]),
+        child: Container(
+          decoration: BoxDecoration(color: k.card, borderRadius: const BorderRadius.vertical(top: Radius.circular(Gs.rSheet))),
+          padding: EdgeInsets.only(top: 10, bottom: MediaQuery.of(ctx).padding.bottom + MediaQuery.of(ctx).viewInsets.bottom),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 40, height: 4, margin: const EdgeInsets.only(bottom: Gs.s2), decoration: BoxDecoration(color: k.border, borderRadius: BorderRadius.circular(2))),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 10, 4),
+              child: Row(children: [
+                if (icon != null) ...[GsIcon(icon, size: 18, color: k.text), const SizedBox(width: 6)],
+                Expanded(child: Text(title, style: GsText.sheetTitle.copyWith(color: k.text))),
+                GsPressable(
+                  onTap: () => Navigator.of(ctx).pop(),
+                  semanticLabel: ctx.t('close'),
+                  child: Container(width: 32, height: 32, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: k.chipBg), child: GsIcon('close', size: 16, color: k.textSecondary)),
+                ),
+              ]),
+            ),
+            Flexible(child: builder(ctx)),
+          ]),
+        ),
       );
     },
   );

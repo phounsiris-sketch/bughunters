@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
-import '../widgets/rh_widgets.dart';
+import '../../../core/ui/ui.dart';
 
 const double navH = 66;
 const double navGap = 4;
@@ -136,7 +136,7 @@ class _NavItem extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Icon(rhIcon(spec.icon), size: 24, color: active ? k.navIco : k.textMuted),
+                    GsIcon(spec.icon, size: 24, color: active ? k.navIco : k.textMuted),
                   ]),
                 ),
               ),
@@ -145,7 +145,7 @@ class _NavItem extends StatelessWidget {
               top: 10 + 28 + 2,
               left: 2,
               right: 2,
-              child: Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.3, fontWeight: active ? FontWeight.w700 : FontWeight.w600, color: active ? k.accent : k.textMuted)),
+              child: Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.3, fontWeight: active ? FontWeight.w700 : FontWeight.w600, color: active ? k.accentText(Theme.of(context).brightness) : k.textMuted)),
             ),
             if (spec.badge > 0)
               Positioned(
@@ -158,7 +158,7 @@ class _NavItem extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: const Color(0xFFDC2626), borderRadius: BorderRadius.circular(9), border: Border.all(color: k.bg, width: 2)),
-                  child: Text(spec.badge > 9 ? '9+' : '${spec.badge}', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700, height: 1)),
+                  child: Text(spec.badge > 9 ? '9+' : '${spec.badge}', style: GsText.badge.copyWith(color: Colors.white, fontSize: 11, height: 1)),
                 ),
               ),
           ]),

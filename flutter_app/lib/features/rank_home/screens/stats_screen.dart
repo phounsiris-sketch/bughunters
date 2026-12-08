@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
 import '../logic/stats_core.dart';
 import '../logic/stats_helpers.dart';
@@ -43,7 +44,7 @@ class StatsScreen extends ConsumerWidget {
       key: PageStorageKey('stats-$tab'),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
-        Padding(padding: const EdgeInsets.only(bottom: 10), child: Row(children: [Icon(rhIcon('ranking'), color: k.text), const SizedBox(width: 8), Text(context.t('navRankings'), style: TextStyle(color: k.text, fontSize: 22, fontWeight: FontWeight.w800))])),
+        Padding(padding: const EdgeInsets.only(bottom: 10), child: Row(children: [GsIcon('ranking', color: k.text), const SizedBox(width: 8), Text(context.t('navRankings'), style: TextStyle(color: k.text, fontSize: 22, fontWeight: FontWeight.w800))])),
         _StatsTabs(tab: tab, onTab: (t) => ref.read(statsTabProvider.notifier).set(t)),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -115,7 +116,7 @@ class RankingTab extends ConsumerWidget {
     final k = AppTokens.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       MyHeroCard(me: me),
-      Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [Icon(rhIcon('chart'), size: 13, color: k.textMuted), const SizedBox(width: 6), Text(_scopeLabel(context, scope), style: TextStyle(color: k.textMuted, fontSize: 12))])),
+      Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [GsIcon('chart', size: 13, color: k.textMuted), const SizedBox(width: 6), Text(_scopeLabel(context, scope), style: TextStyle(color: k.textMuted, fontSize: 12))])),
       if (best != null) _BestScoreCard(best),
       SectionTitle('1. ${context.t('pairRank')}'),
       RhCard(
@@ -296,7 +297,7 @@ class _BestScoreCard extends ConsumerWidget {
     return RhCard(
       key: const ValueKey('bestScore'),
       child: Row(children: [
-        Icon(rhIcon('chart'), size: 16, color: k.accent),
+        GsIcon('chart', size: 16, color: k.accent),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

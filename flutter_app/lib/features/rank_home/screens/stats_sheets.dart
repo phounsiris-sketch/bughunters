@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
 import '../logic/stats_core.dart';
 import '../logic/stats_helpers.dart';
@@ -50,7 +51,7 @@ Future<void> showBadgesSheet(BuildContext context, WidgetRef ref, String uid) {
                 opacity: b.earned ? 1 : 0.6,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
                   Row(children: [
-                    Icon(rhIcon(b.icon), size: 22, color: b.earned ? const Color(0xFFF59E0B) : k.textMuted),
+                    GsIcon(b.icon, size: 22, color: b.earned ? const Color(0xFFF59E0B) : k.textMuted),
                     const SizedBox(width: 8),
                     Expanded(child: Text(ctx.t('badge_${b.key}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.text, fontWeight: FontWeight.w700, fontSize: 13))),
                   ]),
@@ -191,11 +192,11 @@ class _ProgressBodyState extends ConsumerState<ProgressBody> {
       children.add(RhCard(
         key: const ValueKey('pairInsights'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [Icon(rhIcon('users'), size: 14, color: k.textSecondary), const SizedBox(width: 6), Text(context.t('bestWorstPair'), style: TextStyle(color: k.textSecondary, fontWeight: FontWeight.w700))]),
+          Row(children: [GsIcon('users', size: 14, color: k.textSecondary), const SizedBox(width: 6), Text(context.t('bestWorstPair'), style: TextStyle(color: k.textSecondary, fontWeight: FontWeight.w700))]),
           const SizedBox(height: 6),
           if (ins.best == null) Text(context.t('bestPartnerNone', {'n': minPartnerGames}), style: TextStyle(color: k.textMuted)) else ...[pairRow(ins.best!, context.t('bestPartner'), true), if (ins.worst != null) pairRow(ins.worst!, context.t('worstPartner'), false)],
           const SizedBox(height: 8),
-          Row(children: [Icon(rhIcon('chart'), size: 13, color: k.textSecondary), const SizedBox(width: 6), Text(context.t('insTipsTitle'), style: TextStyle(color: k.textSecondary, fontWeight: FontWeight.w700, fontSize: 13))]),
+          Row(children: [GsIcon('chart', size: 13, color: k.textSecondary), const SizedBox(width: 6), Text(context.t('insTipsTitle'), style: TextStyle(color: k.textSecondary, fontWeight: FontWeight.w700, fontSize: 13))]),
           for (final tip in ins.tips)
             Padding(padding: const EdgeInsets.only(top: 4), child: Text('• ${context.t(tip.key, {'name': tip.uid == null ? '' : nameOf(tip.uid!)})}', style: TextStyle(color: k.textSecondary, fontSize: 14))),
         ]),

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
 import '../actions.dart';
 import '../state/providers.dart';
@@ -81,17 +82,8 @@ class AppShell extends ConsumerWidget {
         if (fab != null)
           Positioned(
             right: 20,
-            bottom: navH + barBottom + navLift + 12 - 24,
-            child: FloatingActionButton(
-              key: const ValueKey('shellFab'),
-              heroTag: 'shellFab',
-              tooltip: context.t(fab.labelKey),
-              backgroundColor: k.primary,
-              foregroundColor: Colors.white,
-              shape: const CircleBorder(),
-              onPressed: () => fab.go(context, ref),
-              child: const Icon(Icons.add, size: 28),
-            ),
+            bottom: navH + barBottom + navLift + 12,
+            child: _Fab(key: const ValueKey('shellFab'), tooltip: context.t(fab.labelKey), onTap: () => fab.go(context, ref)),
           ),
         Positioned(
           left: navInset,
@@ -108,6 +100,31 @@ class AppShell extends ConsumerWidget {
     );
   }
 }
+
+/// css .fab-btn: 56 round, brand gradient, white +, soft glow
+class _Fab extends StatelessWidget {
+  const _Fab({super.key, required this.tooltip, required this.onTap});
+  final String tooltip;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    return GsPressable(
+      onTap: onTap,
+      semanticLabel: tooltip,
+      child: Container(
+        width: 56,
+        height: 56,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(shape: BoxShape.circle, gradient: GsGradients.brand(k), boxShadow: [BoxShadow(color: k.primary.withValues(alpha: .45), blurRadius: 16, offset: const Offset(0, 6))]),
+        child: const GsIcon('plus', size: 28, color: Colors.white),
+      ),
+    );
+  }
+}
+
+// Community zone header: #7c3aed to #db2777 (the avatar palette holds both). Core change wanted: GsGradients.community.
+final _communityGradient = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [kGsAvatarColors[4], kGsAvatarColors[6]]);
 
 class _AppHeader extends ConsumerWidget {
   const _AppHeader();
@@ -129,100 +146,95 @@ class _AppHeader extends ConsumerWidget {
     })();
     final showBack = !AppShell._roots.contains(loc);
     final zone = specForLocation(loc)?.publicZone ?? false;
+    const titleStyle = TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: 0.5);
     return Container(
-      decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: zone ? [k.blue, k.primary] : [k.primary, k.blue])),
-      padding: EdgeInsets.fromLTRB(12, MediaQuery.of(context).padding.top + 8, 12, 10),
+      decoration: BoxDecoration(gradient: zone ? _communityGradient : GsGradients.brand(k)),
+      padding: EdgeInsets.fromLTRB(Gs.s4, MediaQuery.of(context).padding.top + 6, Gs.s4, 6),
       child: Row(children: [
-        if (showBack)
-          IconButton(
-            key: const ValueKey('headerBack'),
-            tooltip: context.t('back'),
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => context.canPop() ? context.pop() : context.go('/home'),
-          ),
+        if (showBack) ...[
+          GsHeaderButton(key: const ValueKey('headerBack'), icon: 'back', semanticLabel: context.t('back'), onTap: () => context.canPop() ? context.pop() : context.go('/home')),
+          const SizedBox(width: Gs.s2),
+        ],
         Expanded(
           child: groupsOn && group != null
               ? Align(
                   alignment: Alignment.centerLeft,
-                  child: InkWell(
+                  child: GsPressable(
                     key: const ValueKey('groupSwitch'),
-                    borderRadius: BorderRadius.circular(10),
+                    semanticLabel: group.name,
                     onTap: () {
                       final custom = ref.read(groupSwitcherProvider);
                       custom != null ? custom(context) : showGroupSwitcher(context, ref);
                     },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        _GroupBadge(group.name),
-                        const SizedBox(width: 8),
-                        Flexible(child: Text(group.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: 0.5))),
-                        const Icon(Icons.arrow_drop_down, color: Colors.white),
-                      ]),
-                    ),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Flexible(child: Text(group.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle)),
+                      const SizedBox(width: 2),
+                      Opacity(opacity: .7, child: Transform.rotate(angle: 1.5708, child: const GsIcon('chevron', size: 16, color: Colors.white))),
+                    ]),
                   ),
                 )
-              : Text(context.t('headerTitle'), style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: 0.5)),
+              : Text(context.t('headerTitle'), style: titleStyle),
         ),
         _HeaderButton(
           key: const ValueKey('bellBtn'),
           tooltip: context.t('notifications'),
           onTap: () => showBellPanel(context, ref),
-          child: Stack(clipBehavior: Clip.none, children: [
-            const Icon(Icons.notifications_none, color: Colors.white, size: 22),
+          child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+            const GsIcon('bell', size: 22, color: Colors.white),
             if (unread > 0)
               Positioned(
-                top: -8,
-                right: -8,
+                top: -9,
+                right: -9,
                 child: Container(
                   key: const ValueKey('bellBadge'),
                   constraints: const BoxConstraints(minWidth: 18),
                   height: 18,
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: const Color(0xFFDC2626), borderRadius: BorderRadius.circular(9), border: Border.all(color: k.bg, width: 2)),
-                  child: Text(unread > 9 ? '9+' : '$unread', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700, height: 1)),
+                  decoration: BoxDecoration(color: const Color(0xFFDC2626), borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white, width: 2)),
+                  child: Text(unread > 9 ? '9+' : '$unread', style: GsText.badge.copyWith(color: Colors.white, fontSize: 11, height: 1)),
                 ),
               )
             else if (dot)
-              Positioned(top: -3, right: -3, child: Container(key: const ValueKey('bellDot'), width: 10, height: 10, decoration: BoxDecoration(color: const Color(0xFFDC2626), shape: BoxShape.circle, border: Border.all(color: k.bg, width: 1.5)))),
+              Positioned(top: -5, right: -5, child: Container(key: const ValueKey('bellDot'), width: 10, height: 10, decoration: BoxDecoration(color: const Color(0xFFDC2626), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)))),
           ]),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: Gs.s2),
+        // css .me-btn: the avatar fills the whole button
         _HeaderButton(
           key: const ValueKey('meBtn'),
           tooltip: context.t('myProfile'),
           onTap: () => context.go('/profile'),
-          child: uid == null ? const Icon(Icons.person_outline, color: Colors.white) : RhAvatar(uid, size: 26),
+          fill: uid == null ? null : uidColor(uid),
+          child: uid == null ? const GsIcon('user', size: 20, color: Colors.white) : RhAvatarSquare(uid),
         ),
       ]),
     );
   }
 }
 
+/// css .bell-btn / .me-btn: 36 x 33, radius 8, rgba(255,255,255,.15) fill, 1px rgba(255,255,255,.25)
 class _HeaderButton extends StatelessWidget {
-  const _HeaderButton({super.key, required this.child, required this.onTap, required this.tooltip});
+  const _HeaderButton({super.key, required this.child, required this.onTap, required this.tooltip, this.fill});
   final Widget child;
   final VoidCallback onTap;
   final String tooltip;
+  final Color? fill;
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: tooltip,
-        child: Material(
-          color: Colors.white.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(10),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(10),
-            onTap: onTap,
-            child: Container(
-              width: 44,
-              height: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white.withValues(alpha: 0.25))),
-              child: child,
-            ),
+  Widget build(BuildContext context) => GsPressable(
+        onTap: onTap,
+        semanticLabel: tooltip,
+        child: Container(
+          width: 36,
+          height: 34,
+          alignment: Alignment.center,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: fill ?? Colors.white.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(Gs.rSm),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: Gs.bw),
           ),
+          child: child,
         ),
       );
 }
@@ -231,13 +243,7 @@ class _GroupBadge extends StatelessWidget {
   const _GroupBadge(this.name);
   final String name;
   @override
-  Widget build(BuildContext context) => Container(
-        width: 26,
-        height: 26,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: uidColor(name), borderRadius: BorderRadius.circular(8)),
-        child: Text(name.isEmpty ? '?' : String.fromCharCodes(name.runes.take(1)).toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
-      );
+  Widget build(BuildContext context) => GsAvatar(name: name, uid: name, size: 28);
 }
 
 /// js showGroupSwitcher: my groups (active ones can be picked), create a group, join with a link
@@ -257,9 +263,9 @@ Future<void> showGroupSwitcher(BuildContext context, WidgetRef ref) {
           ListTile(
             key: ValueKey('group-${g.id}'),
             leading: _GroupBadge(g.name),
-            title: Text(g.name, style: TextStyle(color: k.text, fontWeight: FontWeight.w700)),
+            title: Text(g.name, style: GsText.bodyMedium.copyWith(color: k.text, fontWeight: FontWeight.w700)),
             subtitle: Text('${ctx.t(g.isPublic ? 'groupPublic' : 'groupPrivate')} · ${ctx.t('role_${byGid[g.id]?.role.name ?? 'member'}')}', style: TextStyle(color: k.textMuted)),
-            trailing: g.id == cur ? Icon(Icons.check, color: k.accent) : null,
+            trailing: g.id == cur ? GsIcon('check', size: 20, color: k.accent) : null,
             onTap: () {
               ref.read(selectedGroupIdProvider.notifier).select(g.id);
               Navigator.of(ctx).pop();
@@ -267,7 +273,7 @@ Future<void> showGroupSwitcher(BuildContext context, WidgetRef ref) {
           ),
         const Divider(),
         ListTile(
-          leading: const Icon(Icons.add),
+          leading: const GsIcon('plus', size: 22),
           title: Text(ctx.t('createGroup')),
           onTap: () {
             Navigator.of(ctx).pop();
@@ -275,7 +281,7 @@ Future<void> showGroupSwitcher(BuildContext context, WidgetRef ref) {
           },
         ),
         ListTile(
-          leading: const Icon(Icons.link),
+          leading: const GsIcon('link', size: 22),
           title: Text(ctx.t('joinWithLink')),
           onTap: () {
             Navigator.of(ctx).pop();
@@ -283,7 +289,7 @@ Future<void> showGroupSwitcher(BuildContext context, WidgetRef ref) {
           },
         ),
         ListTile(
-          leading: const Icon(Icons.public),
+          leading: const GsIcon('globe', size: 22),
           title: Text(ctx.t('findGroup')),
           onTap: () {
             Navigator.of(ctx).pop();

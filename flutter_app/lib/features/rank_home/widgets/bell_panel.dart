@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
 import '../logic/notifications.dart';
 import '../state/providers.dart';
@@ -76,7 +77,7 @@ class _BellPanelState extends ConsumerState<BellPanel> {
           ),
           _PushRow(
             key: const ValueKey('bellPushLog'),
-            leading: Icon(rhIcon('bell'), size: 16, color: k.textSecondary),
+            leading: GsIcon('bell', size: 16, color: k.textSecondary),
             text: context.t('pbLogLink'),
             dot: unseenLog,
             onTap: () {
@@ -170,7 +171,7 @@ class _NotifTile extends StatelessWidget {
           decoration: BoxDecoration(border: Border(left: BorderSide(color: c, width: 3))),
           padding: const EdgeInsets.fromLTRB(10, 8, 0, 8),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            CircleAvatar(radius: 16, backgroundColor: c.withValues(alpha: 0.2), child: Icon(rhIcon(ev.icon), size: 18, color: c)),
+            CircleAvatar(radius: 16, backgroundColor: c.withValues(alpha: 0.2), child: GsIcon(ev.icon, size: 18, color: c)),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -210,7 +211,7 @@ Future<void> showPushStateSheet(BuildContext context, WidgetRef ref) {
               Navigator.of(ctx).pop();
               showPushLogSheet(context, ref);
             },
-            icon: Icon(rhIcon('bell'), size: 16),
+            icon: GsIcon('bell', size: 16),
             label: Text(ctx.t('pbLogLink')),
           ),
         ]),

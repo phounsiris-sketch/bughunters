@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
 import '../actions.dart';
 import '../logic/home_logic.dart';
@@ -31,13 +32,13 @@ class GamesScreen extends ConsumerWidget {
       key: PageStorageKey('games-$filter'),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
-        Padding(padding: const EdgeInsets.only(bottom: 10), child: Row(children: [Icon(rhIcon('sessions'), color: k.text), const SizedBox(width: 8), Text(context.t('navGames'), style: TextStyle(color: k.text, fontSize: 22, fontWeight: FontWeight.w800))])),
+        Padding(padding: const EdgeInsets.only(bottom: 10), child: Row(children: [GsIcon('sessions', color: k.text), const SizedBox(width: 8), Text(context.t('navGames'), style: TextStyle(color: k.text, fontSize: 22, fontWeight: FontWeight.w800))])),
         SegChips<String>(value: filter, options: [for (final x in tabs) (x.$1, context.t(x.$2))], onChanged: (f) => ref.read(gamesFilterProvider.notifier).set(f)),
         const SizedBox(height: 10),
         Row(children: [
-          Expanded(child: OutlinedButton.icon(key: const ValueKey('allVotes'), onPressed: () => context.go('/polls'), icon: Icon(rhIcon('vote'), size: 16), label: Text(context.t('gamesAllVotes'), maxLines: 1, overflow: TextOverflow.ellipsis))),
+          Expanded(child: OutlinedButton.icon(key: const ValueKey('allVotes'), onPressed: () => context.go('/polls'), icon: GsIcon('vote', size: 16), label: Text(context.t('gamesAllVotes'), maxLines: 1, overflow: TextOverflow.ellipsis))),
           const SizedBox(width: 8),
-          Expanded(child: OutlinedButton.icon(key: const ValueKey('allSessions'), onPressed: () => context.go('/sessions'), icon: Icon(rhIcon('sessions'), size: 16), label: Text(context.t('gamesAllSessions'), maxLines: 1, overflow: TextOverflow.ellipsis))),
+          Expanded(child: OutlinedButton.icon(key: const ValueKey('allSessions'), onPressed: () => context.go('/sessions'), icon: GsIcon('sessions', size: 16), label: Text(context.t('gamesAllSessions'), maxLines: 1, overflow: TextOverflow.ellipsis))),
         ]),
         const SizedBox(height: 12),
         if (shown.isEmpty)

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
 import '../logic/matches_all.dart';
 import '../logic/stats_core.dart';
@@ -177,7 +178,7 @@ class _DayTile extends ConsumerWidget {
               for (final so in day.sessions)
                 _Block(
                   title: Row(children: [
-                    Icon(rhIcon('court'), size: 13, color: k.textMuted),
+                    GsIcon('court', size: 13, color: k.textMuted),
                     const SizedBox(width: 4),
                     Flexible(child: Text('${so.s.courtName}${maTimeRange(so.s.time, so.s.duration).isNotEmpty ? ' · ${maTimeRange(so.s.time, so.s.duration)}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: k.textSecondary, fontWeight: FontWeight.w700, fontSize: 13))),
                     if (so.tour) Padding(padding: const EdgeInsets.only(left: 6), child: Pill(context.t('tourBadge'), color: k.cRemind)),

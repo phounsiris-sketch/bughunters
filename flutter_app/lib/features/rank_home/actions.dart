@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/core.dart';
+import '../../core/ui/ui.dart';
 import 'logic/poll_util.dart';
 import 'state/providers.dart';
 import 'widgets/rh_widgets.dart';
@@ -44,60 +45,46 @@ Future<void> showCreateSheet(BuildContext context, WidgetRef ref) {
     full: false,
     builder: (ctx) {
       final k = AppTokens.of(ctx);
-      Widget big(IconData ic, String label, String sub, Color c, VoidCallback go) => Expanded(
-            child: Material(
-              color: k.card,
-              borderRadius: BorderRadius.circular(16),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  go();
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: k.border)),
-                  child: Column(children: [
-                    CircleAvatar(backgroundColor: c.withValues(alpha: 0.18), child: Icon(ic, color: c)),
-                    const SizedBox(height: 8),
-                    Text(label, style: TextStyle(color: k.text, fontWeight: FontWeight.w700)),
-                    Text(sub, textAlign: TextAlign.center, style: TextStyle(color: k.textMuted, fontSize: 12)),
-                  ]),
-                ),
-              ),
+      Widget big(String ic, String label, String sub, Color c, VoidCallback go) => Expanded(
+            child: GsCard(
+              margin: EdgeInsets.zero,
+              onTap: () {
+                Navigator.of(ctx).pop();
+                go();
+              },
+              child: Column(children: [
+                Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: c.withValues(alpha: 0.18)), child: GsIcon(ic, size: 26, color: c)),
+                const SizedBox(height: Gs.s2),
+                Text(label, style: GsText.bodyMedium.copyWith(color: k.text, fontWeight: FontWeight.w700)),
+                Text(sub, textAlign: TextAlign.center, style: GsText.small.copyWith(color: k.textMuted)),
+              ]),
             ),
           );
-      Widget row(IconData ic, String label, Color c, VoidCallback go) => Expanded(
-            child: Material(
-              color: k.card,
-              borderRadius: BorderRadius.circular(14),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  go();
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: k.border)),
-                  child: Row(children: [Icon(ic, color: c), const SizedBox(width: 8), Expanded(child: Text(label, style: TextStyle(color: k.text, fontWeight: FontWeight.w600)))]),
-                ),
-              ),
+      Widget row(String ic, String label, Color c, VoidCallback go) => Expanded(
+            child: GsCard(
+              margin: EdgeInsets.zero,
+              radius: Gs.rMenu,
+              padding: const EdgeInsets.all(Gs.s3),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                go();
+              },
+              child: Row(children: [GsIcon(ic, size: 24, color: c), const SizedBox(width: Gs.s2), Expanded(child: Text(label, style: GsText.bodyMedium.copyWith(color: k.text, fontWeight: FontWeight.w600)))]),
             ),
           );
       return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+        padding: const EdgeInsets.fromLTRB(18, 4, 18, 20),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
-            big(rhIcon('vote'), ctx.t('homeVote'), ctx.t('csVoteSub'), k.blue, () => context.push('/poll-create')),
+            big('vote', ctx.t('homeVote'), ctx.t('csVoteSub'), k.blue, () => context.push('/poll-create')),
             const SizedBox(width: 10),
-            big(rhIcon('court'), ctx.t('homeShortPlay'), ctx.t('csGameSub'), k.primary, () => context.push('/session-create')),
+            big('shuttle', ctx.t('homeShortPlay'), ctx.t('csGameSub'), k.primary, () => context.push('/session-create')),
           ]),
           const SizedBox(height: 10),
           Row(children: [
-            row(Icons.add, ctx.t('homeAddScore'), k.orange, () => homeAddScore(context, ref)),
+            row('plus', ctx.t('homeAddScore'), k.orange, () => homeAddScore(context, ref)),
             const SizedBox(width: 10),
-            row(rhIcon('scoreboard'), ctx.t('lsTitle'), k.accent, () => openLiveScore(context, ref)),
+            row('scoreboard', ctx.t('lsTitle'), k.accent, () => openLiveScore(context, ref)),
           ]),
         ]),
       );

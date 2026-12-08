@@ -34,7 +34,7 @@ MatchDoc match(String id, String date, List<String> a, List<String> b, bool aWin
     });
 
 class Seed {
-  const Seed({this.matches = const [], this.sessions = const [], this.polls = const [], this.users = const {}, this.members = const [], this.boards = const [], this.invites = const [], this.role = 'member', this.perms = const {}, this.groupsOn = true, this.pushState = 'on', this.prefs = const {}});
+  const Seed({this.matches = const [], this.sessions = const [], this.polls = const [], this.users = const {}, this.members = const [], this.boards = const [], this.invites = const [], this.role = 'member', this.perms = const {}, this.groupsOn = true, this.pushState = 'on', this.prefs = const {}, this.now, this.groupName = 'Test Group'});
   final List<MatchDoc> matches;
   final List<SessionDoc> sessions;
   final List<PollDoc> polls;
@@ -47,6 +47,8 @@ class Seed {
   final bool groupsOn;
   final String pushState;
   final Map<String, Object> prefs;
+  final int? now;
+  final String groupName;
 }
 
 /// Everything the screens read, as overrides: no Firebase.
@@ -55,7 +57,7 @@ Future<List<dynamic>> seedOverrides(Seed s) async {
   final prefs = await SharedPreferences.getInstance();
   final users = [for (final e in s.users.entries) UserDoc.fromMap(e.key, {'displayName': e.value})];
   final member = MemberDoc.fromMap('g_me', {'gid': 'g', 'uid': 'me', 'status': 'active', 'role': s.role, 'perms': s.perms});
-  final group = GroupDoc.fromMap('g', {'name': 'Test Group', 'maxPoints': 30});
+  final group = GroupDoc.fromMap('g', {'name': s.groupName, 'maxPoints': 30});
   return [
     sharedPrefsProvider.overrideWithValue(prefs),
     currentUidProvider.overrideWithValue('me'),
@@ -65,7 +67,7 @@ Future<List<dynamic>> seedOverrides(Seed s) async {
     myMembershipsProvider.overrideWith((ref) => Stream.value([member])),
     myGroupsProvider.overrideWith((ref) async => [group]),
     groupsOnProvider.overrideWithValue(s.groupsOn),
-    nowFnProvider.overrideWithValue(() => testNow),
+    nowFnProvider.overrideWithValue(() => s.now ?? testNow),
     minuteTickProvider.overrideWith((ref) => const Stream<int>.empty()),
     usersProvider.overrideWith((ref) => Stream.value(users)),
     groupMatchesProvider('g').overrideWith((ref) => Stream.value(s.matches)),
@@ -81,9 +83,9 @@ Future<List<dynamic>> seedOverrides(Seed s) async {
 }
 
 /// Pumps [home] at `/home` inside a router with the P5 routes and the P5 shell
-Future<GoRouter> pumpApp(WidgetTester tester, Seed seed, {String initial = '/home', bool shell = true}) async {
-  tester.view.physicalSize = const Size(480, 1800);
-  tester.view.devicePixelRatio = 1;
+Future<GoRouter> pumpApp(WidgetTester tester, Seed seed, {String initial = '/home', bool shell = true, ThemeData? theme, Size size = const Size(480, 1800), double dpr = 1}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = dpr;
   addTearDown(tester.view.reset);
   final i18n = testI18n();
   final overrides = await seedOverrides(seed);
@@ -96,7 +98,7 @@ Future<GoRouter> pumpApp(WidgetTester tester, Seed seed, {String initial = '/hom
     ),
     for (final s in routeSpecs.where((s) => !s.shell)) r(s.name, s.path),
   ]);
-  await tester.pumpWidget(ProviderScope(overrides: overrides.cast(), child: I18nScope(i18n: i18n, child: MaterialApp.router(routerConfig: router))));
+  await tester.pumpWidget(ProviderScope(overrides: overrides.cast(), child: I18nScope(i18n: i18n, child: MaterialApp.router(debugShowCheckedModeBanner: false, theme: theme, routerConfig: router))));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
   return router;
