@@ -11,7 +11,11 @@ library;
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:godsmash/core/constants.dart' show tourMaxN, tourMaxScore, tourMinN, tourWo;
 import 'package:godsmash/core/models/field_utils.dart' show flexMillis;
+
+/// Same values as js/tournament.js: 4 to 20 players, scores 0 to 30, a walkover is written 21-0 and flagged `wo`
+export 'package:godsmash/core/constants.dart' show tourMaxN, tourMaxScore, tourMinN, tourWo;
 
 typedef J = Map<String, dynamic>;
 typedef Rnd = double Function();
@@ -26,12 +30,6 @@ const Map<int, List<List<List<int>>>> tourBase = {
     [[3, 7], [4, 1]], [[0, 6], [2, 5]], [[6, 3], [4, 5]], [[2, 1], [0, 7]], [[7, 6], [5, 1]], [[0, 2], [4, 3]]
   ],
 };
-const int tourMaxScore = 30;
-
-/// A walkover is written 21-0 and flagged `wo` (never counted in stats)
-const int tourWoScore = 21;
-const int tourMinN = 4;
-const int tourMaxN = 20;
 
 /// Minutes per game in the estimate (the one place to change it)
 const int tourMinPerGame = 15;
@@ -1080,11 +1078,11 @@ void tourResolve(J t, [NameOf? nameOf]) {
         changed = true;
       } else if (na) {
         g['sa'] = 0;
-        g['sb'] = tourWoScore;
+        g['sb'] = tourWo;
         g['wo'] = true;
         changed = true;
       } else if (nb) {
-        g['sa'] = tourWoScore;
+        g['sa'] = tourWo;
         g['sb'] = 0;
         g['wo'] = true;
         changed = true;
@@ -1262,8 +1260,8 @@ void _setSub(J g, int from, int to, String why, String note) {
 
 void _hurtWO(J g, int i) {
   final on = tourOn(g), inA = on.a.contains(i);
-  g['sa'] = inA ? 0 : tourWoScore;
-  g['sb'] = inA ? tourWoScore : 0;
+  g['sa'] = inA ? 0 : tourWo;
+  g['sb'] = inA ? tourWo : 0;
   g['wo'] = true;
   g['woHurt'] = i;
 }

@@ -270,7 +270,7 @@ void main() {
       final t = drawn(8, 7);
       final s1 = _po(t)[0], out = s1['pa'] as int;
       expect(tourMarkOut(t, out, 'injury', 'knee'), isTrue);
-      expect([s1['wo'], s1['sb'], s1['sa']], [true, tourWoScore, 0]);
+      expect([s1['wo'], s1['sb'], s1['sa']], [true, tourWo, 0]);
       expect([(t['out'] as List)[0]['why'], (t['out'] as List)[0]['note']], ['injury', 'knee']);
       expect(tourMarkOut(t, out, 'injury'), isFalse);
       expect(_po(t).length, 2);

@@ -17,6 +17,7 @@ dependencies:
   # P0 core: router and local preferences (lower bound only: the newest release that fits the SDK is taken)
   go_router: ">=14.0.0"
   shared_preferences: ">=2.2.0"
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:
