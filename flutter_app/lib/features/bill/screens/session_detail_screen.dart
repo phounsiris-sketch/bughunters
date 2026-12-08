@@ -3,6 +3,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../_contracts.dart';
@@ -40,11 +42,11 @@ class _State extends ConsumerState<SessionDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(sessionDocProvider(widget.id));
+    // the header bar and the bottom bar are drawn by the app shell
     return Scaffold(
-      appBar: AppBar(title: async.value == null ? null : Text(fmtDate(async.value!.date))),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => StateMessage(icon: Icons.error_outline, text: billErrorText(e), action: OutlinedButton(onPressed: () => ref.invalidate(sessionDocProvider(widget.id)), child: Text(billText('fl_bill_retry')))),
+        error: (e, _) => StateMessage(icon: 'warning', text: billErrorText(e), action: GsButton(label: billText('fl_bill_retry'), kind: GsButtonKind.secondary, expand: false, onPressed: () => ref.invalidate(sessionDocProvider(widget.id)))),
         data: (s) {
           if (s == null) {
             if (!_gone) {
@@ -89,22 +91,20 @@ class _State extends ConsumerState<SessionDetailScreen> {
     final owe = myOweOn(s, me, roundTo: money.roundTo);
 
     return Stack(children: [
-      ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 110), children: [
+      ListView(padding: const EdgeInsets.fromLTRB(Gs.s4, Gs.s3, Gs.s4, 110), children: [
+        BillCrumb([(t('navGames'), () => context.go(Routes.gamesPath())), if (tab == 'games') (fmtDate(s.date), () => context.go('/sessions'))], tab == 'games' ? t('sessionTabGames') : fmtDate(s.date)),
         _Header(session: s),
-        BillCard(child: TrackerBar(step)),
+        BillCard(margin: const EdgeInsets.only(bottom: Gs.s3), child: TrackerBar(step)),
         if (_hasGames)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: SegRow<String>(
-              options: [('games', t('sessionTabGames')), ('bill', t('sessionTabBill'))],
-              value: tab,
-              onChanged: (v) => setState(() => tab = v),
-            ),
+          SessionTabs(
+            options: [('games', t('sessionTabGames'), 'scoreboard'), ('bill', t('sessionTabBill'), 'bill')],
+            value: tab,
+            onChanged: (v) => setState(() => tab = v),
           ),
         _DinnerPollCard(session: s),
         if (tab == 'games') ...[
           if (tourBuilder != null) tourBuilder(context, s.id),
-          gamesBuilder != null ? gamesBuilder(context, s.id) : StateMessage(icon: Icons.sports_tennis, text: billText('fl_bill_gamesSoon')),
+          gamesBuilder != null ? gamesBuilder(context, s.id) : StateMessage(icon: 'court', text: billText('fl_bill_gamesSoon')),
         ] else
           _billTab(context, s, actor),
       ]),
@@ -114,9 +114,9 @@ class _State extends ConsumerState<SessionDetailScreen> {
           right: 0,
           bottom: 0,
           child: Container(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-            decoration: BoxDecoration(color: k.surface, border: Border(top: BorderSide(color: k.border))),
-            child: SafeArea(top: false, child: FilledButton.icon(key: const ValueKey('payBar'), onPressed: () => context.push('/payments'), icon: const Icon(Icons.account_balance_wallet_outlined), label: Text('${t('homePay')} ${fmtShort(owe, money.symbol)}'))),
+            padding: const EdgeInsets.fromLTRB(Gs.s4, 10, Gs.s4, Gs.s4),
+            decoration: BoxDecoration(color: k.surface, border: Border(top: BorderSide(color: k.border, width: Gs.bw))),
+            child: SafeArea(top: false, child: KeyedSubtree(key: const ValueKey('payBar'), child: GsButton(icon: 'wallet', label: '${t('homePay')} ${fmtShort(owe, money.symbol)}', onPressed: () => context.push('/payments')))),
           ),
         ),
     ]);
@@ -150,23 +150,30 @@ class _State extends ConsumerState<SessionDetailScreen> {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         BillCard(
           title: '${t('players')} (${s.players.length})',
-          icon: Icons.people_outline,
-          child: Wrap(spacing: 8, runSpacing: 8, children: [for (final u in s.players) PersonChip(u, onTap: () => context.push(Routes.userPath(u)))]),
+          icon: 'users',
+          child: Wrap(spacing: Gs.s2, runSpacing: Gs.s2, children: [for (final u in s.players) PersonChip(u, selected: false, onTap: () => context.push(Routes.userPath(u)))]),
         ),
-        if (s.status == 'cancelled') BillCard(child: Row(children: [const Icon(Icons.block, size: 16), const SizedBox(width: 8), Text(billText('fl_bill_sessionCancelled'), key: const ValueKey('cancelledBanner'))])),
+        if (s.status == 'cancelled') BillCard(child: Row(children: [GsIcon('warning', size: 18, color: AppTokens.of(context).red), const SizedBox(width: Gs.s2), Text(billText('fl_bill_sessionCancelled'), key: const ValueKey('cancelledBanner'))])),
         if (isEditor)
-          Row(children: [
-            if (actor.canEditSessionDetails(s)) Expanded(child: OutlinedButton.icon(key: const ValueKey('editSessionBtn'), onPressed: () => showSessionDetailsSheet(context, s), icon: const Icon(Icons.edit_outlined, size: 16), label: Text(t('editSession')))),
-            if (actor.canEditSessionDetails(s) && actor.canEditBill(s)) const SizedBox(width: 12),
-            if (actor.canEditBill(s)) Expanded(child: FilledButton.icon(key: const ValueKey('enterBillBtn'), onPressed: () => _startEdit(s), icon: const Icon(Icons.receipt_long_outlined, size: 16), label: Text(t('enterBill')))),
-          ])
+          Container(
+            padding: const EdgeInsets.all(Gs.s3),
+            decoration: BoxDecoration(color: AppTokens.of(context).surface, border: Border(top: BorderSide(color: AppTokens.of(context).border, width: Gs.bw))),
+            child: Row(children: [
+              if (actor.canEditSessionDetails(s)) Expanded(child: KeyedSubtree(key: const ValueKey('editSessionBtn'), child: GsButton(icon: 'pen', kind: GsButtonKind.secondary, label: t('editSession'), onPressed: () => showSessionDetailsSheet(context, s)))),
+              if (actor.canEditSessionDetails(s) && actor.canEditBill(s)) const SizedBox(width: Gs.s3),
+              if (actor.canEditBill(s)) Expanded(child: KeyedSubtree(key: const ValueKey('enterBillBtn'), child: GsButton(icon: 'bill', label: t('enterBill'), onPressed: () => _startEdit(s)))),
+            ]),
+          )
         else
-          StateMessage(icon: Icons.receipt_long_outlined, text: t('waitingForBill')),
+          StateMessage(icon: 'bill', text: t('waitingForBill')),
         if (actor.canEditSessionDetails(s) && s.status != 'cancelled')
           Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: TextButton(
+            padding: const EdgeInsets.only(top: Gs.s3),
+            child: KeyedSubtree(
               key: const ValueKey('cancelSessionBtn'),
+              child: GsButton(
+              kind: GsButtonKind.danger,
+              label: billText('fl_bill_cancelSession'),
               onPressed: () async {
                 final ok = await showConfirmSheet(context, title: billText('fl_bill_cancelSessionAsk'), yes: billText('fl_bill_cancelSession'), danger: true);
                 if (!ok || !context.mounted) return;
@@ -177,8 +184,7 @@ class _State extends ConsumerState<SessionDetailScreen> {
                   if (context.mounted) billToast(context, billErrorText(e));
                 }
               },
-              child: Text(billText('fl_bill_cancelSession'), style: TextStyle(color: AppTokens.of(context).red)),
-            ),
+            )),
           ),
       ]);
     }
@@ -186,7 +192,8 @@ class _State extends ConsumerState<SessionDetailScreen> {
   }
 }
 
-/// Date, where, who made it, courts booked (js _renderSessionHeader)
+/// Date, where, who made it, courts booked (js _renderSessionHeader): centred 18/700 date, a muted line with the round
+/// map-pin button, "Created by" line (css `.sess-where`, `.loc-ic`)
 class _Header extends ConsumerWidget {
   const _Header({required this.session});
   final SessionDoc session;
@@ -198,22 +205,33 @@ class _Header extends ConsumerWidget {
     final users = ref.watch(usersByIdProvider);
     final made = s.createdAtMs;
     final nos = s.courtNos.map((n) => '$n').toList();
+    final where = '${s.time}${s.duration > 0 ? ' · ${fmtHours(s.duration)}' : ''} · ${s.courtName}${s.courtLocation.isNotEmpty ? ' (${s.courtLocation})' : ''}';
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: Gs.s4),
       child: Column(children: [
-        Text(fmtDate(s.date), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: k.text)),
-        const SizedBox(height: 2),
-        Text(
-          '${s.time}${s.duration > 0 ? ' • ${fmtHours(s.duration)}' : ''} • ${s.courtName}${s.courtLocation.isNotEmpty ? ' (${s.courtLocation})' : ''}',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: k.textSecondary, fontSize: Gs.tSm),
-        ),
+        Text(fmtDate(s.date), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: k.text)),
+        const SizedBox(height: 6),
+        Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: Gs.s2, runSpacing: 4, children: [
+          Text(where, textAlign: TextAlign.center, style: TextStyle(color: k.textSecondary, fontSize: Gs.tMd - 1)),
+          if (s.courtName.isNotEmpty)
+            GsPressable(
+              onTap: () => launchUrl(Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': '${s.courtName} ${s.courtLocation}'.trim()}), mode: LaunchMode.externalApplication),
+              semanticLabel: t('court'),
+              child: Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: k.card, border: Border.all(color: k.border, width: Gs.bw)),
+                child: GsIcon('pin', size: 18, color: k.accent),
+              ),
+            ),
+        ]),
         if (s.createdBy.isNotEmpty || made != null)
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.only(top: 6),
             child: Text(
               t('createdByAt', {'name': s.createdBy.isNotEmpty ? plainUserName(users[s.createdBy]) : '?', 'when': made == null ? '' : _when(made)}),
-              style: TextStyle(color: k.textMuted, fontSize: Gs.tXs),
+              style: TextStyle(color: k.textMuted, fontSize: Gs.tSm),
             ),
           ),
         if (nos.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text('${t(nos.length > 1 ? 'courtsWord' : 'courtWord')} ${nos.join(', ')}', style: TextStyle(color: k.textSecondary, fontSize: Gs.tXs))),
@@ -248,7 +266,7 @@ class _DinnerPollCard extends ConsumerWidget {
     final k = AppTokens.of(context);
     return BillCard(
       title: t('dinnerAfterQ'),
-      icon: Icons.restaurant_outlined,
+      icon: 'dinner',
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (open)
           SegRow<bool?>(

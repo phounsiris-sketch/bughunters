@@ -368,6 +368,48 @@ class SegRow<T> extends StatelessWidget {
   Widget build(BuildContext context) => GsSegmented<T>(options: {for (final o in options) o.$1: o.$2}, value: value, onChanged: onChanged);
 }
 
+/// css `.session-tabs`: two equal 44 px tabs in a r14 surface track, active = solid primary, glyph + 14/700 label
+class SessionTabs<T> extends StatelessWidget {
+  const SessionTabs({super.key, required this.options, required this.value, required this.onChanged});
+
+  /// (value, label, icon)
+  final List<(T, String, String)> options;
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(Gs.rMenu), border: Border.all(color: k.border, width: Gs.bw)),
+      child: Row(children: [
+        for (final o in options) ...[
+          if (o != options.first) const SizedBox(width: 4),
+          Expanded(
+            child: GsPressable(
+              onTap: () => onChanged(o.$1),
+              semanticLabel: o.$2,
+              child: AnimatedContainer(
+                duration: Gs.dur,
+                constraints: const BoxConstraints(minHeight: 44),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: o.$1 == value ? k.primary : Colors.transparent, borderRadius: BorderRadius.circular(Gs.rInput)),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  GsIcon(o.$3, size: 18, color: o.$1 == value ? Colors.white : k.textSecondary),
+                  const SizedBox(width: 6),
+                  Text(o.$2, style: TextStyle(fontSize: Gs.tMd - 2, fontWeight: FontWeight.w700, color: o.$1 == value ? Colors.white : k.textSecondary)),
+                ]),
+              ),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
 /// css `.view-btn` pair (Last 30 days / History): pill-ish buttons with a glyph, active = solid primary
 class ViewSwitch<T> extends StatelessWidget {
   const ViewSwitch({super.key, required this.options, required this.value, required this.onChanged});
