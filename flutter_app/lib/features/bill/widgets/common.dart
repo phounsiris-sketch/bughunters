@@ -338,26 +338,17 @@ class BillSection extends StatelessWidget {
       );
 }
 
-/// The small rounded icon plate beside a card title (web `.ico-bx`): brand-tinted square, white glyph
+/// The small icon plate beside a card title (web `.ico-bx`): the core icon-style plate; [size] is the plate size
 class IconPlate extends StatelessWidget {
   const IconPlate(this.name, {super.key, this.size = 32, this.color});
   final String name;
   final double size;
 
-  /// null = the brand teal; else a gradient of this colour (calendar green, clock red ...)
+  /// kept for old call sites (the plate colour now comes from the icon style and the icon's meaning)
   final Color? color;
 
   @override
-  Widget build(BuildContext context) {
-    final k = AppTokens.of(context);
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: color == null ? [k.primaryLight, k.primary] : [Color.lerp(color, Colors.white, .22)!, color!]), borderRadius: BorderRadius.circular(size * .3)),
-      child: GsIcon(name, size: size * .56, color: Colors.white),
-    );
-  }
+  Widget build(BuildContext context) => GsIcon.auto(name, size: (size / 1.7).roundToDouble(), color: color);
 }
 
 /// css `.form-label` above a field (13/600 --text-secondary, margin-bottom 6)

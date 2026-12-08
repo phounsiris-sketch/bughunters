@@ -353,7 +353,7 @@ class _Rules extends StatelessWidget {
         row(const LsPlate('medal', color: kLsGold), t('lsRule1', {'n': lsStartPoints})),
         row(LsPlate('check', color: tk.okText(Theme.of(context).brightness)), t('lsRule2')),
         row(const LsPlate('crown', color: kLsGold), t('lsRule3', {'cap': cap})),
-        row(GsIcon('shuttle', size: 16, color: tk.accent), t('lsRule4')),
+        row(GsIcon.auto('shuttle', size: 16), t('lsRule4')),
       ]),
     );
   }

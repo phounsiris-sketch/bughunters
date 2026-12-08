@@ -23,7 +23,7 @@ class GsEmpty extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Gs.s4, vertical: 40),
       child: Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Opacity(opacity: Gs.opEmptyIcon, child: GsIcon(icon, size: 48, color: t.textMuted)),
+          Opacity(opacity: Gs.opEmptyIcon, child: GsIcon.auto(icon, size: 30, color: t.textMuted)),
           const SizedBox(height: Gs.s3),
           Text(title, textAlign: TextAlign.center, style: GsText.emptyTitle.copyWith(color: t.text)),
           if (text != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(text!, textAlign: TextAlign.center, style: GsText.emptyText.copyWith(color: t.textMuted))),

@@ -29,7 +29,7 @@ class PushSettingsTile extends ConsumerWidget {
           height: 40,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: tk.chipBg, borderRadius: BorderRadius.circular(Gs.rMd)),
-          child: GsIcon('bell', size: 22, color: tk.accent),
+          child: GsIcon.auto('bell', size: 22),
         ),
         title: t('pushTitle'),
         subtitle: t(on ? 'pushOn' : 'pushHintShort'),

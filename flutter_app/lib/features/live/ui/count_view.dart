@@ -87,12 +87,12 @@ class CountView extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
             child: first
                 ? Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-                    GsIcon(icon, size: 32, color: Colors.white),
+                    GsIcon.auto(icon, size: 32, color: Colors.white),
                     const SizedBox(width: 8),
                     Text(label, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
                   ])
                 : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    GsIcon(icon, size: 32, color: Colors.white),
+                    GsIcon.auto(icon, size: 32, color: Colors.white),
                     const SizedBox(height: 8),
                     Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
                   ]),
@@ -610,17 +610,8 @@ class _OverPanelState extends State<_OverPanel> {
 
   /// css `.ls-over-title`: gold medal tile + title 18/700
   Widget _title(AppTokens tk, bool draw, String title, {double size = 28}) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Container(
-          width: 48,
-          height: 48,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFCD34D), kLsGold]),
-            boxShadow: const [BoxShadow(color: Color(0xFFB45309), offset: Offset(0, 3))],
-          ),
-          child: GsIcon(draw ? 'medal' : 'medal', size: size, color: Colors.white),
-        ),
+        // css `.ls-over-ico`: the gold medal plate of the icon style
+        GsIcon.auto('medal', size: 28, tone: 6),
         const SizedBox(width: 14),
         Flexible(child: Text(title, style: TextStyle(color: tk.text, fontSize: 18, fontWeight: FontWeight.w700))),
       ]);

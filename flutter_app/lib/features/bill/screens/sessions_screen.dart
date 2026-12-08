@@ -161,7 +161,7 @@ class _PayBanner extends StatelessWidget {
         ),
         child: Row(
           children: [
-            GsIcon('wallet', color: k.orange, size: 26),
+            GsIcon.auto('wallet', size: 22),
             const SizedBox(width: Gs.s3),
             Expanded(
               child: Column(

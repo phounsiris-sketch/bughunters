@@ -180,7 +180,7 @@ class _State extends ConsumerState<DashboardScreen> {
     );
     if (activityUser.isNotEmpty) return [filter, const SizedBox(height: 12), _PlayerActivityView(uid: activityUser, sessions: sessions, polls: polls, period: period, now: now, symbol: money.symbol, roundTo: money.roundTo)];
     final r = computeActivity(sessions, polls, [for (final u in roster) u.id]);
-    Widget total(String ic, int n, String label) => Expanded(child: BillCard(margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 0), child: Column(children: [GsIcon(ic, size: 22, color: k.accent), const SizedBox(height: 4), Text('$n', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: k.text)), Text(label, style: TextStyle(fontSize: Gs.tSm, color: k.textMuted))])));
+    Widget total(String ic, int n, String label) => Expanded(child: BillCard(margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 0), child: Column(children: [GsIcon.auto(ic, size: 22), const SizedBox(height: 4), Text('$n', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: k.text)), Text(label, style: TextStyle(fontSize: Gs.tSm, color: k.textMuted))])));
     Widget bar(String label, int n, int tot, Color c) => Row(children: [
           SizedBox(width: 90, child: Text(label, style: TextStyle(fontSize: Gs.tXs, color: k.textSecondary))),
           Expanded(child: BillBar(tot == 0 ? 0 : n / tot, height: 6, color: c)),
@@ -278,7 +278,7 @@ class PayBox extends StatelessWidget {
             padding: const EdgeInsets.all(Gs.s4),
             decoration: BoxDecoration(gradient: k.payBannerBg, borderRadius: BorderRadius.circular(Gs.rLg), border: Border.all(color: isOwe ? k.orange : k.border, width: Gs.bw)),
             child: Row(children: [
-              GsBadge(count: count, child: GsIcon(isOwe ? 'wallet' : 'users', size: 28, color: isOwe ? k.orange : k.accent)),
+              GsBadge(count: count, child: GsIcon.auto(isOwe ? 'wallet' : 'users', size: 24)),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

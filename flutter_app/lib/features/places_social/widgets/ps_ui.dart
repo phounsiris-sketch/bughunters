@@ -41,7 +41,7 @@ class PsTitle extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 34),
       margin: const EdgeInsets.fromLTRB(2, 2, 2, 14),
       child: Row(children: [
-        if (icon != null) ...[GsIcon(icon!, size: 26, color: tk.accent), const SizedBox(width: Gs.s2)],
+        if (icon != null) ...[GsMenuIcon(icon!, visual: GsMenuIcon.titleVisual, color: tk.accent), const SizedBox(width: Gs.s2)],
         Expanded(child: Text(text, style: const TextStyle(fontSize: Gs.tLg, fontWeight: FontWeight.w700).copyWith(color: tk.text))),
       ]),
     );
@@ -286,16 +286,7 @@ class PsCardTitle extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: Gs.s3),
       child: Row(children: [
         if (icon != null) ...[
-          Container(
-            width: 24,
-            height: 24,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(7),
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [tk.accent, tk.primary]),
-            ),
-            child: GsIcon(icon!, size: 14, color: Colors.white),
-          ),
+          GsIcon.auto(icon!, size: 14),
           const SizedBox(width: 10),
         ],
         Expanded(child: Text(hasLao(text) ? text : text.toUpperCase(), style: (hasLao(text) ? GsText.lao(GsText.cardTitle) : GsText.cardTitle).copyWith(color: tk.accentText(Theme.of(context).brightness)))),

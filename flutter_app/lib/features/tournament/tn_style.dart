@@ -32,22 +32,12 @@ String tnFmtDate(String? iso) => gsFmtDate(iso);
 
 
 
-/// The yellow rounded tile with a trophy (the web's 3D trophy object)
+/// The yellow tile with a trophy (the web's gold plate of the icon style); [size] is the plate size
 class TnTrophyTile extends StatelessWidget {
   const TnTrophyTile({super.key, this.size = 34});
   final double size;
   @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFCD34D), Color(0xFFF59E0B)]),
-          borderRadius: BorderRadius.circular(size * 0.3),
-          boxShadow: const [BoxShadow(color: Color(0x33B45309), offset: Offset(0, 1), blurRadius: 2)],
-        ),
-        child: GsIcon('trophy', size: size * 0.62, color: Colors.white),
-      );
+  Widget build(BuildContext context) => GsIcon.auto('trophy', size: (size / 1.7).roundToDouble(), tone: 6);
 }
 
 /// css `.tn-close` / `.tn-info`: 40 x 40, r12, 1px border, card fill

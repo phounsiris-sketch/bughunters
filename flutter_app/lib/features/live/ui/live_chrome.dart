@@ -205,24 +205,14 @@ class _DashPainter extends CustomPainter {
   bool shouldRepaint(_DashPainter old) => old.color != color || old.radius != radius || old.width != width;
 }
 
-/// Small rounded colour tile with a white glyph: the flat stand-in of the web 3D icon plates (`.ico-bx`) until core has the packs
+/// Small plate with a glyph (css `.ico-bx`): the core icon-style plate; [size] is the plate size, [color] is kept for old call sites
 class LsPlate extends StatelessWidget {
-  const LsPlate(this.icon, {super.key, required this.color, this.size = 28});
+  const LsPlate(this.icon, {super.key, this.color, this.size = 28});
   final String icon;
-  final Color color;
+  final Color? color;
   final double size;
   @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(size * .3),
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(color, Colors.white, .25)!, color]),
-          boxShadow: [BoxShadow(color: Color.lerp(color, Colors.black, .35)!, offset: const Offset(0, 2))],
-        ),
-        child: GsIcon(icon, size: size * .58, color: Colors.white),
-      );
+  Widget build(BuildContext context) => GsIcon.auto(icon, size: (size / 1.7).roundToDouble());
 }
 
 /// css `.seg.ls-seg-sm`: the core GsSegmented in its small size; items are (value, label, tooltip)

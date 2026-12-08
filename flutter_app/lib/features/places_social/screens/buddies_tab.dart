@@ -209,7 +209,7 @@ class _BuddySetupState extends ConsumerState<_BuddySetup> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: tk.orange.withValues(alpha: .14), borderRadius: BorderRadius.circular(Gs.rMd)),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              GsIcon('lock', size: 20, color: tk.orange),
+              GsIcon.auto('lock', size: 14, tone: 5),
               const SizedBox(width: 10),
               Expanded(child: Text(t(widget.age == null ? 'buddyNeedDob' : 'buddyAdultsOnly'), style: GsText.body.copyWith(color: tk.orange))),
             ]),
