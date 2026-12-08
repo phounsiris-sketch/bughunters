@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../engine/live_engine.dart';
 import '../logic/live_rules.dart';
 import '../services/board_data.dart';
@@ -126,27 +127,15 @@ LiveEngine createLiveEngine(WidgetRef ref, {void Function(LiveResult)? onFinish}
 
 // ------------------------------------------------------------------------------------------ small widgets
 
-/// TEMP until P0b PersonChip/Avatar: a coloured circle with the first letter (photo frames come with the shared Avatar)
+/// The shared avatar (core GsAvatar: same colour per person as the web colorFor)
 class LiveAvatar extends StatelessWidget {
   const LiveAvatar(this.name, {super.key, this.size = 26, this.uid = ''});
   final String name;
   final String uid;
   final double size;
 
-  static const _hues = [0xFF0D9488, 0xFF2563EB, 0xFFD97706, 0xFF7C3AED, 0xFFDB2777, 0xFF059669, 0xFFEA580C, 0xFF4F46E5];
-
   @override
-  Widget build(BuildContext context) {
-    final seed = (uid.isEmpty ? name : uid).codeUnits.fold<int>(0, (a, b) => (a * 31 + b) & 0xFFFFFF);
-    final letter = name.isEmpty ? '?' : String.fromCharCode(name.runes.first).toUpperCase();
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: Color(_hues[seed % _hues.length]), shape: BoxShape.circle),
-      child: Text(letter, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: size * 0.5)),
-    );
-  }
+  Widget build(BuildContext context) => GsAvatar(name: name, uid: uid.isEmpty ? name : uid, size: size);
 }
 
 /// avatar + name (the PersonChip rule: photo AND name)
@@ -161,7 +150,7 @@ class LivePerson extends StatelessWidget {
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         LiveAvatar(name, size: size, uid: uid),
         const SizedBox(width: 6),
-        Flexible(child: Text(name, overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontWeight: FontWeight.w600))),
+        Flexible(child: Text(name, overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w600))),
       ]);
 }
 

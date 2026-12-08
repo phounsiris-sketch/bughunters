@@ -1,0 +1,97 @@
+// UI parity goldens of the live package at 390 x 844 dpr 2 (light = mint, dark = navy), compared by eye with the web
+// screenshots of v288 (webref 10-live-*.png). Goldens are compared on macOS only (fonts rasterise per OS); elsewhere the
+// test only checks that everything renders. Update: flutter test --update-goldens test/features/live/live_ui_golden_test.dart
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:godsmash/core/core.dart';
+import 'package:godsmash/features/live/engine/live_engine.dart';
+import 'package:godsmash/features/live/ui/live_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'live_fakes.dart';
+
+Future<void> _loadFonts() async {
+  Future<void> load(String family, List<String> files) async {
+    final l = FontLoader(family);
+    for (final f in files) {
+      l.addFont(rootBundle.load('assets/fonts/$f'));
+    }
+    await l.load();
+  }
+
+  await load('Montserrat', ['Montserrat-Regular.ttf', 'Montserrat-Medium.ttf', 'Montserrat-SemiBold.ttf', 'Montserrat-Bold.ttf', 'Montserrat-ExtraBold.ttf']);
+  await load('Noto Sans Lao', ['NotoSansLao-Regular.ttf', 'NotoSansLao-Bold.ttf']);
+}
+
+const _webNames = {'a': 'Me', 'b': 'Ton', 'c': 'Al', 'd': 'Bo', 'e': 'John', 'f': 'Mike', 'me': 'Me'};
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    await _loadFonts();
+    installEnglish();
+  });
+
+  final themes = {'light': GsTheme.build(AppPalettes.mint, dark: false), 'dark': GsTheme.build(AppPalettes.navy, dark: true)};
+  final shots = <String, Future<void> Function(LiveEngine e)>{
+    'live_scoring': (e) async {
+      await e.startFromPair('s1', ['a', 'b'], ['c', 'd']);
+      for (var i = 0; i < 11; i++) {
+        e.tap('B', 1);
+      }
+      for (var i = 0; i < 14; i++) {
+        e.tap('A', 1);
+      }
+    },
+    'live_gameover': (e) async {
+      await e.startFromPair('s1', ['a', 'b'], ['c', 'd']);
+      for (var i = 0; i < 15; i++) {
+        e.tap('B', 1);
+      }
+      for (var i = 0; i < 21; i++) {
+        e.tap('A', 1);
+      }
+    },
+    'live_menu': (e) async {
+      await e.startFromPair('s1', ['a', 'b'], ['c', 'd']);
+      for (var i = 0; i < 3; i++) {
+        e.tap('B', 1);
+      }
+      for (var i = 0; i < 7; i++) {
+        e.tap('A', 1);
+      }
+      e.menu(true);
+    },
+  };
+
+  for (final mode in themes.keys) {
+    for (final s in shots.entries) {
+      testWidgets('golden ${s.key} $mode', (tester) async {
+        tester.view.devicePixelRatio = 2;
+        tester.view.physicalSize = const Size(780, 1688); // 390 x 844 css px like the web shots
+        addTearDown(tester.view.reset);
+        final (e, _, _, _) = await makeEngine(nameMap: _webNames);
+        addTearDown(e.dispose);
+        final prefs = await SharedPreferences.getInstance();
+        await s.value(e);
+        await tester.runAsync(() async {
+          await tester.pumpWidget(ProviderScope(
+            overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+            child: MaterialApp(debugShowCheckedModeBanner: false, theme: themes[mode], home: LiveScreen(sid: 's1', engine: e, keepAwake: false, autoOpen: false)),
+          ));
+          await Future<void>.delayed(const Duration(milliseconds: 300)); // flutter_svg parses off-frame
+        });
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        if (Platform.isMacOS) {
+          await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${s.key}_$mode.png'));
+        }
+      });
+    }
+  }
+}
