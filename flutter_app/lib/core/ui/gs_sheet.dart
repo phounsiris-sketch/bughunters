@@ -57,13 +57,15 @@ class GsSheet extends StatelessWidget {
               child: Text(big!, textAlign: TextAlign.center, style: GsText.sheetBig.copyWith(color: t.accentText(Theme.of(context).brightness))),
             ),
           if (body != null) Text(body!, textAlign: TextAlign.center, style: GsText.sheetBody.copyWith(color: t.textMuted)),
-          if (child != null) child!,
+          ?child,
           if (actions != null && actions!.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 18),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                for (var i = 0; i < actions!.length; i++) ...[if (i > 0) const SizedBox(width: Gs.formGap), Expanded(child: actions![i])],
-              ]),
+              child: IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  for (var i = 0; i < actions!.length; i++) ...[if (i > 0) const SizedBox(width: Gs.formGap), Expanded(child: actions![i])],
+                ]),
+              ),
             ),
         ]),
       ),

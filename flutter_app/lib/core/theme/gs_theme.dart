@@ -180,7 +180,7 @@ class GsTheme {
         shape: const StadiumBorder(),
         showCheckmark: false,
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        labelStyle: _s(GsText.chip, t.textSecondary),
+        labelStyle: _s(GsText.chip, WidgetStateColor.resolveWith((st) => st.contains(WidgetState.selected) ? Colors.white : t.textSecondary)),
         secondaryLabelStyle: _s(GsText.chip, Colors.white),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -242,6 +242,7 @@ class GsTheme {
         thumbColor: t.accent,
         overlayColor: t.primary.withValues(alpha: 0.16),
         trackHeight: 4,
+        thumbShape: const RoundSliderThumbShape(elevation: 0, pressedElevation: 0),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: t.accent, linearTrackColor: t.border, circularTrackColor: t.border),
       listTileTheme: ListTileThemeData(
