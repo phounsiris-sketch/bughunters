@@ -18,6 +18,7 @@ Future<LiveEngine> ready({Map<String, Object> prefs = const {}, String type = 'm
 }
 
 void main() {
+  setUpAll(installEnglish);
   group('start and count', () {
     test('open a fresh session: setup screen, teams empty, md', () async {
       final (e, _, _, _) = await makeEngine();
@@ -532,7 +533,7 @@ void main() {
       expect(e.mode, LiveMode.watch);
       expect(store.loadGame(), isNull);
       expect(e.lostSid, 's1');
-      expect(toasts.single, contains('lsTkLost'));
+      expect(toasts.single, contains('Zed'));
       expect(e.watch!['scorer']['dev'], 'newphone');
       // and a write attempt is not made any more
       final before = b.writes.length;
@@ -580,7 +581,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(e.watchWaiting, isFalse);
       expect(e.watch!['sa'], 0);
-      expect(toasts.single, contains('lsNextUp'));
+      expect(toasts.single, contains('Ann + Bob vs Cat + Dan'));
     });
 
     test('board removed while counting: the match has ended, watch closes', () async {

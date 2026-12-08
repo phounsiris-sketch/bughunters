@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
+import 'package:godsmash/core/i18n/i18n.dart';
 import 'package:godsmash/core/models/play_models.dart';
 import 'package:godsmash/features/live/_contracts.dart';
 import 'package:godsmash/features/live/engine/live_engine.dart';
@@ -125,3 +128,9 @@ void playGame(LiveEngine e, String side, {int other = 10}) {
 }
 
 int capOf() => capFromGroup(31);
+
+/// The real English strings (assets/i18n), so widget tests read real texts like "GAME POINT"
+void installEnglish() {
+  Map<String, String> read(String n) => (jsonDecode(File('assets/i18n/$n.json').readAsStringSync()) as Map<String, dynamic>).map((k, v) => MapEntry(k, '$v'));
+  I18n(en: {...read('en'), ...read('fl_en')}, la: const {}, lang: 'en').install();
+}
