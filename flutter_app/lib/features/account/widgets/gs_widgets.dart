@@ -192,16 +192,17 @@ class GsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tk = AppTokens.of(context);
+    final r = BorderRadius.circular(Gs.rLg);
+    // The colour sits on a Material (not a DecoratedBox) so ListTile / ExpansionTile ink shows inside the card
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: padding,
-      decoration: BoxDecoration(
+      decoration: BoxDecoration(borderRadius: r, boxShadow: tk.cardShadow),
+      child: Material(
         color: tk.card,
-        borderRadius: BorderRadius.circular(Gs.rLg),
-        border: Border.all(color: danger ? tk.red.withValues(alpha: .5) : tk.border),
-        boxShadow: tk.cardShadow,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: r, side: BorderSide(color: danger ? tk.red.withValues(alpha: .5) : tk.border)),
+        child: Padding(padding: padding, child: child),
       ),
-      child: child,
     );
   }
 }

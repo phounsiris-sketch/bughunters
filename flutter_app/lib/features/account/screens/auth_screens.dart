@@ -23,12 +23,15 @@ String authErrorText(Object e) {
 
 /// A button (or link) that counts down so people see why it is off (js _mailCountdown)
 class MailCooldownLink extends StatefulWidget {
-  const MailCooldownLink({super.key, required this.kind, required this.label, required this.onSend, required this.prefs, this.link = false});
+  const MailCooldownLink({super.key, required this.kind, required this.label, required this.onSend, required this.prefs, this.link = false, this.canSend});
   final String kind;
   final String label;
   final Future<void> Function() onSend;
   final AccountPrefs prefs;
   final bool link;
+
+  /// checked before the cooldown starts; return false (after showing why) to send nothing and not start it (js: the e-mail box is empty)
+  final bool Function()? canSend;
   @override
   State<MailCooldownLink> createState() => _MailCooldownLinkState();
 }
@@ -61,6 +64,7 @@ class _MailCooldownLinkState extends State<MailCooldownLink> {
       gsToast(context, t('mailWait', {'n': _left}));
       return;
     }
+    if (widget.canSend != null && !widget.canSend!()) return;
     await widget.prefs.markMail(widget.kind, DateTime.now()); // count from the press, so errors can not be spammed either
     _tick();
     await widget.onSend();
@@ -175,11 +179,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     }
   }
 
+  bool _emailGiven() {
+    if (_email.text.trim().isNotEmpty) return true;
+    gsToast(context, t('enterEmailFirst'));
+    return false;
+  }
+
   Future<void> _forgot() async {
-    if (_email.text.trim().isEmpty) {
-      gsToast(context, t('enterEmailFirst'));
-      return;
-    }
     try {
       await ref.read(authApiProvider).sendPasswordReset(_email.text.trim());
       if (mounted) gsToast(context, t('resetSent'));
@@ -231,6 +237,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             label: t('forgotPassword'),
             prefs: prefs,
             link: true,
+            canSend: _emailGiven,
             onSend: _forgot,
           ),
         ),
