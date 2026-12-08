@@ -361,6 +361,42 @@ Map<String, dynamic> settleFields(SessionDoc fresh, List<String> keys, bool valu
   return upd;
 }
 
+/// js _sesDetailsSave: the fields of the "Edit session" sheet. With [recomputeBill] (the bill was calculated and the editor may
+/// edit bills) the court cost follows the new court / time / duration and the discount and total are worked out again.
+Map<String, dynamic> detailsToData({
+  required SessionDoc s,
+  required String date,
+  required String time,
+  required double duration,
+  required CourtDoc court,
+  required double price,
+  required List<String> players,
+  bool recomputeBill = false,
+  int roundTo = 1000,
+}) {
+  final data = <String, dynamic>{
+    'date': date,
+    'time': time,
+    'duration': duration,
+    'courtId': court.id,
+    'courtName': court.name,
+    'courtLocation': court.location.isEmpty ? null : court.location,
+    'pricePerHour': price,
+    'players': [...players],
+  };
+  if (recomputeBill) {
+    final cc = courtCostFor(price, court.priceBands, time, duration);
+    data['courtCost'] = cc.cost;
+    data['courtParts'] = partsUseful(cc.parts, price) ? partsToMaps(cc.parts) : null;
+    final gross = cc.cost + s.shuttleTotal + s.otherTotal + (s.dinner == null ? 0.0 : asDouble(s.dinner!['totalBill']));
+    final disc = discountOf(s.discount, gross);
+    data['discountAmount'] = disc;
+    if (disc == 0 && s.discount != null) data['discount'] = null;
+    data['grandTotal'] = computeLedger({...s.toMap(), ...data}, roundTo: roundTo).totals.grand;
+  }
+  return data;
+}
+
 // ------------------------------------------------------------------ create (js submitNewSession, confirmPoll)
 
 List<Map<String, dynamic>> buildSessionDocs({
@@ -538,3 +574,12 @@ List<String> dinnerYes(SessionDoc s) => [for (final e in s.dinnerPoll.entries) i
 /// Poll plan label of a session / poll: "1 Oct 2026 18:00 · Court"
 String planLabel(String date, String time, String court) =>
     '${fmtDate(date)}${time.isNotEmpty ? ' $time' : ''}${court.isNotEmpty ? ' · $court' : ''}';
+
+/// js notify.js sessionStartMs: the start of a session in epoch ms (Bangkok wall clock), 0 without a date or time
+int sessionStartMs(String date, String time) {
+  if (date.isEmpty || time.isEmpty) return 0;
+  final d = date.split('-').map(int.tryParse).toList();
+  final tm = time.split(':').map(int.tryParse).toList();
+  if (d.length < 3 || d.any((x) => x == null) || d[0] == 0 || tm.isEmpty || tm[0] == null) return 0;
+  return DateTime.utc(d[0]!, d[1]!, d[2]!, tm[0]!, tm.length > 1 ? tm[1] ?? 0 : 0).millisecondsSinceEpoch - bkkMs;
+}

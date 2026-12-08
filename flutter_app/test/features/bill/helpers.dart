@@ -1,36 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:godsmash/core/core.dart';
 
-/// Words used by the tests (the real assets are not loaded in unit tests)
+/// The real English strings (assets/i18n), so tests read what the user reads
 void installTestI18n() {
-  I18n(en: {
-    'hShort': 'h',
-    'minShort': 'min',
-    'daysWord': 'days',
-    'answerJoin': 'Join',
-    'answerSkip': 'Skip',
-    'statusUpcoming': 'Upcoming',
-    'needsCosts': 'Needs costs',
-    'statusWaiting': '{n} waiting',
-    'settled': 'Settled',
-    'sessionsWord': 'Sessions',
-    'cdTournament': 'Tournament',
-    'cdMatches': '{n} games',
-    'cdHof': 'Hall of Fame record',
-    'cdPoll': 'its poll',
-    'cdAlso': 'Also removed:',
-    'cdUndo': 'Undo for 30 days.',
-    'cdTitle': 'Delete session?',
-    'delete': 'Delete',
-    'msgCosts': 'Costs',
-    'msgCocks': 'Cocks',
-    'msgOther': 'Other',
-    'msgDinner': 'Dinner',
-    'msgWhoPays': 'Who pays',
-    'msgNothingToPay': 'Nothing to pay',
-    'court': 'Court',
-    'total': 'Total',
-    'trashGamesLabel': '{name}: {n} games',
-  }, la: {}, lang: 'en').install();
+  Map<String, String> read(String f) => (jsonDecode(File('assets/i18n/$f').readAsStringSync()) as Map<String, dynamic>).map((k, v) => MapEntry(k, v.toString()));
+  I18n(en: {...read('en.json'), ...read('fl_en.json')}, la: {...read('la.json'), ...read('fl_la.json')}, lang: 'en').install();
 }
 
 SessionDoc ses(Map<String, dynamic> o, {String id = 's'}) => SessionDoc(id, {

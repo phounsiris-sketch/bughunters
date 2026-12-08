@@ -61,7 +61,7 @@ void main() {
       final st = sessionStatus(unpaid, '2026-12-01');
       expect(st.key, SesStatus.unpaid);
       expect(st.openCount, 3);
-      expect(st.label, '3 waiting');
+      expect(st.label, '3 unpaid');
       final done = ses({'courtCost': 200000, 'courtPayer': 'a', 'settled': {'b__a': true, 'c__a': true, 'd__a': true}});
       expect(sessionStatus(done, '2026-12-01').key, SesStatus.settled);
     });
@@ -230,10 +230,10 @@ void main() {
     test('the confirm says what goes with the session', () {
       final info = sessionDeleteInfo(ses({'courtName': 'One', 'tourney': {'v': 1}}), games: 3, hof: true, poll: true);
       expect(info.detail, '1 Oct 2026 · 17:00 · One · Tournament');
-      expect(info.body, contains('• 3 games'));
-      expect(info.body, contains('• Hall of Fame record'));
-      expect(info.body, contains('• its poll'));
-      expect(sessionDeleteInfo(ses({}), games: 0, hof: false, poll: false).body, 'Undo for 30 days.');
+      expect(info.body, contains('• 3 matches'));
+      expect(info.body, contains('• Hall of Fame entry'));
+      expect(info.body, contains('• The linked vote'));
+      expect(sessionDeleteInfo(ses({}), games: 0, hof: false, poll: false).body, 'You can undo for 30 days in Recently deleted.');
     });
   });
 
@@ -279,5 +279,36 @@ void main() {
     expect(d[0]['seriesId'], d[1]['seriesId']);
     expect(d[0]['calculated'], false);
     expect(d[0]['pollId'], isNull);
+  });
+
+  group('edit session sheet data (js _sesDetailsSave)', () {
+    final court = CourtDoc('c2', {'name': 'Two', 'location': 'Town', 'groupId': 'g', 'price': 150000});
+    test('details only', () {
+      final s = ses({'calculated': false});
+      final d = detailsToData(s: s, date: '2026-10-02', time: '18:00', duration: 1, court: court, price: 150000, players: ['a', 'b']);
+      expect(d.keys.toSet(), {'date', 'time', 'duration', 'courtId', 'courtName', 'courtLocation', 'pricePerHour', 'players'});
+      expect(d['courtLocation'], 'Town');
+    });
+    test('a calculated bill follows the new court cost, discount and total', () {
+      final s = ses({'courtCost': 200000, 'courtPayer': 'a', 'shuttleTotal': 50000, 'shuttlePayer': 'b', 'discount': {'type': 'percent', 'value': 10}, 'discountAmount': 25000});
+      final d = detailsToData(s: s, date: '2026-10-02', time: '18:00', duration: 1, court: court, price: 150000, players: ['a', 'b', 'c', 'd'], recomputeBill: true);
+      expect(d['courtCost'], 150000);
+      expect(d['discountAmount'], 20000, reason: '10% of 150000 + 50000');
+      expect(d['grandTotal'], 180000);
+      expect(d['courtParts'], isNull);
+    });
+    test('a discount that no longer applies is cleared', () {
+      final s = ses({'courtCost': 200000, 'courtPayer': 'a', 'discount': {'type': 'amount', 'value': 0}});
+      final d = detailsToData(s: s, date: 'd', time: 't', duration: 1, court: court, price: 150000, players: ['a'], recomputeBill: true);
+      expect(d['discount'], isNull);
+      expect(d['discountAmount'], 0);
+    });
+  });
+
+  test('sessionStartMs is Bangkok wall clock', () {
+    expect(sessionStartMs('2026-10-10', '18:00'), DateTime.utc(2026, 10, 10, 11).millisecondsSinceEpoch);
+    expect(sessionStartMs('', '18:00'), 0);
+    expect(sessionStartMs('2026-10-10', ''), 0);
+    expect(sessionStartMs('x', '18:00'), 0);
   });
 }
