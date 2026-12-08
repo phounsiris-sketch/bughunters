@@ -57,16 +57,14 @@ class _HallOfFameViewState extends ConsumerState<HallOfFameView> {
     final denied = stored.hasError;
     if (m.list.isEmpty) {
       // css `.hof-empty`: centred column, trophy tile, secondary text
-      return TnScope(
-        child: GsCard(
+      return GsCard(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 28),
           child: Column(children: [
             const TnTrophyTile(size: 48),
             const SizedBox(height: 10),
             Text(t('hofEmpty'), textAlign: TextAlign.center, style: TextStyle(color: k.textSecondary, fontSize: 16)),
           ]),
-        ),
-      );
+        );
     }
     final agg = hofAggregate(m.list);
     final isAdmin = ref.watch(currentMemberProvider)?.role.isAdmin ?? false;
@@ -121,8 +119,7 @@ class _HallOfFameViewState extends ConsumerState<HallOfFameView> {
       }
     }
 
-    return TnScope(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         TnSection(
           title: t('hofTeams'),
           margin: const EdgeInsets.only(bottom: Gs.s3),
@@ -181,8 +178,7 @@ class _HallOfFameViewState extends ConsumerState<HallOfFameView> {
           ], 8)),
         ),
         if (m.unsaved > 0 || denied) Center(child: Text(t('hofLocalNote'), textAlign: TextAlign.center, style: TextStyle(color: k.textMuted, fontSize: 12))),
-      ]),
-    );
+      ]);
   }
 
   /// css `.hof-t-s`: "2nd" in muted bold, then the pair

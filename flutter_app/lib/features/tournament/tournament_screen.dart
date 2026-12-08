@@ -130,11 +130,10 @@ class _TournamentScreenState extends ConsumerState<TournamentScreen> {
     final k = AppTokens.of(context);
     return Scaffold(
       backgroundColor: k.bg,
-      body: TnScope(
-          child: Column(children: [
+      body: Column(children: [
         ListenableBuilder(listenable: c, builder: (_, _) => _Top(c: c, onInfo: () => showTnInfo(context, c))),
         Expanded(child: ListenableBuilder(listenable: c, builder: (ctx, _) => _body(ctx, k))),
-      ])),
+      ]),
     );
   }
 

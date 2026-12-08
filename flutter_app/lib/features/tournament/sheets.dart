@@ -23,7 +23,7 @@ Future<bool> showTnAsk(BuildContext context, TnAsk a) async {
       final danger = a.kind == 'danger', warn = a.kind == 'warn';
       final tint = danger ? k.red : (warn ? k.orange : k.accent);
       final ink = danger ? k.dangerText(b) : (warn ? k.orange : k.accentText(b));
-      return TnScope(child: GsSheet(
+      return GsSheet(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Center(
             child: Container(
@@ -51,7 +51,7 @@ Future<bool> showTnAsk(BuildContext context, TnAsk a) async {
           const SizedBox(height: 8),
           _AskBtn(a.no, quiet: true, onTap: () => Navigator.pop(ctx, false)),
         ]),
-      ));
+      );
     },
   );
   return r == true;
@@ -92,7 +92,7 @@ Widget _sheetFrame(BuildContext ctx, String title, List<Widget> children) => GsS
       child: Padding(padding: const EdgeInsets.only(top: 10), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: tnGap(children, 10))),
     );
 
-Future<T?> _sheet<T>(BuildContext context, WidgetBuilder b) => showGsSheet<T>(context, builder: (ctx) => TnScope(child: b(ctx)));
+Future<T?> _sheet<T>(BuildContext context, WidgetBuilder b) => showGsSheet<T>(context, builder: (ctx) => b(ctx));
 
 // ------------------------------------------------------------------ rules (i)
 

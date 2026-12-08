@@ -46,7 +46,7 @@ class _TournamentPanelState extends ConsumerState<TournamentPanel> {
     if (st.act == 'draw') act = 'draw';
     if (st.act == 'play') act = 'play';
     // css `.tn-card`: a strip on the surface colour under the session card, rule above, 10 x 14 padding, 6 between the lines
-    return TnScope(child: Container(
+    return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(color: k.surface, border: Border(top: BorderSide(color: k.border, width: Gs.bw))),
@@ -85,6 +85,6 @@ class _TournamentPanelState extends ConsumerState<TournamentPanel> {
           ],
         ])),
       ], 6)),
-    ));
+    );
   }
 }

@@ -205,15 +205,6 @@ class _WinPainter extends CustomPainter {
   bool shouldRepaint(_WinPainter o) => false;
 }
 
-/// Montserrat's own line height (ascent 0.968 + descent 0.251). The app theme inherits Material's 1.4 body line height, the web uses
-/// CSS `normal`; this scope puts the web's value back for everything below it (screens, strip, sheets).
-class TnScope extends StatelessWidget {
-  const TnScope({super.key, required this.child});
-  final Widget child;
-  @override
-  Widget build(BuildContext context) => DefaultTextStyle.merge(style: const TextStyle(height: 1.219), child: child);
-}
-
 /// Round "i" (Solar info circle): drawn here because the core icon set has no info glyph
 class TnInfoIcon extends StatelessWidget {
   const TnInfoIcon({super.key, this.size = 22, required this.color});

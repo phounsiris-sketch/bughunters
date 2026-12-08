@@ -22,7 +22,7 @@ class GsTheme {
     return build(t, dark: !AppPalettes.lightIds.contains(id));
   }
 
-  static TextStyle _s(TextStyle s, Color c) => s.copyWith(color: c, fontFamily: Gs.fontFamily, fontFamilyFallback: Gs.fontFallback);
+  static TextStyle _s(TextStyle s, Color c) => s.copyWith(color: c, height: 1.219, fontFamily: Gs.fontFamily, fontFamilyFallback: Gs.fontFallback);
 
   static ThemeData build(AppTokens t, {required bool dark}) {
     final b = dark ? Brightness.dark : Brightness.light;

@@ -19,7 +19,6 @@ import '_contracts.dart';
 import 'controller.dart';
 import 'engine.dart' show J;
 import 'hof.dart';
-import 'tn_style.dart';
 import 'widgets.dart' show hofColor, hofMetal;
 
 class SharePalette {
@@ -361,7 +360,7 @@ Future<void> showRecordShare(BuildContext context, WidgetRef ref, {required J re
 }
 
 Future<void> showShareCardSheet(BuildContext context, {required ShareTournamentData data, String autoTheme = 'default'}) {
-  return showGsSheet<void>(context, builder: (ctx) => TnScope(child: _ShareSheet(data: data, autoTheme: autoTheme)));
+  return showGsSheet<void>(context, builder: (ctx) => _ShareSheet(data: data, autoTheme: autoTheme));
 }
 
 class _ShareSheet extends StatefulWidget {
