@@ -92,6 +92,10 @@ jobs:
         working-directory: flutter_app
         run: $RUNNER_TEMP/runlog.sh flutter pub get
 
+      - name: App icon (Android adaptive + iOS) from assets/icon
+        working-directory: flutter_app
+        run: $RUNNER_TEMP/runlog.sh dart run flutter_launcher_icons
+
       - name: Analyze
         working-directory: flutter_app
         run: $RUNNER_TEMP/runlog.sh flutter analyze
