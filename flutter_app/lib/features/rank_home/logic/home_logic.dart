@@ -153,19 +153,39 @@ List<GameItem> gamesShown(List<GameItem> all, String filter) {
   return filter == 'upcoming' ? up : (filter == 'past' ? past : [...up, ...past]);
 }
 
-/// js myPaymentSummary
+/// js myPaymentSummary: what I owe and what is owed to me, per person
+class PayGroup {
+  PayGroup(this.uid);
+  final String uid;
+  double total = 0;
+  int count = 0;
+}
+
 class PaySummary {
+  final Map<String, PayGroup> owe = {};
+  final Map<String, PayGroup> owed = {};
   double oweTotal = 0;
   double owedTotal = 0;
+
+  /// js _groupsSorted: biggest first
+  static List<PayGroup> sorted(Map<String, PayGroup> m) => stableSorted(m.values, (a, b) => signOf(b.total - a.total));
+  int get oweCount => owe.values.fold(0, (a, g) => a + g.count);
+  int get owedCount => owed.values.fold(0, (a, g) => a + g.count);
 }
 
 PaySummary myPaymentSummary(String me, List<SessionDoc> sessions, {int roundTo = 1000}) {
   final out = PaySummary();
   for (final s in sessions) {
     for (final tr in openTransfers(s.raw, roundTo: roundTo)) {
-      if (tr.from == me) {
+      final isOwe = tr.from == me;
+      if (!isOwe && tr.to != me) continue;
+      final other = isOwe ? tr.to : tr.from;
+      final g = (isOwe ? out.owe : out.owed).putIfAbsent(other, () => PayGroup(other));
+      g.total += tr.amount;
+      g.count++;
+      if (isOwe) {
         out.oweTotal += tr.amount;
-      } else if (tr.to == me) {
+      } else {
         out.owedTotal += tr.amount;
       }
     }

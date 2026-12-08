@@ -1,6 +1,10 @@
 // TEMP until P0 core / P2 / P4: small pieces other packages will own. Swap the import when they land.
 library;
 
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
 import '../../core/core.dart';
 import 'logic/stat_match.dart';
 
@@ -50,3 +54,45 @@ String fmtShortNum(num n) {
 
 /// js fmtLAK without the symbol: 206000 -> "206,000"
 String fmtMoneyNum(num n) => groupThousands(n);
+
+// ---------------------------------------------------------------------------------------- providers other packages own
+
+/// TEMP until P6 (push): "on" | "off" | "blocked" | "unsupported" (js pbState). The bell row and dot read it.
+final pushStateProvider = Provider<String>((ref) => 'unsupported');
+
+/// TEMP until P4: replaces [tourMergeMatchesTemp] with the real tourMergeMatches.
+final tourMergeProvider = Provider<TourMerge>((ref) => tourMergeMatchesTemp);
+
+/// TEMP until P4: builds the Hall of Fame tab body of the Stats page (hofHtml). Null = a "coming" placeholder.
+final hofTabBuilderProvider = Provider<Widget Function(BuildContext context)?>((ref) => null);
+
+/// TEMP until P1/P0: short name of a user for display (js getUserName). Falls back to the email name, then "?".
+String userNameOf(Map<String, UserDoc> users, String uid) {
+  final u = users[uid];
+  if (u == null) return uid.isEmpty ? '' : t('unknownPlayer');
+  if (u.displayName.isNotEmpty) return u.displayName;
+  if (u.email.isNotEmpty) return u.email.split('@').first;
+  return t('unknownPlayer');
+}
+
+/// TEMP until P2: what the "..." menu of a game card does. P2 replaces the defaults with its real flows
+/// (edit vote, edit session details, open the bill, delete with trash). The Games list only decides who sees which item.
+class GameCardActions {
+  const GameCardActions({required this.editPoll, required this.editDetails, required this.openBill, required this.deletePoll, required this.deleteSession});
+  final void Function(BuildContext context, String pollId) editPoll;
+  final void Function(BuildContext context, String sessionId) editDetails;
+  final void Function(BuildContext context, String sessionId) openBill;
+  final void Function(BuildContext context, String pollId) deletePoll;
+  final void Function(BuildContext context, String sessionId) deleteSession;
+}
+
+final gameCardActionsProvider = Provider<GameCardActions>((ref) {
+  void soon(BuildContext c) => ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content: Text('P2')));
+  return GameCardActions(
+    editPoll: (c, id) => GoRouter.of(c).push('/poll-create?edit=${Uri.encodeComponent(id)}'),
+    editDetails: (c, id) => GoRouter.of(c).push('${Routes.sessionPath(id)}?edit=details'),
+    openBill: (c, id) => GoRouter.of(c).push(Routes.sessionPath(id, tab: 'bill')),
+    deletePoll: (c, id) => soon(c),
+    deleteSession: (c, id) => soon(c),
+  );
+});
