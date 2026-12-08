@@ -60,7 +60,8 @@ jobs:
           echo "suffix=${{ matrix.suffix }}" >> "$GITHUB_OUTPUT"
           echo "### APK ${{ matrix.suffix }}: GS_ENV=${{ matrix.env }}, GS_ALLOW_LIVE_WRITES=false (live)" >> "$GITHUB_STEP_SUMMARY"
           if [ "${{ matrix.env }}" = "test" ] && { [ -z "$GS_TEST_API_KEY" ] || [ -z "$GS_TEST_APP_ID" ] || [ -z "$GS_TEST_SENDER_ID" ]; }; then
-            echo "::warning title=godsmash-test web config missing::GS_TEST_API_KEY / GS_TEST_APP_ID / GS_TEST_SENDER_ID are not set, so the test APK opens a 'Build configuration missing' screen. Register a Web app in the godsmash-test Firebase project and add them."
+            echo "::warning title=godsmash-test web config missing::GS_TEST_API_KEY / GS_TEST_APP_ID / GS_TEST_SENDER_ID are not set, so the test APK opens a 'Build configuration missing' screen. Register a Web app in the godsmash-test Firebase project and add them. Skipping the test APK."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Log helper
@@ -111,6 +112,7 @@ jobs:
         run: $RUNNER_TEMP/runlog.sh flutter test
 
       - name: Build release APK (debug signing, no keystore yet; env=test unless the run asked for live)
+        if: steps.env.outputs.skip != 'true'
         working-directory: flutter_app
         run: |
           $RUNNER_TEMP/runlog.sh flutter build apk --release \
@@ -124,6 +126,7 @@ jobs:
             --dart-define=GS_TEST_SENDER_ID="$GS_TEST_SENDER_ID"
 
       - name: Rename APK
+        if: steps.env.outputs.skip != 'true'
         run: |
           APK="${{ steps.ver.outputs.name }}${{ steps.env.outputs.suffix }}.apk"
           cp flutter_app/build/app/outputs/flutter-apk/app-release.apk "$APK"
@@ -131,6 +134,7 @@ jobs:
           echo "apk=$APK" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v5
+        if: steps.env.outputs.skip != 'true'
         with:
           name: ${{ steps.ver.outputs.name }}${{ steps.env.outputs.suffix }}
           path: ${{ steps.ver.outputs.name }}${{ steps.env.outputs.suffix }}.apk
