@@ -14,8 +14,12 @@ class EnvBanner extends StatelessWidget {
   final AppEnv env;
   final Widget child;
 
+  /// The store/release build (GS_RELEASE=true on live) shows no banner.
+  static const bool releaseBuild = bool.fromEnvironment('GS_RELEASE', defaultValue: false);
+
   @override
   Widget build(BuildContext context) {
+    if (releaseBuild && env.isLive) return child;
     final test = env.isTest;
     final danger = env.isLive && env.allowLiveWrites;
     final bg = test ? const Color(0xFFF59E0B) : (danger ? const Color(0xFFDC2626) : const Color(0xFF1E293B));

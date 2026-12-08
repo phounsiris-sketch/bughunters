@@ -12,15 +12,20 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    # two APKs per push: test data (writes on) and live data (writes OFF, read only)
+    # per push: the RELEASE APK (live data, writes ON, no banner; owner decision 2026-12-08)
+    # and the test-data APK (skipped until the godsmash-test web config secrets exist)
     strategy:
       fail-fast: false
       matrix:
         include:
           - env: test
             suffix: -test
+            writes: 'false'
+            release: 'false'
           - env: live
-            suffix: -live-readonly
+            suffix: -release
+            writes: 'true'
+            release: 'true'
     env:
       # Web config of the godsmash-test Firebase project (public by design, not in the repo). Set as repository variables
       # (or secrets). When empty the test APK opens a clear "Build configuration missing" screen instead of crashing.
@@ -55,10 +60,10 @@ jobs:
       - name: Environment of this APK
         id: env
         run: |
-          # live is ALWAYS read only here: GS_ALLOW_LIVE_WRITES=false is hard-coded
+          # release = live data with writes ON (owner decision 2026-12-08)
           echo "gs_env=${{ matrix.env }}" >> "$GITHUB_OUTPUT"
           echo "suffix=${{ matrix.suffix }}" >> "$GITHUB_OUTPUT"
-          echo "### APK ${{ matrix.suffix }}: GS_ENV=${{ matrix.env }}, GS_ALLOW_LIVE_WRITES=false (live)" >> "$GITHUB_STEP_SUMMARY"
+          echo "### APK ${{ matrix.suffix }}: GS_ENV=${{ matrix.env }}, GS_ALLOW_LIVE_WRITES=${{ matrix.writes }}, GS_RELEASE=${{ matrix.release }}" >> "$GITHUB_STEP_SUMMARY"
           if [ "${{ matrix.env }}" = "test" ] && { [ -z "$GS_TEST_API_KEY" ] || [ -z "$GS_TEST_APP_ID" ] || [ -z "$GS_TEST_SENDER_ID" ]; }; then
             echo "::warning title=godsmash-test web config missing::GS_TEST_API_KEY / GS_TEST_APP_ID / GS_TEST_SENDER_ID are not set, so the test APK opens a 'Build configuration missing' screen. Register a Web app in the godsmash-test Firebase project and add them. Skipping the test APK."
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -111,7 +116,7 @@ jobs:
         working-directory: flutter_app
         run: $RUNNER_TEMP/runlog.sh flutter test
 
-      - name: Build release APK (debug signing, no keystore yet; env=test unless the run asked for live)
+      - name: Build release APK (debug signing, no keystore yet)
         if: steps.env.outputs.skip != 'true'
         working-directory: flutter_app
         run: |
@@ -119,7 +124,8 @@ jobs:
             --build-name="${{ steps.ver.outputs.app }}-flutter" \
             --build-number="${{ steps.ver.outputs.code }}" \
             --dart-define=GS_ENV="${{ steps.env.outputs.gs_env }}" \
-            --dart-define=GS_ALLOW_LIVE_WRITES=false \
+            --dart-define=GS_ALLOW_LIVE_WRITES=${{ matrix.writes }} \
+            --dart-define=GS_RELEASE=${{ matrix.release }} \
             --dart-define=FIREBASE_ANDROID_APP_ID=1:433540643983:android:4f4c01f6cfc8a1a58204fa \
             --dart-define=GS_TEST_API_KEY="$GS_TEST_API_KEY" \
             --dart-define=GS_TEST_APP_ID="$GS_TEST_APP_ID" \
