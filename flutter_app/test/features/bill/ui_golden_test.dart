@@ -86,6 +86,10 @@ void main() {
     testWidgets('session detail bill calculated $mode', (t) => shot(t, 'session_detail_bill_calculated', mode, path: '/session/s3?tab=bill', sessions: [
           ses({'courtCost': 135000, 'courtPayer': 'b', 'shuttleTotal': 45000, 'shuttlePayer': 'c', 'date': _iso(-3), 'time': '19:00', 'duration': 3, 'courtName': 'Sports Center', 'players': ['a', 'b', 'c'], 'createdBy': 'a'}, id: 's3'),
         ]));
+    testWidgets('confirm sheet $mode', (t) => shot(t, 'confirm_sheet', mode, path: '/sessions', before: (t) async {
+          await t.tap(find.byKey(const ValueKey('delete_s1')));
+          await t.pumpAndSettle();
+        }));
     testWidgets('session detail bill $mode', (t) => shot(t, 'session_detail_bill', mode, path: '/session/s1?tab=bill'));
   }
 }

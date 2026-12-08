@@ -1,6 +1,7 @@
 // "Edit session" sheet: date, time, court, duration, players (js showSessionDetailsModal).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/session_logic.dart';
@@ -10,12 +11,7 @@ import '../widgets/common.dart';
 import '../widgets/fields.dart';
 
 Future<void> showSessionDetailsSheet(BuildContext context, SessionDoc s) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) => SessionDetailsSheet(session: s),
-  );
+  return showGsSheet<void>(context, builder: (_) => SessionDetailsSheet(session: s));
 }
 
 class SessionDetailsSheet extends ConsumerStatefulWidget {
@@ -76,31 +72,26 @@ class _State extends ConsumerState<SessionDetailsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
+    return GsSheet(
+      title: t('editSession'),
+      align: CrossAxisAlignment.stretch,
+      actions: [KeyedSubtree(key: const ValueKey('sheetSave'), child: GsButton(label: t('save'), loading: saving, onPressed: saving ? null : _save))],
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
-        child: SingleChildScrollView(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            Text(t('editSession'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(child: DateField(fieldKey: const ValueKey('sheetDate'), label: t('date'), value: date, onChanged: (v) => setState(() => date = v))),
-              const SizedBox(width: 12),
-              Expanded(child: TimeField(fieldKey: const ValueKey('sheetTime'), label: t('startTime'), value: time, onChanged: (v) => setState(() => time = v))),
-            ]),
-            const SizedBox(height: 12),
-            CourtField(value: courtId, onChanged: (v) => setState(() => courtId = v)),
-            const SizedBox(height: 12),
-            DurationField(value: duration, onChanged: (v) => setState(() => duration = v)),
-            const SizedBox(height: 12),
-            Text('${t('players')} (${players.length})', style: const TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            PlayerPicker(selected: players, extra: widget.session.players, onToggle: (u) => setState(() => players.contains(u) ? players.remove(u) : players.add(u))),
-            const SizedBox(height: 16),
-            FilledButton(key: const ValueKey('sheetSave'), onPressed: saving ? null : _save, child: Text(t('save'))),
+        padding: const EdgeInsets.only(top: Gs.s3),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: DateField(fieldKey: const ValueKey('sheetDate'), label: t('date'), value: date, onChanged: (v) => setState(() => date = v))),
+            const SizedBox(width: Gs.s3),
+            Expanded(child: TimeField(fieldKey: const ValueKey('sheetTime'), label: t('startTime'), value: time, onChanged: (v) => setState(() => time = v))),
           ]),
-        ),
-      ),
-    );
+          const SizedBox(height: Gs.groupGap),
+          CourtField(value: courtId, onChanged: (v) => setState(() => courtId = v)),
+          const SizedBox(height: Gs.groupGap),
+          DurationField(value: duration, onChanged: (v) => setState(() => duration = v)),
+          const SizedBox(height: Gs.groupGap),
+          FieldLabel('${t('players')} (${players.length})'),
+          PlayerPicker(selected: players, extra: widget.session.players, onToggle: (u) => setState(() => players.contains(u) ? players.remove(u) : players.add(u))),
+        ]),
+      ),    );
   }
 }

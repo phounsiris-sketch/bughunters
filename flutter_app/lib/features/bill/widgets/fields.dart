@@ -102,6 +102,37 @@ class DurationField extends StatelessWidget {
   }
 }
 
+/// A whole-number stepper in a field box (minimum players of a poll)
+class CountField extends StatelessWidget {
+  const CountField({super.key, required this.label, required this.value, required this.onChanged, this.min = 2, this.max = 40, this.valueKey});
+  final String label;
+  final int value;
+  final ValueChanged<int> onChanged;
+  final int min;
+  final int max;
+  final Key? valueKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    Widget btn(String icon, VoidCallback? onTap) => GsPressable(
+          onTap: onTap,
+          semanticLabel: icon,
+          child: Opacity(opacity: onTap == null ? Gs.opDisabled : 1, child: SizedBox(width: 30, height: 34, child: Center(child: GsIcon(icon, size: 16, color: k.textSecondary)))),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      FieldLabel(label),
+      FieldBox(
+        child: Row(children: [
+          btn('minus', value > min ? () => onChanged(value - 1) : null),
+          Expanded(child: Text('$value', textAlign: TextAlign.center, key: valueKey, style: GsText.input.copyWith(fontSize: Gs.tMd, color: k.text))),
+          btn('plus', value < max ? () => onChanged(value + 1) : null),
+        ]),
+      ),
+    ]);
+  }
+}
+
 /// Court dropdown with the price per hour (js court select). P6 may replace it through [courtPickerBuilderProvider].
 class CourtField extends ConsumerWidget {
   const CourtField({super.key, required this.value, required this.onChanged, this.showPrice = true});

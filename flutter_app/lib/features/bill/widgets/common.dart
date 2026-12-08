@@ -191,8 +191,8 @@ Future<bool> showConfirmSheet(
       return GsSheet(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
-            width: 56,
-            height: 56,
+            width: 60,
+            height: 60,
             alignment: Alignment.center,
             decoration: BoxDecoration(shape: BoxShape.circle, color: tone.withValues(alpha: .16)),
             child: GsIcon(danger ? 'trash' : 'question', size: 28, color: tone),
@@ -205,7 +205,21 @@ Future<bool> showConfirmSheet(
           const SizedBox(height: 18),
           KeyedSubtree(
             key: const ValueKey('confirmYes'),
-            child: GsButton(label: yes ?? t('confirm'), kind: danger ? GsButtonKind.danger : GsButtonKind.primary, onPressed: () => Navigator.of(ctx).pop(true)),
+            child: danger
+                // css `.btn-danger` in a confirm sheet: solid red, white text
+                ? GsPressable(
+                    onTap: () => Navigator.of(ctx).pop(true),
+                    semanticLabel: yes ?? t('confirm'),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: Gs.btnH),
+                      width: double.infinity,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.all(Gs.s3),
+                      decoration: BoxDecoration(color: k.red, borderRadius: BorderRadius.circular(Gs.rMd)),
+                      child: Text(yes ?? t('confirm'), style: GsText.btn.copyWith(color: Colors.white)),
+                    ),
+                  )
+                : GsButton(label: yes ?? t('confirm'), onPressed: () => Navigator.of(ctx).pop(true)),
           ),
           const SizedBox(height: Gs.formGap),
           KeyedSubtree(
