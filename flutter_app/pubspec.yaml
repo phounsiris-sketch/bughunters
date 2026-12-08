@@ -17,15 +17,21 @@ dependencies:
   # P0 core: router and local preferences (lower bound only: the newest release that fits the SDK is taken)
   go_router: ">=14.0.0"
   shared_preferences: ">=2.2.0"
-  # P1 account: photo resize, picker, Face ID lock, invite QR and share
-  image: ">=4.0.0"
-  image_picker: ">=1.0.0"
+  # packages of the feature areas (account, live, places/push, tournament share)
+  image: ^4.13.1
+  image_picker: ^1.2.4
   local_auth: ">=2.1.0"
   qr_flutter: ">=4.1.0"
-  share_plus: ">=7.0.0"
-  url_launcher: ">=6.2.0"
-  # P3 live
+  share_plus: ^13.3.1
+  url_launcher: ^6.3.3
   wakelock_plus: ^1.8.2
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
+  geolocator: ^14.1.2
+  http: ^1.6.0
+  firebase_messaging: ^17.1.0
+  flutter_local_notifications: ^23.0.4
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:
