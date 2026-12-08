@@ -2,12 +2,18 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'gs_icon_data.dart';
+import 'gs_icon_packs_widgets.dart';
 
 /// One glyph of the web icon set (js/icons.js `icon(name, size)`): Solar Duotone, 24 px viewBox, follows the text colour.
-/// Classic pack + the fixed `shuttle` / `scoreboard` glyphs. The other packs (Solar Bold, Phosphor, clay, sticker, 3D) are TODO,
-/// see docs/DESIGN-PARITY.md. Unknown names draw nothing (the web returns an empty string too).
+/// Classic pack + the fixed `shuttle` / `scoreboard` glyphs. The other packs: GsIcon3D, GsClayIcon, GsStickerIcon, GsPlateIcon,
+/// GsMenuIcon and `GsIcon.auto` (gs_icon_packs_widgets.dart). Unknown names draw nothing (the web returns an empty string too).
 class GsIcon extends StatelessWidget {
   const GsIcon(this.name, {super.key, this.size = 20, this.color, this.semanticLabel});
+
+  /// System icon that follows Settings > Icon style (js `icon(name, size)`): plain Solar in classic, else the glyph on a plate.
+  /// Implemented by GsAutoIcon (gs_icon_packs_widgets.dart).
+  factory GsIcon.auto(String name, {Key? key, double size = 20, Color? color, String? semanticLabel, int? tone}) =>
+      GsAutoIcon(name, key: key, size: size, color: color, semanticLabel: semanticLabel, tone: tone);
 
   final String name;
   final double size;

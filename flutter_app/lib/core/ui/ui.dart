@@ -10,6 +10,7 @@ export 'gs_chip.dart';
 export 'gs_empty.dart';
 export 'gs_header.dart';
 export 'gs_icon.dart';
+export 'gs_icon_packs_widgets.dart';
 export 'gs_input.dart';
 export 'gs_list_row.dart';
 export 'gs_pill.dart';
