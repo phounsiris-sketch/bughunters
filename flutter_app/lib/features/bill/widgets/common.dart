@@ -297,16 +297,31 @@ class BillCard extends StatelessWidget {
       child,
     ]);
     if (highlight) {
+      // css `.your-part`: card with a 2 px accent border
       return Container(
         width: double.infinity,
         margin: margin,
         padding: const EdgeInsets.all(Gs.s4),
-        decoration: BoxDecoration(gradient: k.payBannerBg, borderRadius: BorderRadius.circular(Gs.rLg), border: Border.all(color: k.border, width: Gs.bw), boxShadow: k.cardShadow),
+        decoration: BoxDecoration(color: k.card, borderRadius: BorderRadius.circular(Gs.rLg), border: Border.all(color: k.accent, width: Gs.bwStrong), boxShadow: k.cardShadow),
         child: body,
       );
     }
     return GsCard(margin: margin, child: body);
   }
+}
+
+/// css `.section-title` with its icon plate (a heading outside a card)
+class BillSection extends StatelessWidget {
+  const BillSection(this.text, this.icon, this.color, {super.key});
+  final String text;
+  final String icon;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(2, 4, 2, Gs.s2),
+        child: Row(children: [IconPlate(icon, size: 30, color: color), const SizedBox(width: 10), GsSectionTitle(text)]),
+      );
 }
 
 /// The small rounded icon plate beside a card title (web `.ico-bx`): brand-tinted square, white glyph

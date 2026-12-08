@@ -43,31 +43,17 @@ class PaymentsScreen extends ConsumerWidget {
         Expanded(child: _Total(label: t('owedToYou'), value: fmtLak(sum.owedTotal, sym), color: k.accent, keyName: 'owedTotal')),
       ]),
       const SizedBox(height: Gs.s3),
-      _Section(t('toPayNow'), 'wallet', k.orange),
+      BillSection(t('toPayNow'), 'wallet', k.orange),
       if (sum.oweSorted.isEmpty)
         BillCard(child: StateMessage(icon: 'check', text: t('allPaidUp')))
       else
         for (final g in sum.oweSorted) _PersonCard(group: g, side: 'owe', symbol: sym, roundTo: money.roundTo),
       if (sum.owedSorted.isNotEmpty) ...[
-        _Section(t('owedToYou'), 'users', k.shareGreen),
+        BillSection(t('owedToYou'), 'users', k.shareGreen),
         for (final g in sum.owedSorted) _PersonCard(group: g, side: 'owed', symbol: sym, roundTo: money.roundTo),
       ],
     ]);
   }
-}
-
-/// css `.section-title` with its icon plate
-class _Section extends StatelessWidget {
-  const _Section(this.text, this.icon, this.color);
-  final String text;
-  final String icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(2, 4, 2, Gs.s2),
-        child: Row(children: [IconPlate(icon, size: 30, color: color), const SizedBox(width: 10), GsSectionTitle(text)]),
-      );
 }
 
 class _Total extends StatelessWidget {

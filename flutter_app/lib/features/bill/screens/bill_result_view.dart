@@ -3,8 +3,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:godsmash/core/ui/gs_text_util.dart';
 import '../_contracts.dart';
 import '../logic/format.dart';
 import '../logic/perms.dart';
@@ -35,17 +37,17 @@ class BillResultView extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _YourPart(session: s, ledger: l, symbol: sym),
       Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(children: [
-          Text(t('totalSession'), style: TextStyle(color: k.textSecondary, fontSize: Gs.tSm)),
-          Text(fmtShort(l.totals.grand, sym), key: const ValueKey('grandTotal'), style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: k.accent)),
+        padding: const EdgeInsets.fromLTRB(8, Gs.s3, 8, Gs.s3),
+        child: Row(children: [
+          Expanded(child: Text(t('totalSession'), style: TextStyle(color: k.textSecondary, fontSize: Gs.tMd))),
+          Text(fmtShort(l.totals.grand, sym), key: const ValueKey('grandTotal'), style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: k.accentText(Theme.of(context).brightness))),
         ]),
       ),
       // ---- pay by type: one card per cost, with the payer's QR and each player's part
-      Padding(padding: const EdgeInsets.only(top: 4, bottom: 8), child: Text(t('payByType'), style: TextStyle(fontWeight: FontWeight.w700, color: k.textSecondary))),
+      BillSection(t('payByType'), 'card', null),
       if (l.totals.court > 0)
         _PayTypeCard(
-          icon: Icons.sports_tennis,
+          icon: 'court',
           title: t('court'),
           desc: '${s.courtName} — ${s.raw['courtParts'] is List && (s.raw['courtParts'] as List).isNotEmpty ? courtPartsText(_parts(s.raw['courtParts'])) : '${fmtHours(s.duration)} × ${fmtLak(s.pricePerHour, sym)}'}',
           total: l.totals.court,
@@ -57,7 +59,7 @@ class BillResultView extends ConsumerWidget {
         ),
       if (l.totals.shuttle > 0)
         _PayTypeCard(
-          icon: Icons.sports,
+          icon: 'shuttle',
           title: t('shuttlecocks'),
           desc: s.shuttlecocks.map((c) => '${c['qty']} ${c['brand']} (${fmtLak(asDouble(c['price']), sym)}/${c['cocksPerTube']})').join(', '),
           total: l.totals.shuttle,
@@ -70,7 +72,7 @@ class BillResultView extends ConsumerWidget {
       for (final oc in s.otherCosts)
         if (asDouble(oc['amount']) > 0)
           _PayTypeCard(
-            icon: Icons.local_drink_outlined,
+            icon: 'other',
             title: asStr(oc['desc']),
             desc: asStrOrNull(oc['forUid']) != null ? '${t('for')} ${nm(oc['forUid'] as String)}' : '${t('everyone')} (÷${s.players.length})',
             total: asDouble(oc['amount']),
@@ -82,7 +84,7 @@ class BillResultView extends ConsumerWidget {
           ),
       if (l.totals.dinner > 0)
         _PayTypeCard(
-          icon: Icons.restaurant_outlined,
+          icon: 'dinner',
           title: t('dinnerBill'),
           desc: '÷${asStrList(s.dinner?['diners']).length} ${t('diners')}',
           total: l.totals.dinner,
@@ -90,7 +92,7 @@ class BillResultView extends ConsumerWidget {
           qrType: 'dinner',
           parts: evenSplit(asStrList(s.dinner?['diners']), l.totals.dinner),
           extra: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (asStr(s.dinner?['restaurantName']).isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Row(children: [const Icon(Icons.place_outlined, size: 14), const SizedBox(width: 4), Text(asStr(s.dinner?['restaurantName']))])),
+            if (asStr(s.dinner?['restaurantName']).isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Row(children: [GsIcon('pin', size: 14, color: k.textMuted), const SizedBox(width: 4), Text(asStr(s.dinner?['restaurantName']))])),
             _receipt(asStrOrNull(s.dinner?['receiptUrl'])) ?? const SizedBox.shrink(),
           ]),
           symbol: sym,
@@ -102,7 +104,8 @@ class BillResultView extends ConsumerWidget {
           key: ValueKey('howCalc_$editor'),
           initiallyExpanded: editor,
           tilePadding: EdgeInsets.zero,
-          title: Row(children: [const Icon(Icons.calculate_outlined, size: 16), const SizedBox(width: 6), Text(t('howCalc'))]),
+          trailing: Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 16, color: k.textMuted)),
+          title: Row(children: [GsIcon('calc', size: 18, color: k.textSecondary), const SizedBox(width: 8), Text(t('howCalc'), style: TextStyle(color: k.textSecondary, fontWeight: FontWeight.w600))]),
           children: [
             _CostBreakdown(session: s, ledger: l, symbol: sym, nameOf: nm),
             _Settlement(session: s, ledger: l, symbol: sym),
@@ -113,17 +116,19 @@ class BillResultView extends ConsumerWidget {
       ),
       const SizedBox(height: 8),
       _MessengerBox(session: s),
-      if (editor) Padding(padding: const EdgeInsets.only(top: 8), child: OutlinedButton.icon(key: const ValueKey('editCostsBtn'), onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 16), label: Text(t('editCosts')))),
+      if (editor) Padding(padding: const EdgeInsets.only(top: Gs.s2), child: KeyedSubtree(key: const ValueKey('editCostsBtn'), child: GsButton(kind: GsButtonKind.secondary, icon: 'pen', label: t('editCosts'), onPressed: onEdit))),
       if (actor.canDeleteSession(s))
         Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: FilledButton(
+          padding: const EdgeInsets.only(top: Gs.s2),
+          child: KeyedSubtree(
             key: const ValueKey('deleteSessionBtn'),
-            style: FilledButton.styleFrom(backgroundColor: k.red),
-            onPressed: () async {
-              if (await deleteSessionFlow(context, ref, s)) onDeleted();
-            },
-            child: Text(t('deleteSession')),
+            child: GsButton(
+              kind: GsButtonKind.danger,
+              label: t('deleteSession'),
+              onPressed: () async {
+                if (await deleteSessionFlow(context, ref, s)) onDeleted();
+              },
+            ),
           ),
         ),
     ]);
@@ -177,23 +182,20 @@ class _YourPart extends ConsumerWidget {
       final label = t(mine ? 'payToName' : 'owesYou', {'name': plainUserName(users[who])});
       Widget act;
       if (done(tr)) {
-        act = Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.check, size: 14, color: k.accent), const SizedBox(width: 2), Text(t('paid'), style: TextStyle(color: k.accent))]);
+        act = Row(mainAxisSize: MainAxisSize.min, children: [GsIcon('check', size: 16, color: k.accent), const SizedBox(width: 4), Text(t('paid'), style: TextStyle(color: k.accent, fontWeight: FontWeight.w600))]);
       } else if (canMark) {
-        act = FilledButton(
-          key: ValueKey('mark_${tr.key}'),
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
-          onPressed: () => settleFlow(context, ref, session: s, key: tr.key, value: true),
-          child: Text(t(mine ? 'markPaid' : 'payItemReceived')),
-        );
+        act = KeyedSubtree(key: ValueKey('mark_${tr.key}'), child: GsButton(size: GsButtonSize.small, expand: false, label: t(mine ? 'markPaid' : 'payItemReceived'), onPressed: () => settleFlow(context, ref, session: s, key: tr.key, value: true)));
       } else {
         act = Text(t('unpaid'), style: TextStyle(color: k.textMuted));
       }
-      return Padding(
-        padding: const EdgeInsets.only(top: 8),
+      return Container(
+        margin: const EdgeInsets.only(top: Gs.s3),
+        padding: const EdgeInsets.all(Gs.s3),
+        decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(Gs.rMd)),
         child: Row(children: [
           BillAvatar(who, size: 30),
-          const SizedBox(width: 10),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: TextStyle(color: k.text)), Text(fmtLak(tr.amount, symbol), style: TextStyle(color: k.textMuted, fontSize: Gs.tXs))])),
+          const SizedBox(width: Gs.s3),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: TextStyle(color: k.text, fontSize: Gs.tMd)), Text(fmtLak(tr.amount, symbol), style: TextStyle(color: k.text, fontWeight: FontWeight.w800, fontSize: Gs.tMd))])),
           act,
         ]),
       );
@@ -207,16 +209,16 @@ class _YourPart extends ConsumerWidget {
     ];
     return BillCard(
       highlight: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(t('yourPart'), style: TextStyle(color: k.textSecondary, fontSize: Gs.tSm)),
-        Text(fmtLak(my?.total ?? 0, symbol), key: const ValueKey('yourPart'), style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: k.text)),
-        if (parts.length > 1) Text(parts.join(' + '), style: TextStyle(color: k.textMuted, fontSize: Gs.tXs)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(hasLao(t('yourPart')) ? t('yourPart') : t('yourPart').toUpperCase(), textAlign: TextAlign.center, style: TextStyle(color: k.textMuted, fontSize: Gs.tMd - 1, fontWeight: FontWeight.w700, letterSpacing: hasLao(t('yourPart')) ? 0 : 1.5)),
+        Text(fmtLak(my?.total ?? 0, symbol), key: const ValueKey('yourPart'), textAlign: TextAlign.center, style: TextStyle(fontSize: 44, fontWeight: FontWeight.w800, color: k.accentText(Theme.of(context).brightness))),
+        if (parts.length > 1) Text(parts.join(' + '), textAlign: TextAlign.center, style: TextStyle(color: k.textMuted, fontSize: Gs.tMd - 1)),
         for (final tr in out) row(tr, true),
         for (final tr in inn) row(tr, false),
         if (out.isEmpty && inn.isEmpty)
-          Padding(padding: const EdgeInsets.only(top: 8), child: Row(children: [Icon(Icons.check, size: 16, color: k.accent), const SizedBox(width: 4), Text(t('nothingOwed'), style: TextStyle(color: k.accent))]))
+          Padding(padding: const EdgeInsets.only(top: Gs.s3), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [GsIcon('check', size: 18, color: k.accent), const SizedBox(width: 6), Text(t('nothingOwed'), style: TextStyle(color: k.accent, fontWeight: FontWeight.w600))]))
         else if (out.isNotEmpty && out.every(done) && inn.isEmpty)
-          Padding(padding: const EdgeInsets.only(top: 8), child: Row(children: [Icon(Icons.check, size: 16, color: k.accent), const SizedBox(width: 4), Text(t('allSettledYou'), style: TextStyle(color: k.accent))])),
+          Padding(padding: const EdgeInsets.only(top: Gs.s3), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [GsIcon('check', size: 18, color: k.accent), const SizedBox(width: 6), Text(t('allSettledYou'), style: TextStyle(color: k.accent, fontWeight: FontWeight.w600))])),
       ]),
     );
   }
@@ -225,7 +227,7 @@ class _YourPart extends ConsumerWidget {
 /// One cost (court, cocks, a drink, dinner): who paid, their QR, each player's part (js _payTypeCard)
 class _PayTypeCard extends ConsumerWidget {
   const _PayTypeCard({required this.icon, required this.title, required this.desc, required this.total, required this.payer, required this.qrType, required this.parts, required this.symbol, this.extra});
-  final IconData icon;
+  final String icon;
   final String title;
   final String desc;
   final double total;
@@ -245,17 +247,17 @@ class _PayTypeCard extends ConsumerWidget {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Icon(icon, size: 18, color: k.textSecondary), const SizedBox(width: 6), Flexible(child: Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: k.text)))]),
+              Row(children: [IconPlate(icon, size: 28), const SizedBox(width: Gs.s2), Flexible(child: Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: Gs.tMd, color: k.text)))]),
               if (desc.isNotEmpty) Text(desc, style: TextStyle(color: k.textMuted, fontSize: Gs.tXs)),
             ]),
           ),
-          Text(fmtLak(total, symbol), style: TextStyle(fontWeight: FontWeight.w800, color: k.text)),
+          Text(fmtLak(total, symbol), style: TextStyle(fontWeight: FontWeight.w800, fontSize: Gs.tMd, color: k.text)),
         ]),
         if (payer.isNotEmpty) ...[
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(Gs.rMd)),
+            decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: k.border, width: Gs.bw)),
             child: Row(children: [
               BillAvatar(payer, size: 40),
               const SizedBox(width: 10),
@@ -304,13 +306,13 @@ class _CostBreakdown extends StatelessWidget {
     final s = session;
     final l = ledger;
     final cocks = sessionCocks(s);
-    Widget card(IconData ic, String label, double amount, String? payer, [String? meta]) => Expanded(
+    Widget card(String ic, String label, double amount, String? payer, [String? meta]) => Expanded(
           child: Container(
             margin: const EdgeInsets.all(3),
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: k.card, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: k.border)),
+            decoration: BoxDecoration(color: k.card, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: k.border, width: Gs.bw)),
             child: Column(children: [
-              Icon(ic, size: 22, color: k.textSecondary),
+              GsIcon(ic, size: 24, color: k.accent),
               Text(label, style: TextStyle(fontSize: Gs.tXs, color: k.textSecondary), textAlign: TextAlign.center),
               Text('${meta == null ? '' : '$meta  '}${fmtShort(amount, symbol)}', style: TextStyle(fontWeight: FontWeight.w700, color: k.text, fontSize: Gs.tSm)),
               Text(payer != null && payer.isNotEmpty && amount > 0 ? nameOf(payer) : ' ', style: TextStyle(fontSize: Gs.tXs, color: k.textMuted), overflow: TextOverflow.ellipsis),
@@ -319,18 +321,18 @@ class _CostBreakdown extends StatelessWidget {
         );
     return Column(children: [
       Row(children: [
-        card(Icons.sports_tennis, t('court'), l.totals.court, s.courtPayer, s.duration > 0 ? fmtHours(s.duration) : null),
-        card(Icons.sports, t('shuttlecocks'), l.totals.shuttle, s.shuttlePayer, cocks > 0 ? '$cocks ${t('cocks')}' : null),
+        card('court', t('court'), l.totals.court, s.courtPayer, s.duration > 0 ? fmtHours(s.duration) : null),
+        card('shuttle', t('shuttlecocks'), l.totals.shuttle, s.shuttlePayer, cocks > 0 ? '$cocks ${t('cocks')}' : null),
       ]),
       Row(children: [
-        card(Icons.local_drink_outlined, t('otherCosts'), l.totals.other, null),
-        card(Icons.restaurant_outlined, t('dinnerBill'), l.totals.dinner, asStrOrNull(s.dinner?['paidBy'])),
+        card('other', t('otherCosts'), l.totals.other, null),
+        card('dinner', t('dinnerBill'), l.totals.dinner, asStrOrNull(s.dinner?['paidBy'])),
       ]),
       if (l.totals.discount > 0)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(children: [
-            const Icon(Icons.percent, size: 16),
+            GsIcon('percent', size: 18, color: k.textSecondary),
             const SizedBox(width: 6),
             Expanded(child: Text('${t('discount')}${s.discount?['type'] == 'percent' ? ' ${numStr(asDouble(s.discount?['value']))}%' : ''} (${fmtLak(l.totals.gross, symbol)} → ${fmtLak(l.totals.grand, symbol)})', style: TextStyle(color: k.textSecondary, fontSize: Gs.tSm))),
             Text('−${fmtLak(l.totals.discount, symbol)}', style: TextStyle(color: k.accent, fontWeight: FontWeight.w700)),
@@ -355,7 +357,7 @@ class _Settlement extends ConsumerWidget {
     final s = session;
     return BillCard(
       title: t('settlement'),
-      icon: Icons.calculate_outlined,
+      icon: 'calc',
       child: ledger.transfers.isEmpty
           ? Text(t('nothingToPay'), style: TextStyle(color: k.textMuted))
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -376,19 +378,19 @@ class _Settlement extends ConsumerWidget {
     Widget action;
     if (isDone) {
       action = canMark
-          ? OutlinedButton.icon(key: ValueKey('unmark_${tr.key}'), onPressed: () => settleFlow(context, ref, session: s, key: tr.key, value: false), icon: const Icon(Icons.check, size: 14), label: Text(t('paid')))
+          ? KeyedSubtree(key: ValueKey('unmark_${tr.key}'), child: GsButton(kind: GsButtonKind.secondary, size: GsButtonSize.small, expand: false, icon: 'check', label: t('paid'), onPressed: () => settleFlow(context, ref, session: s, key: tr.key, value: false)))
           : StatusPill(t('paid'), k.stSettled, textColor: k.stSettledText);
     } else if (canMark) {
-      action = FilledButton(key: ValueKey('settle_${tr.key}'), onPressed: () => settleFlow(context, ref, session: s, key: tr.key, value: true), child: Text(t('markPaid')));
+      action = KeyedSubtree(key: ValueKey('settle_${tr.key}'), child: GsButton(size: GsButtonSize.small, expand: false, label: t('markPaid'), onPressed: () => settleFlow(context, ref, session: s, key: tr.key, value: true)));
     } else {
       action = StatusPill(t('unpaid'), k.stUnpaid, textColor: k.stUnpaidText);
     }
     return Container(
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: isDone ? k.stSettled : k.border)),
+      decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(Gs.rMd), border: Border.all(color: isDone ? k.stSettled : k.border, width: Gs.bw)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [PersonChip(tr.from, size: 22), const Icon(Icons.arrow_forward, size: 14), PersonChip(tr.to, size: 22)])),
+          Expanded(child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [PersonChip(tr.from, size: 22), GsIcon('next', size: 14, color: k.textMuted), PersonChip(tr.to, size: 22)])),
           action,
         ]),
         const SizedBox(height: 8),
@@ -481,20 +483,23 @@ class _MessengerBox extends ConsumerWidget {
     final money = ref.watch(groupMoneyProvider);
     final text = buildMessengerText(session, nameOf: (u) => users[u]?.displayName.isNotEmpty == true ? users[u]!.displayName : '?', symbol: money.symbol, roundTo: money.roundTo);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      FilledButton.icon(
+      KeyedSubtree(
         key: const ValueKey('copyMessenger'),
-        style: FilledButton.styleFrom(backgroundColor: k.shareGreen),
-        onPressed: () async {
-          await Clipboard.setData(ClipboardData(text: text));
-          if (context.mounted) billToast(context, t('copied'));
-        },
-        icon: const Icon(Icons.copy, size: 16),
-        label: Text(t('copyMessenger')),
+        child: GsButton(
+          kind: GsButtonKind.share,
+          icon: 'share',
+          label: t('copyMessenger'),
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: text));
+            if (context.mounted) billToast(context, t('copied'));
+          },
+        ),
       ),
       Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           tilePadding: EdgeInsets.zero,
+          trailing: Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 16, color: k.textMuted)),
           title: Text(t('msgPreview'), style: TextStyle(fontSize: Gs.tSm, color: k.textSecondary)),
           children: [Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(Gs.rMd)), child: SelectableText(text, key: const ValueKey('messengerPreview'), style: const TextStyle(fontSize: 13, height: 1.35)))],
         ),

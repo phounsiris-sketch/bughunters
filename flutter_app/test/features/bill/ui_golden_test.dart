@@ -83,6 +83,9 @@ void main() {
             ses({'courtCost': 150000, 'courtPayer': 'b', 'otherCosts': [{'name': 'Water', 'amount': 20000}], 'date': _iso(-2), 'courtName': 'Lao Badminton Hall', 'players': ['a', 'b', 'c']}, id: 's2'),
           ]));
     }
+    testWidgets('session detail bill calculated $mode', (t) => shot(t, 'session_detail_bill_calculated', mode, path: '/session/s3?tab=bill', sessions: [
+          ses({'courtCost': 135000, 'courtPayer': 'b', 'shuttleTotal': 45000, 'shuttlePayer': 'c', 'date': _iso(-3), 'time': '19:00', 'duration': 3, 'courtName': 'Sports Center', 'players': ['a', 'b', 'c'], 'createdBy': 'a'}, id: 's3'),
+        ]));
     testWidgets('session detail bill $mode', (t) => shot(t, 'session_detail_bill', mode, path: '/session/s1?tab=bill'));
   }
 }
