@@ -896,7 +896,7 @@ class TnPodium extends StatelessWidget {
       if (pl >= order.length) return const SizedBox.shrink();
       final pair = order[pl] >= 0 && order[pl] < p.length ? p[order[pl]] : null;
       final m = pair == null ? <int>[] : (pair['m'] as List).cast<int>();
-      final h = pl == 0 ? 150.0 : (pl == 1 ? 112.0 : 88.0), metal = hofMetal[pl];
+      final h = pl == 0 ? 170.0 : (pl == 1 ? 132.0 : 110.0), metal = hofMetal[pl];
       return Expanded(
         flex: pl == 0 ? 5 : 4,
         child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
@@ -926,7 +926,7 @@ class TnPodium extends StatelessWidget {
             child: Column(children: [
               Container(height: 8, margin: const EdgeInsets.symmetric(horizontal: 6), decoration: BoxDecoration(color: metal[0], borderRadius: BorderRadius.circular(4))),
               const SizedBox(height: 6),
-              Text('${pl + 1}', style: const TextStyle(color: Color(0x99502800), fontSize: 34, fontWeight: FontWeight.w900)),
+              Text('${pl + 1}', style: const TextStyle(color: Color(0x99502800), fontSize: 30, fontWeight: FontWeight.w900)),
               Text(lab, style: const TextStyle(color: Color(0xCC502800), fontSize: 12, fontWeight: FontWeight.w800)),
             ]),
           ),

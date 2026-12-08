@@ -20,10 +20,9 @@ import '_contracts.dart';
 
 /// Builds the controller of a session from the core providers (store behind the env guard, Hall of Fame service)
 TnController buildTnController(WidgetRef ref, String sid) {
-  final repos = ref.read(reposProvider);
   final gid = ref.read(currentGroupIdProvider) ?? '';
   final me = ref.read(currentUidProvider) ?? '';
-  final store = FirestoreTournamentStore(repos);
+  final store = ref.read(tournamentStoreProvider);
   SharedPreferences? prefs;
   try {
     prefs = ref.read(sharedPrefsProvider);

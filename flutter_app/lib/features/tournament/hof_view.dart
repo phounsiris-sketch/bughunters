@@ -85,7 +85,7 @@ class _HallOfFameViewState extends ConsumerState<HallOfFameView> {
       );
       if (yes != true) return;
       try {
-        final store = FirestoreTournamentStore(ref.read(reposProvider));
+        final store = ref.read(tournamentStoreProvider);
         await HofService(store: store, gid: gid, me: me, local: local).remove(sid);
         if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${t('delete')} ✔')));
       } catch (_) {

@@ -243,5 +243,5 @@ Future<void> showTnSub(BuildContext context, TnController c, int gi, {List<int>?
       ]);
       return _sheetFrame(ctx, t('tourSubTitle', {'game': lab}), kids);
     });
-  });
+  }).whenComplete(noteCtl.dispose);
 }

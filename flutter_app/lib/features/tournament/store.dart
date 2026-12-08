@@ -7,6 +7,7 @@
 ///  - groups/{gid}/hallOfFame/{sid}: the record of hofRecord (rules hofOk, strict hasOnly)
 library;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:godsmash/core/core.dart';
 
 import 'engine.dart';
@@ -71,3 +72,6 @@ class FirestoreTournamentStore implements TournamentStore {
     await repos.hallOfFame(gid).remove(sid);
   }
 }
+
+/// The store the screens use. Tests override it with a fake.
+final tournamentStoreProvider = Provider<TournamentStore>((ref) => FirestoreTournamentStore(ref.read(reposProvider)));
