@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
 import '../logic/geo.dart';
 import '../logic/public_rules.dart';
@@ -12,15 +13,18 @@ import '../providers.dart';
 import '../services/location.dart';
 import '../widgets/court_ui.dart';
 import '../widgets/place_map.dart';
+import '../widgets/ps_ui.dart';
 import '../widgets/restaurant_ui.dart';
+import 'public_screen.dart' show kPagePad;
 
 enum DirectoryKind { court, restaurant }
 
 /// Public > Courts and Public > Restaurants (js courtsmap.js): a map with a pin for every place, "you are here", nearest
 /// first, directions, search a place to add it, pin an unpinned one by tapping the map.
 class DirectoryTab extends ConsumerStatefulWidget {
-  const DirectoryTab({super.key, required this.kind});
+  const DirectoryTab({super.key, required this.kind, this.header});
   final DirectoryKind kind;
+  final Widget? header;
   @override
   ConsumerState<DirectoryTab> createState() => _DirectoryTabState();
 }
@@ -125,137 +129,262 @@ class _DirectoryTabState extends ConsumerState<DirectoryTab> with AutomaticKeepA
       if (i.id == sel) s = i;
     }
     final games = ref.watch(openGamesProvider).value ?? const <OpenGameDoc>[];
-    return ListView(padding: const EdgeInsets.all(12), children: [
-      PlaceMap(
-        pins: pins,
-        selectedId: sel,
-        here: here,
-        draft: draft,
-        height: 300,
-        restaurant: rest,
-        controller: map,
-        onSelect: (id) => setState(() => sel = id),
-        onTapMap: mode == null ? null : (p) => setState(() => draft = p),
-      ),
-      const SizedBox(height: 8),
-      TextField(
-        controller: q,
-        onChanged: _search,
-        decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: t('cmSearchPh'), isDense: true, suffixIcon: q.text.isEmpty ? null : IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() {
-              q.clear();
-              res = const [];
-            }))),
-      ),
-      if (busy) const LinearProgressIndicator(),
-      for (final r in res)
-        ListTile(
-          dense: true,
-          leading: const Icon(Icons.place_outlined),
-          title: Text(r.name),
-          subtitle: Text(r.addr),
-          trailing: r.km == null ? null : GsChip(fmtKm(r.km!)),
-          onTap: () => setState(() {
-            mode ??= 'add';
-            sel = null;
-            draft = LatLngPoint(r.lat, r.lng);
-            draftName = r.raw ? '' : r.name;
-            draftAddr = r.raw ? '' : r.addr;
-            res = const [];
-            map.move(LatLng(r.lat, r.lng), 17);
-          }),
+    final tk = AppTokens.of(context);
+    final b = Theme.of(context).brightness;
+    final accent = tk.accentText(b);
+    final small = GsText.small.copyWith(color: tk.textMuted);
+
+    Widget fab(String icon, VoidCallback onTap, {bool add = false}) => GsPressable(
+          onTap: onTap,
+          child: Container(
+            width: 42,
+            height: 42,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: add ? tk.primary : tk.card, shape: BoxShape.circle, boxShadow: const [BoxShadow(color: Color(0x4D000000), offset: Offset(0, 3), blurRadius: 10)]),
+            child: GsIcon(icon, size: 20, color: add ? Colors.white : tk.accent),
+          ),
+        );
+    final overlay = <Widget>[
+      Positioned(
+        top: 10,
+        left: 10,
+        right: 62,
+        child: Container(
+          height: 42,
+          decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(21), boxShadow: const [BoxShadow(color: Color(0x4D000000), offset: Offset(0, 3), blurRadius: 10)]),
+          child: Row(children: [
+            Padding(padding: const EdgeInsets.fromLTRB(13, 0, 4, 0), child: GsIcon('search', size: 18, color: tk.accent)),
+            Expanded(
+              child: TextField(
+                controller: q,
+                onChanged: _search,
+                style: const TextStyle(fontSize: Gs.tMd).copyWith(color: tk.text),
+                cursorColor: tk.accent,
+                decoration: InputDecoration(hintText: t('cmSearchPh'), border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, contentPadding: const EdgeInsets.symmetric(horizontal: 8)),
+              ),
+            ),
+            if (q.text.isNotEmpty)
+              GsPressable(
+                onTap: () => setState(() {
+                  q.clear();
+                  res = const [];
+                }),
+                child: Container(width: 26, height: 26, margin: const EdgeInsets.only(right: 8), alignment: Alignment.center, decoration: BoxDecoration(color: tk.chipBg, shape: BoxShape.circle), child: GsIcon('close', size: 14, color: tk.textMuted)),
+              ),
+          ]),
         ),
-      Row(children: [
-        OutlinedButton.icon(
-          onPressed: () async {
+      ),
+      Positioned(
+        top: 10,
+        right: 10,
+        child: Column(children: [
+          fab('target', () async {
             final p = await locateMe(precise: true);
             if (!context.mounted) return;
             if (p == null) return showToast(context, t('noGps'));
             setState(() => here = p);
             map.move(LatLng(p.lat, p.lng), 15);
-          },
-          icon: const Icon(Icons.my_location, size: 16),
-          label: Text(t('cmFindMe')),
-        ),
-        const SizedBox(width: 8),
-        FilledButton.icon(
-          onPressed: () => setState(() {
-            mode = 'add';
-            sel = null;
-            draft = null;
           }),
-          icon: const Icon(Icons.add, size: 16),
-          label: Text(t(rest ? 'restNew' : 'addCourt')),
+          const SizedBox(height: 8),
+          fab('plus', () => setState(() {
+                mode = 'add';
+                sel = null;
+                draft = null;
+              }), add: true),
+        ]),
+      ),
+      if (busy || res.isNotEmpty)
+        Positioned(
+          top: 58,
+          left: 10,
+          right: 10,
+          child: Container(
+            constraints: const BoxConstraints(maxHeight: 240),
+            decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(Gs.rLg), boxShadow: const [BoxShadow(color: Color(0x4D000000), offset: Offset(0, 8), blurRadius: 24)]),
+            child: busy && res.isEmpty
+                ? const PsSpinner()
+                : ListView(shrinkWrap: true, padding: EdgeInsets.zero, children: [
+                    for (var i = 0; i < res.length; i++)
+                      GsPressable(
+                        onTap: () => setState(() {
+                          final r = res[i];
+                          mode ??= 'add';
+                          sel = null;
+                          draft = LatLngPoint(r.lat, r.lng);
+                          draftName = r.raw ? '' : r.name;
+                          draftAddr = r.raw ? '' : r.addr;
+                          res = const [];
+                          map.move(LatLng(r.lat, r.lng), 17);
+                        }),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          decoration: BoxDecoration(border: i == res.length - 1 ? null : Border(bottom: BorderSide(color: tk.border))),
+                          child: Row(children: [
+                            GsIcon('pin', size: 18, color: tk.accent),
+                            const SizedBox(width: 10),
+                            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(res[i].name, maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.body.copyWith(fontWeight: FontWeight.w600, color: tk.text)),
+                              Text(res[i].addr, maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
+                            ])),
+                            if (res[i].km != null) ...[const SizedBox(width: 8), Text(fmtKm(res[i].km!), style: small)],
+                          ]),
+                        ),
+                      ),
+                  ]),
+          ),
         ),
-      ]),
+    ];
+
+    Widget card(Widget child, {bool modeCard = false}) => Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(Gs.rLg), border: Border.all(color: modeCard ? tk.accent : tk.border)),
+          child: child,
+        );
+
+    return ListView(padding: kPagePad, children: [
+      ?widget.header,
+      PlaceMap(
+        pins: pins,
+        selectedId: sel,
+        here: here,
+        draft: draft,
+        height: 330,
+        restaurant: rest,
+        controller: map,
+        overlay: overlay,
+        onSelect: (id) => setState(() => sel = id),
+        onTapMap: mode == null ? null : (p) => setState(() => draft = p),
+      ),
+      const SizedBox(height: 10),
       if (mode != null)
-        GsCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t(draft != null ? 'cmDropped' : 'cmTapToDrop')),
+        card(
+          modeCard: true,
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t(draft != null ? 'cmDropped' : 'cmTapToDrop'), style: GsText.body.copyWith(fontSize: 15, color: tk.text)),
+            const SizedBox(height: 10),
             Row(children: [
-              if (draft != null) FilledButton.icon(onPressed: _confirm, icon: const Icon(Icons.check, size: 16), label: Text(t(mode != 'add' ? 'cmPinHere' : 'cmAddHere'))),
-              const SizedBox(width: 8),
-              OutlinedButton(onPressed: () => setState(() {
+              if (draft != null) ...[
+                Expanded(child: GsButton(label: t(mode != 'add' ? 'cmPinHere' : 'cmAddHere'), icon: 'check', onPressed: _confirm)),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: GsButton(
+                  label: t('cancel'),
+                  kind: GsButtonKind.secondary,
+                  onPressed: () => setState(() {
                     mode = null;
                     draft = null;
                     res = const [];
-                  }), child: Text(t('cancel'))),
+                  }),
+                ),
+              ),
             ]),
           ]),
         )
       else if (s != null)
-        GsCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(child: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w700))),
-              if (here != null && s.pinned) GsChip(fmtKm(distanceKm(here!, LatLngPoint(s.lat!, s.lng!)))),
+        card(
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(s.name, style: GsText.body.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: tk.text)),
+              if (here != null && s.pinned) GsPill(fmtKm(distanceKm(here!, LatLngPoint(s.lat!, s.lng!))), tone: GsPillTone.teal),
               if (!rest && games.where((g) => g.courtId == s!.id && gameStartMs(g.date, g.time) > nowMs()).isNotEmpty)
-                Padding(padding: const EdgeInsets.only(left: 6), child: GsChip(t('upcomingGamesN', {'n': games.where((g) => g.courtId == s!.id && gameStartMs(g.date, g.time) > nowMs()).length}))),
+                GsPill(t('upcomingGamesN', {'n': games.where((g) => g.courtId == s!.id && gameStartMs(g.date, g.time) > nowMs()).length}), tone: GsPillTone.blue),
             ]),
             if (rest) RatingText(s.id),
-            Text(s.location, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 6),
-            Wrap(spacing: 8, children: [
-              FilledButton.icon(onPressed: () => launchUrl(Uri.parse(mapsDirUrl(s!.lat!, s.lng!)), mode: LaunchMode.externalApplication), icon: const Icon(Icons.directions, size: 16), label: Text(t('directions'))),
-              OutlinedButton(
-                onPressed: () async {
-                  if (rest) {
-                    final r = (ref.read(restaurantsProvider).value ?? const <RestaurantDoc>[]).where((x) => x.id == s!.id).firstOrNull;
-                    if (r != null) await showRestaurantForm(context, edit: r);
-                  } else {
-                    final c = (ref.read(courtsProvider).value ?? const <CourtDoc>[]).where((x) => x.id == s!.id).firstOrNull;
-                    if (c != null) await showCourtForm(context, court: c, directoryOnly: true);
-                  }
-                },
-                child: Text(t(rest ? 'restEdit' : 'cmDetails')),
+            Padding(padding: const EdgeInsets.only(top: 2), child: Text(s.location, style: small)),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: GsButton(label: t('directions'), icon: 'pin', onPressed: () => launchUrl(Uri.parse(mapsDirUrl(s!.lat!, s.lng!)), mode: LaunchMode.externalApplication))),
+              const SizedBox(width: 8),
+              Expanded(
+                child: GsButton(
+                  kind: GsButtonKind.secondary,
+                  label: t(rest ? 'restEdit' : 'cmDetails'),
+                  onPressed: () async {
+                    if (rest) {
+                      final r = (ref.read(restaurantsProvider).value ?? const <RestaurantDoc>[]).where((x) => x.id == s!.id).firstOrNull;
+                      if (r != null) await showRestaurantForm(context, edit: r);
+                    } else {
+                      final c = (ref.read(courtsProvider).value ?? const <CourtDoc>[]).where((x) => x.id == s!.id).firstOrNull;
+                      if (c != null) await showCourtForm(context, court: c, directoryOnly: true);
+                    }
+                  },
+                ),
               ),
             ]),
           ]),
         ),
-      if (rest && items.isEmpty) EmptyBox(t('restEmpty'), icon: Icons.restaurant),
-      for (final i in sorted)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(Icons.place, color: i.pinned ? AppTokens.of(context).primary : Theme.of(context).disabledColor),
-          title: Text(i.name),
-          subtitle: Text(i.location),
-          trailing: i.pinned
-              ? Row(mainAxisSize: MainAxisSize.min, children: [
-                  if (here != null) Text(fmtKm(distanceKm(here!, LatLngPoint(i.lat!, i.lng!)))),
-                  IconButton(icon: const Icon(Icons.directions), tooltip: t('directions'), onPressed: () => launchUrl(Uri.parse(mapsDirUrl(i.lat!, i.lng!)), mode: LaunchMode.externalApplication)),
-                ])
-              : TextButton(onPressed: () => setState(() {
-                    mode = i.id;
-                    sel = null;
-                    draft = null;
-                  }), child: Text(t('cmPinOnMap'))),
-          onTap: i.pinned
-              ? () {
-                  setState(() => sel = i.id);
-                  map.move(LatLng(i.lat!, i.lng!), 15);
-                }
-              : null,
+      if (rest && items.isEmpty) EmptyBox(t('restEmpty'), icon: 'dinner'),
+      if (sorted.isNotEmpty)
+        GsCard(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          margin: const EdgeInsets.only(bottom: 10),
+          child: Column(children: [
+            for (var n = 0; n < sorted.length; n++)
+              Builder(builder: (_) {
+                final i = sorted[n];
+                return GsPressable(
+                  onTap: i.pinned
+                      ? () {
+                          setState(() => sel = i.id);
+                          map.move(LatLng(i.lat!, i.lng!), 15);
+                        }
+                      : null,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(border: n == sorted.length - 1 ? null : Border(bottom: BorderSide(color: tk.border))),
+                    child: Row(children: [
+                      PsRoundIcon('pin', off: !i.pinned, size: 34),
+                      const SizedBox(width: 10),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(i.name, style: GsText.body.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: tk.text)),
+                        if (i.location.isNotEmpty) Text(i.location, maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
+                      ])),
+                      if (i.pinned) ...[
+                        if (here != null) Padding(padding: const EdgeInsets.only(right: 6), child: Text(fmtKm(distanceKm(here!, LatLngPoint(i.lat!, i.lng!))), style: small)),
+                        PsIconBtn('pin', tooltip: t('directions'), onTap: () => launchUrl(Uri.parse(mapsDirUrl(i.lat!, i.lng!)), mode: LaunchMode.externalApplication)),
+                      ] else
+                        GsPressable(
+                          onTap: () => setState(() {
+                            mode = i.id;
+                            sel = null;
+                            draft = null;
+                          }),
+                          child: CustomPaint(
+                            painter: _PinDash(accent),
+                            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), child: Text(t('cmPinOnMap'), style: GsText.small.copyWith(fontWeight: FontWeight.w700, color: accent))),
+                          ),
+                        ),
+                    ]),
+                  ),
+                );
+              }),
+          ]),
         ),
-      const SizedBox(height: 80),
     ]);
   }
+}
+
+/// css `.cm-pinbtn`: a dashed accent pill
+class _PinDash extends CustomPainter {
+  _PinDash(this.color);
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final path = Path()..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(.5), const Radius.circular(14)));
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 6) {
+        canvas.drawPath(m.extractPath(d, d + 3.5), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PinDash o) => o.color != color;
 }

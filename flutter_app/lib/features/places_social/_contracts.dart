@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/core.dart';
+import '../../core/ui/ui.dart';
 import 'services/photo_service.dart';
 
 int nowMs() => DateTime.now().millisecondsSinceEpoch;
@@ -50,14 +51,15 @@ Future<Uint8List?> pickPhoto({bool camera = false}) async {
 
 /// Shows an "img:ID" reference, a data URL, or an https address. Missing = a placeholder icon.
 class GsImage extends ConsumerStatefulWidget {
-  const GsImage(this.refOrUrl, {super.key, this.size, this.width, this.height, this.fit = BoxFit.cover, this.radius = 10, this.placeholder});
+  const GsImage(this.refOrUrl, {super.key, this.size, this.width, this.height, this.fit = BoxFit.cover, this.radius = Gs.rInput, this.placeholder});
   final String? refOrUrl;
   final double? size;
   final double? width;
   final double? height;
   final BoxFit fit;
   final double radius;
-  final IconData? placeholder;
+  /// GsIcon name
+  final String? placeholder;
 
   @override
   ConsumerState<GsImage> createState() => _GsImageState();
@@ -77,9 +79,10 @@ class _GsImageState extends ConsumerState<GsImage> {
     final v = widget.refOrUrl;
     final w = widget.width ?? widget.size, h = widget.height ?? widget.size;
     Widget box(Widget child) => ClipRRect(borderRadius: BorderRadius.circular(widget.radius), child: SizedBox(width: w, height: h, child: child));
+    final tk = AppTokens.of(context);
     final ph = box(ColoredBox(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      child: Icon(widget.placeholder ?? Icons.image_outlined, size: (w ?? 40) / 2.2, color: Theme.of(context).colorScheme.onSurfaceVariant),
+      color: tk.surface,
+      child: Center(child: GsIcon(widget.placeholder ?? 'camera', size: (w ?? 40) / 2.2, color: tk.textMuted)),
     ));
     if (v == null || v.isEmpty) return ph;
     if (v.startsWith('https://')) return box(Image.network(v, fit: widget.fit, errorBuilder: (_, _, _) => ph));
@@ -94,7 +97,7 @@ class _GsImageState extends ConsumerState<GsImage> {
   }
 }
 
-/// Small round person picture + name (P0b PersonChip replaces this)
+/// Small round person picture + name (web personHtml)
 class PersonLine extends ConsumerWidget {
   const PersonLine(this.uid, {super.key, this.size = 28, this.suffix, this.onTap});
   final String uid;
@@ -106,81 +109,76 @@ class PersonLine extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final u = ref.watch(usersByIdProvider)[uid];
     final name = u == null ? '?' : (u.name.isEmpty ? '?' : u.name);
-    return InkWell(
+    final tk = AppTokens.of(context);
+    final hasPhoto = u != null && (u.avatarUrl ?? '').isNotEmpty;
+    final face = hasPhoto ? GsImage(u.avatarUrl, size: size, radius: size / 2, placeholder: 'user') : GsAvatar(name: name, uid: uid, size: size);
+    return GsPressable(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        GsImage(u?.avatarUrl, size: size, radius: size / 2, placeholder: Icons.person),
+        face,
         const SizedBox(width: 6),
-        Flexible(child: Text(suffix == null ? name : '$name · $suffix', overflow: TextOverflow.ellipsis)),
+        Flexible(child: Text(suffix == null ? name : '$name · $suffix', overflow: TextOverflow.ellipsis, style: GsText.body.copyWith(color: tk.text))),
       ]),
     );
   }
 }
 
-/// A rounded section card like the web `.card`
-class GsCard extends StatelessWidget {
-  const GsCard({super.key, required this.child, this.padding = const EdgeInsets.all(14), this.onTap});
-  final Widget child;
-  final EdgeInsets padding;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tk = AppTokens.of(context);
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 5),
-      decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: tk.border)),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(borderRadius: BorderRadius.circular(16), onTap: onTap, child: Padding(padding: padding, child: child)),
-      ),
-    );
-  }
-}
-
-class GsChip extends StatelessWidget {
-  const GsChip(this.text, {super.key, this.icon, this.color});
-  final String text;
-  final IconData? icon;
-  final Color? color;
-  @override
-  Widget build(BuildContext context) {
-    final tk = AppTokens.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: (color ?? tk.accent).withValues(alpha: .15), borderRadius: BorderRadius.circular(20)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[Icon(icon, size: 12, color: color ?? tk.accent), const SizedBox(width: 3)],
-        Flexible(child: Text(text, style: TextStyle(fontSize: 12, color: color ?? tk.accent), overflow: TextOverflow.ellipsis)),
-      ]),
-    );
-  }
-}
-
-/// Empty state with an icon and a line, optional action
+/// Empty state: a Solar glyph (GsIcon name), a line and an optional action (core GsEmpty)
 class EmptyBox extends StatelessWidget {
-  const EmptyBox(this.text, {super.key, this.icon = Icons.inbox_outlined, this.action});
+  const EmptyBox(this.text, {super.key, this.icon = 'other', this.action});
   final String text;
-  final IconData icon;
+  final String icon;
   final Widget? action;
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(children: [
-          Icon(icon, size: 44, color: Theme.of(context).colorScheme.onSurfaceVariant),
-          const SizedBox(height: 8),
-          Text(text, textAlign: TextAlign.center),
-          if (action != null) ...[const SizedBox(height: 12), action!],
-        ]),
-      );
+  Widget build(BuildContext context) => GsEmpty(title: text, icon: icon, action: action);
 }
 
-/// Bottom sheet helper
-Future<T?> showSheet<T>(BuildContext context, Widget Function(BuildContext) builder) => showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (c) => Padding(padding: EdgeInsets.only(bottom: MediaQuery.of(c).viewInsets.bottom), child: builder(c)),
+/// Bottom sheet in the web `.sheet` look (card fill, radius 22, grab handle). The child scrolls itself when it needs to.
+Future<T?> showSheet<T>(BuildContext context, Widget Function(BuildContext) builder) => showGsSheet<T>(
+      context,
+      builder: (c) {
+        final tk = AppTokens.of(c);
+        final mq = MediaQuery.of(c);
+        return Container(
+          constraints: BoxConstraints(maxHeight: mq.size.height * 0.9),
+          padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
+          decoration: BoxDecoration(color: tk.card, borderRadius: const BorderRadius.vertical(top: Radius.circular(Gs.rSheet))),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 40, height: 4, margin: const EdgeInsets.only(top: 10, bottom: Gs.s2), decoration: BoxDecoration(color: tk.border, borderRadius: BorderRadius.circular(2))),
+            Flexible(child: builder(c)),
+          ]),
+        );
+      },
     );
+
+/// js askConfirm as a sheet (web `.ask-ico` + title + actions): a tinted round glyph, the question, a full-width action and
+/// an outlined Cancel. [danger] = red trash + red action. true = confirmed. Replaces core askYes in this package.
+Future<bool> askSheet(BuildContext context, String message, {bool danger = false, String? yes, String? body}) async {
+  final r = await showGsSheet<bool>(
+    context,
+    builder: (c) {
+      final tk = AppTokens.of(c);
+      final b = Theme.of(c).brightness;
+      final tint = danger ? tk.red : tk.accent;
+      return GsSheet(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 60,
+            height: 60,
+            margin: const EdgeInsets.only(top: 6, bottom: 12),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: tint.withValues(alpha: .16), shape: BoxShape.circle),
+            child: GsIcon(danger ? 'trash' : 'question', size: 28, color: danger ? tk.dangerText(b) : tk.accentText(b)),
+          ),
+          Text(message, textAlign: TextAlign.center, style: GsText.sheetTitle.copyWith(color: tk.text)),
+          if (body != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(body, textAlign: TextAlign.center, style: GsText.sheetBody.copyWith(color: tk.textMuted))),
+          const SizedBox(height: 20),
+          GsButton(label: yes ?? t('confirm'), kind: danger ? GsButtonKind.danger : GsButtonKind.primary, onPressed: () => Navigator.pop(c, true)),
+          const SizedBox(height: Gs.s2),
+          GsButton(label: t('cancel'), kind: GsButtonKind.secondary, onPressed: () => Navigator.pop(c, false)),
+        ]),
+      );
+    },
+  );
+  return r == true;
+}

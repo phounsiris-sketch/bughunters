@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../logic/geo.dart';
 
 /// One pin on the map
@@ -30,6 +31,7 @@ class PlaceMap extends StatefulWidget {
     this.controller,
     this.initial,
     this.restaurant = false,
+    this.overlay = const [],
   });
   final List<MapPin> pins;
   final String? selectedId;
@@ -41,6 +43,9 @@ class PlaceMap extends StatefulWidget {
   final MapController? controller;
   final LatLngPoint? initial;
   final bool restaurant;
+
+  /// css `.cm-search` / `.cm-tools`: widgets laid over the map (Positioned)
+  final List<Widget> overlay;
 
   @override
   State<PlaceMap> createState() => _PlaceMapState();
@@ -78,7 +83,7 @@ class _PlaceMapState extends State<PlaceMap> {
           alignment: Alignment.topCenter,
           child: GestureDetector(
             onTap: () => widget.onSelect?.call(p.id == widget.selectedId ? null : p.id),
-            child: Icon(widget.restaurant ? Icons.restaurant : Icons.location_on, size: p.id == widget.selectedId ? 44 : 34, color: p.id == widget.selectedId ? tk.accent : tk.primary),
+            child: GsIcon('pin', size: p.id == widget.selectedId ? 44 : 34, color: p.id == widget.selectedId ? tk.accent : (widget.restaurant ? tk.orange : tk.red)),
           ),
         ),
       if (widget.draft != null)
@@ -87,7 +92,7 @@ class _PlaceMapState extends State<PlaceMap> {
           width: 44,
           height: 52,
           alignment: Alignment.topCenter,
-          child: Icon(Icons.place, size: 44, color: tk.red),
+          child: GsIcon('pin', size: 44, color: tk.red),
         ),
       if (widget.here != null)
         Marker(
@@ -99,26 +104,34 @@ class _PlaceMapState extends State<PlaceMap> {
           ),
         ),
     ];
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: SizedBox(
-        height: widget.height,
-        child: FlutterMap(
-          mapController: _c,
-          options: MapOptions(
-            initialCenter: _start(),
-            initialZoom: widget.draft != null || widget.here != null ? 15 : 12,
-            interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
-            onTap: widget.onTapMap == null ? null : (_, p) => widget.onTapMap!(LatLngPoint(p.latitude, p.longitude)),
-          ),
-          children: [
-            TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'app.godsmash', maxZoom: 19),
-            MarkerLayer(markers: markers),
-            SimpleAttributionLayer.singleLink(text: '© OpenStreetMap contributors', onTap: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright'))),
-          ],
+    return Container(
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: tk.border), boxShadow: const [BoxShadow(color: Color(0x1F000000), offset: Offset(0, 6), blurRadius: 20)]),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(17),
+        child: SizedBox(
+          height: widget.height,
+          child: Stack(children: [
+            Positioned.fill(child: ColoredBox(color: tk.chipBg)),
+            Positioned.fill(
+              child: FlutterMap(
+                mapController: _c,
+                options: MapOptions(
+                  initialCenter: _start(),
+                  initialZoom: widget.draft != null || widget.here != null ? 15 : 12,
+                  interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
+                  onTap: widget.onTapMap == null ? null : (_, p) => widget.onTapMap!(LatLngPoint(p.latitude, p.longitude)),
+                ),
+                children: [
+                  TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'app.godsmash', maxZoom: 19),
+                  MarkerLayer(markers: markers),
+                  SimpleAttributionLayer.singleLink(text: '© OpenStreetMap contributors', onTap: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright'))),
+                ],
+              ),
+            ),
+            ...widget.overlay,
+          ]),
         ),
       ),
     );
   }
 }
-

@@ -1,9 +1,11 @@
+import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
 import '../logic/buddy_logic.dart';
 import '../logic/dates.dart';
@@ -12,13 +14,15 @@ import '../providers.dart';
 import '../widgets/calendar_strip.dart';
 import '../widgets/court_ui.dart';
 import '../widgets/person_menu.dart';
+import '../widgets/ps_ui.dart';
 import 'public_screen.dart';
 
 /// Play-buddy finder (js social.js): my opt-in settings, a calendar of free buddies and invites, invite cards,
 /// buddy cards with "Invite to play". Adults only (age from userPrivate.dob). Phone shows only after Accept; the sender
 /// is never told about "Ignore".
 class BuddiesTab extends ConsumerStatefulWidget {
-  const BuddiesTab({super.key});
+  const BuddiesTab({super.key, this.header});
+  final Widget? header;
   @override
   ConsumerState<BuddiesTab> createState() => _BuddiesTabState();
 }
@@ -66,7 +70,9 @@ class _BuddiesTabState extends ConsumerState<BuddiesTab> {
         ? buddyMatches(buddies, me: me, city: city, filter: filter, pickedDay: c.sel, isBlockedPair: (u) => blocked(u.id), canSeeDaysFree: seeDays)
         : const <UserDoc>[];
 
-    return ListView(padding: const EdgeInsets.all(12), children: [
+    final tk = AppTokens.of(context);
+    return ListView(padding: kPagePad, children: [
+      ?widget.header,
       const CityFilter(),
       if (dated.isNotEmpty || pool.isNotEmpty) ...[
         CalendarStrip(
@@ -79,7 +85,14 @@ class _BuddiesTabState extends ConsumerState<BuddiesTab> {
           onNav: (d) => setState(() => cal = c.nav(d, today)),
           onToggle: () => setState(() => cal = c.toggle(today)),
         ),
-        if (c.sel.isNotEmpty) Row(children: [Text(fmtDate(c.sel), style: const TextStyle(fontWeight: FontWeight.w700)), TextButton(onPressed: () => setState(() => cal = c.pick(c.sel)), child: Text(t('clear')))]),
+        if (c.sel.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Text(fmtDate(c.sel), style: GsText.body.copyWith(fontWeight: FontWeight.w700, color: tk.text)),
+              GsPressable(onTap: () => setState(() => cal = c.pick(c.sel)), child: Padding(padding: const EdgeInsets.all(4), child: Text(t('clear'), style: GsText.btnSm.copyWith(color: tk.accentText(Theme.of(context).brightness))))),
+            ]),
+          ),
       ],
       if (pendingIn.isNotEmpty) ...[_H('${t('invitesForYou')} (${pendingIn.length})'), for (final i in pendingIn) _InviteCard(i, incoming: true, today: today)],
       if (accepted.isNotEmpty) ...[_H(t('acceptedInvites')), for (final i in accepted) _InviteCard(i, incoming: i.to == me, today: today)],
@@ -89,35 +102,37 @@ class _BuddiesTabState extends ConsumerState<BuddiesTab> {
       else
         GsCard(
           child: Row(children: [
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(t('buddyOnTitle'), style: const TextStyle(fontWeight: FontWeight.w700)), Text(t('buddyOnHint'), style: Theme.of(context).textTheme.bodySmall)])),
-            IconButton(onPressed: () => setState(() => editing = true), icon: const Icon(Icons.edit_outlined)),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t('buddyOnTitle'), style: GsText.body.copyWith(fontWeight: FontWeight.w700, color: tk.text)),
+              const SizedBox(height: 2),
+              Text(t('buddyOnHint'), style: GsText.small.copyWith(color: tk.textMuted)),
+            ])),
+            PsIconBtn('edit', tooltip: t('edit'), onTap: () => setState(() => editing = true)),
           ]),
         ),
       if (on) ...[
-        Row(children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
-            child: DropdownButtonFormField<String>(
-              initialValue: filter.looking,
-              isDense: true,
-              items: [DropdownMenuItem(value: '', child: Text(t('lookingForAny'))), for (final x in ['doubles', 'mixed', 'singles', 'dinner']) DropdownMenuItem(value: x, child: Text(t('look_$x')))],
-              onChanged: (v) => setState(() => filter = BuddyFilter(looking: v ?? '', level: filter.level)),
+            child: PsSelect<String>(
+              value: filter.looking,
+              items: {'': t('lookingForAny'), for (final x in ['doubles', 'mixed', 'singles', 'dinner']) x: t('look_$x')},
+              onChanged: (v) => setState(() => filter = BuddyFilter(looking: v, level: filter.level)),
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: DropdownButtonFormField<String>(
-              initialValue: filter.level,
-              isDense: true,
-              items: [DropdownMenuItem(value: '', child: Text(t('anyLevel'))), for (final l in Level.values) DropdownMenuItem(value: l.wire, child: Text('${l.short} · ${t('lvName_${l.wire}')}'))],
-              onChanged: (v) => setState(() => filter = BuddyFilter(looking: filter.looking, level: v ?? '')),
+            child: PsSelect<String>(
+              value: filter.level,
+              items: {'': t('anyLevel'), for (final l in Level.values) l.wire: '${l.short} · ${t('lvName_${l.wire}')}'},
+              onChanged: (v) => setState(() => filter = BuddyFilter(looking: filter.looking, level: v)),
             ),
           ),
         ]),
-        if (buddies == null) const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())),
-        if (buddies != null && list.isEmpty) EmptyBox(t(c.sel.isNotEmpty ? 'noBuddiesDay' : 'noBuddies'), icon: Icons.people_outline),
+        const SizedBox(height: Gs.s3),
+        if (buddies == null) const PsSpinner(),
+        if (buddies != null && list.isEmpty) EmptyBox(t(c.sel.isNotEmpty ? 'noBuddiesDay' : 'noBuddies'), icon: 'users'),
         for (final u in list) _BuddyCard(u, invOut: invOut, inMyGroup: inGroup.contains(u.id), seeDays: seeDays(u)),
       ],
-      const SizedBox(height: 80),
     ]);
   }
 }
@@ -134,7 +149,7 @@ class _H extends StatelessWidget {
   const _H(this.text);
   final String text;
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.fromLTRB(2, 12, 2, 4), child: Text(text, style: Theme.of(context).textTheme.titleSmall));
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.fromLTRB(2, 12, 2, 6), child: GsSectionTitle(text));
 }
 
 class _BuddySetup extends ConsumerStatefulWidget {
@@ -181,46 +196,51 @@ class _BuddySetupState extends ConsumerState<_BuddySetup> {
   @override
   Widget build(BuildContext context) {
     final adult = widget.age != null && widget.age! >= 18;
+    final tk = AppTokens.of(context);
+    final label = GsText.formLabel.copyWith(color: tk.textSecondary);
     return GsCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(t('playBuddies'), style: Theme.of(context).textTheme.titleMedium),
-        Text(t('buddyIntro'), style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 8),
+        PsCardTitle(t('playBuddies'), icon: 'users'),
+        Text(t('buddyIntro'), style: GsText.body.copyWith(color: tk.textMuted)),
+        const SizedBox(height: Gs.s3),
         if (!adult) ...[
-          Text(t(widget.age == null ? 'buddyNeedDob' : 'buddyAdultsOnly')),
-          OutlinedButton(onPressed: () => context.push('/profile'), child: Text(t('myProfile'))),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: tk.orange.withValues(alpha: .14), borderRadius: BorderRadius.circular(Gs.rMd)),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              GsIcon('lock', size: 20, color: tk.orange),
+              const SizedBox(width: 10),
+              Expanded(child: Text(t(widget.age == null ? 'buddyNeedDob' : 'buddyAdultsOnly'), style: GsText.body.copyWith(color: tk.orange))),
+            ]),
+          ),
+          const SizedBox(height: Gs.s3),
+          GsButton(label: t('myProfile'), kind: GsButtonKind.secondary, onPressed: () => context.push('/profile')),
         ] else ...[
-          Text('${t('lookingFor')} *', style: Theme.of(context).textTheme.labelLarge),
-          Wrap(spacing: 6, children: [
-            for (final x in ['doubles', 'mixed', 'singles', 'dinner'])
-              FilterChip(label: Text(t('look_$x')), selected: looking.contains(x), onSelected: (v) => setState(() => v ? looking.add(x) : looking.remove(x))),
+          Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('${t('lookingFor')} *', style: label)),
+          GsChips(children: [
+            for (final x in ['doubles', 'mixed', 'singles', 'dinner']) GsChip(t('look_$x'), selected: looking.contains(x), onTap: () => setState(() => looking.contains(x) ? looking.remove(x) : looking.add(x))),
           ]),
-          DropdownButtonFormField<String>(
-            initialValue: who,
-            decoration: InputDecoration(labelText: '${t('whoMayInvite')} *'),
-            items: [for (final x in ['groups', 'played', 'anyone']) DropdownMenuItem(value: x, child: Text(t('invitePolicy_$x')))],
-            onChanged: (v) => setState(() => who = v ?? 'groups'),
-          ),
-          DropdownButtonFormField<String>(
-            initialValue: city,
-            decoration: InputDecoration(labelText: t('city')),
-            items: [for (final c in City.all) DropdownMenuItem(value: c, child: Text(t(City.i18nKey(c))))],
-            onChanged: (v) => setState(() => city = v ?? city),
-          ),
-          TextField(controller: intro, maxLength: 120, decoration: InputDecoration(labelText: t('shortIntro'), hintText: t('shortIntroHint'))),
-          Text(t('daysFree'), style: Theme.of(context).textTheme.labelLarge),
-          Wrap(spacing: 6, children: [
-            for (final d in [1, 2, 3, 4, 5, 6, 0]) FilterChip(label: Text(weekdayShort(d)), selected: days.contains(d), onSelected: (v) => setState(() => v ? days.add(d) : days.remove(d))),
+          PsSelect<String>(label: '${t('whoMayInvite')} *', value: who, items: {for (final x in ['groups', 'played', 'anyone']) x: t('invitePolicy_$x')}, onChanged: (v) => setState(() => who = v)),
+          PsSelect<String>(label: t('city'), value: city, items: {for (final c in City.all) c: t(City.i18nKey(c))}, onChanged: (v) => setState(() => city = v)),
+          GsInput(controller: intro, label: t('shortIntro'), hint: t('shortIntroHint'), inputFormatters: [LengthLimitingTextInputFormatter(120)]),
+          Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(t('daysFree'), style: label)),
+          GsChips(margin: const EdgeInsets.only(bottom: 4), children: [
+            for (final d in [1, 2, 3, 4, 5, 6, 0]) GsChip(weekdayShort(d), selected: days.contains(d), onTap: () => setState(() => days.contains(d) ? days.remove(d) : days.add(d))),
           ]),
-          Text(t('buddyDaysHint'), style: Theme.of(context).textTheme.bodySmall),
+          PsHint(t('buddyDaysHint')),
+          const SizedBox(height: Gs.s3),
           Row(children: [
-            Expanded(child: OutlinedButton(onPressed: () => _time(true), child: Text(from.isEmpty ? t('timeFrom') : from))),
-            const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('–')),
-            Expanded(child: OutlinedButton(onPressed: () => _time(false), child: Text(to.isEmpty ? t('timeTo') : to))),
+            Expanded(child: GsButton(label: from.isEmpty ? t('timeFrom') : from, kind: GsButtonKind.secondary, onPressed: () => _time(true))),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text('–', style: GsText.body.copyWith(color: tk.text))),
+            Expanded(child: GsButton(label: to.isEmpty ? t('timeTo') : to, kind: GsButtonKind.secondary, onPressed: () => _time(false))),
           ]),
-          const SizedBox(height: 10),
-          FilledButton(onPressed: () => _save(true), child: Text(t((widget.me?.buddyOn ?? false) ? 'save' : 'buddyTurnOn'))),
-          if (widget.me?.buddyOn ?? false) OutlinedButton(onPressed: () => _save(false), child: Text(t('buddyTurnOff'))),
+          const SizedBox(height: Gs.s3),
+          GsButton(label: t((widget.me?.buddyOn ?? false) ? 'save' : 'buddyTurnOn'), onPressed: () => _save(true)),
+          if (widget.me?.buddyOn ?? false) ...[
+            const SizedBox(height: Gs.s2),
+            GsButton(label: t('buddyTurnOff'), kind: GsButtonKind.secondary, onPressed: () => _save(false)),
+          ],
         ],
       ]),
     );
@@ -244,32 +264,33 @@ class _BuddyCard extends ConsumerWidget {
     final played = sessions.any((s) => s.players.contains(u.id) && s.players.contains(me));
     final days = buddyDays(u, canSeeDaysFree: seeDays)..sort((a, b) => (a == 0 ? 7 : a).compareTo(b == 0 ? 7 : b));
     final lvl = u.selfLevel;
+    final tk = AppTokens.of(context);
     return GsCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        InkWell(
+        GsPressable(
           onTap: () => context.push(Routes.userPath(u.id)),
           child: Row(children: [
-            GsImage(u.avatarUrl, size: 44, radius: 22, placeholder: Icons.person),
-            const SizedBox(width: 10),
+            (u.avatarUrl ?? '').isEmpty ? GsAvatar(name: u.name, uid: u.id, size: 44) : GsImage(u.avatarUrl, size: 44, radius: 22, placeholder: 'user'),
+            const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${u.name}${lvl == null ? '' : ' · ${lvl.short}'}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-              if ('${bb['intro'] ?? ''}'.isNotEmpty) Text('${bb['intro']}'),
+              Text('${u.name}${lvl == null ? '' : ' · ${lvl.short}'}', style: const TextStyle(fontSize: Gs.tMd, fontWeight: FontWeight.w700).copyWith(color: tk.text)),
+              if ('${bb['intro'] ?? ''}'.isNotEmpty) Text('${bb['intro']}', style: GsText.small.copyWith(fontSize: 13, color: tk.textSecondary)),
             ])),
           ]),
         ),
-        const SizedBox(height: 6),
-        Wrap(spacing: 6, runSpacing: 4, children: [
-          for (final x in ((bb['lookingFor'] as List?) ?? const [])) GsChip(t('look_$x')),
-          if (days.isNotEmpty) GsChip(days.map(weekdayShort).join(', '), icon: Icons.calendar_today),
-          if ('${bb['times'] ?? ''}'.isNotEmpty) GsChip('${bb['times']}', icon: Icons.schedule),
-        ]),
         const SizedBox(height: 8),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final x in ((bb['lookingFor'] as List?) ?? const [])) PsTag(t('look_$x')),
+          if (days.isNotEmpty) PsTag(days.map(weekdayShort).join(', '), icon: 'calendar'),
+          if ('${bb['times'] ?? ''}'.isNotEmpty) PsTag('${bb['times']}', icon: 'clock'),
+        ]),
+        const SizedBox(height: 10),
         if (pending)
-          GsChip(t('inviteSent'), color: AppTokens.of(context).orange)
+          GsPill(t('inviteSent'), tone: GsPillTone.orange)
         else if (canInvite(u, inMyGroup: inMyGroup, playedTogether: played))
-          FilledButton(onPressed: () => showInviteSheet(context, u.id), child: Text(t('inviteToPlay')))
+          GsButton(label: t('inviteToPlay'), onPressed: () => showInviteSheet(context, u.id))
         else
-          Text(t('invitesOnlyKnown'), style: Theme.of(context).textTheme.bodySmall),
+          PsHint(t('invitesOnlyKnown')),
       ]),
     );
   }
@@ -300,58 +321,56 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
     final games = (ref.watch(openGamesProvider).value ?? const <OpenGameDoc>[]).where((g) => g.players.contains(me) && gameStartMs(g.date, g.time) > nowMs()).toList();
     final out = ref.watch(invitesOutProvider).value ?? const <InviteDoc>[];
     final custom = gameId.isEmpty;
+    final tk = AppTokens.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(t('inviteName', {'name': u?.name ?? ''}), style: Theme.of(context).textTheme.titleLarge),
-          DropdownButtonFormField<String>(
-            initialValue: gameId,
-            decoration: InputDecoration(labelText: '${t('suggestedGame')} *'),
-            items: [
-              for (final g in games) DropdownMenuItem(value: g.id, child: Text('${fmtDate(g.date)} ${g.time} · ${g.courtName}')),
-              DropdownMenuItem(value: '', child: Text(t('pickDateCourt'))),
-            ],
-            onChanged: (v) => setState(() => gameId = v ?? ''),
+          Padding(padding: const EdgeInsets.only(bottom: Gs.s4), child: Text(t('inviteName', {'name': u?.name ?? ''}), textAlign: TextAlign.center, style: GsText.sheetTitle.copyWith(color: tk.text))),
+          PsSelect<String>(
+            label: '${t('suggestedGame')} *',
+            value: gameId,
+            items: {for (final g in games) g.id: '${fmtDate(g.date)} ${g.time} · ${g.courtName}', '': t('pickDateCourt')},
+            onChanged: (v) => setState(() => gameId = v),
           ),
           if (custom) ...[
             Row(children: [
               Expanded(
-                child: OutlinedButton(
+                child: GsButton(
+                  kind: GsButtonKind.secondary,
+                  label: fmtDate(date),
                   onPressed: () async {
                     final d = await showDatePicker(context: context, initialDate: DateTime.parse(date), firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
                     if (d != null) setState(() => date = todayIso(d));
                   },
-                  child: Text(fmtDate(date)),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: OutlinedButton(
+                child: GsButton(
+                  kind: GsButtonKind.secondary,
+                  label: time,
                   onPressed: () async {
                     final r = await showTimePicker(context: context, initialTime: TimeOfDay(hour: int.parse(time.substring(0, 2)), minute: int.parse(time.substring(3, 5))));
                     if (r != null) setState(() => time = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}');
                   },
-                  child: Text(time),
                 ),
               ),
             ]),
-            const SizedBox(height: 8),
+            const SizedBox(height: Gs.groupGap),
             CourtPicker(value: court?.id, directory: true, onChanged: (c) => setState(() => court = c)),
           ],
-          DropdownButtonFormField<int>(
-            initialValue: weeks,
-            decoration: InputDecoration(labelText: t('repeatLabel')),
-            items: [
-              DropdownMenuItem(value: 1, child: Text(t('repeatNone'))),
-              for (final n in [2, 3, 4, 5, 6, 8, 10, 12]) DropdownMenuItem(value: n, child: Text('${t('repeatWeekly')} · ${t('repeatTimes', {'n': n})}')),
-            ],
-            onChanged: (v) => setState(() => weeks = v ?? 1),
+          PsSelect<int>(
+            label: t('repeatLabel'),
+            value: weeks,
+            items: {1: t('repeatNone'), for (final n in [2, 3, 4, 5, 6, 8, 10, 12]) n: '${t('repeatWeekly')} · ${t('repeatTimes', {'n': n})}'},
+            onChanged: (v) => setState(() => weeks = v),
           ),
-          TextField(controller: msg, maxLength: 120, decoration: InputDecoration(labelText: t('message'), hintText: t('inviteMsgHint'))),
-          Text(t('inviteSafety'), style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 10),
-          FilledButton(
+          GsInput(controller: msg, label: t('message'), hint: t('inviteMsgHint'), inputFormatters: [LengthLimitingTextInputFormatter(120)]),
+          PsHint(t('inviteSafety')),
+          const SizedBox(height: Gs.s3),
+          GsButton(
+            label: t('inviteToPlay'),
             onPressed: () async {
               if (out.where((i) => i.status == 'pending').length >= maxOpenInvites) return showToast(context, t('tooManyInvites', {'n': maxOpenInvites}));
               final m = msg.text.trim();
@@ -382,7 +401,6 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
                 if (context.mounted) showToast(context, '$e'.contains('permission-denied') ? t('inviteNotAllowed') : errorText(e));
               }
             },
-            child: Text(t('inviteToPlay')),
           ),
         ]),
       ),
@@ -401,43 +419,47 @@ class _InviteCard extends ConsumerWidget {
     final other = incoming ? i.from : i.to;
     final u = ref.watch(usersByIdProvider)[other];
     final repos = ref.read(reposProvider);
+    final tk = AppTokens.of(context);
     return GsCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        InkWell(
+        GsPressable(
           onTap: () => context.push(Routes.userPath(other)),
           child: Row(children: [
-            GsImage(u?.avatarUrl, size: 40, radius: 20, placeholder: Icons.person),
-            const SizedBox(width: 10),
+            (u?.avatarUrl ?? '').isEmpty ? GsAvatar(name: u?.name ?? '?', uid: other, size: 40) : GsImage(u?.avatarUrl, size: 40, radius: 20, placeholder: 'user'),
+            const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(u?.name ?? '?', style: const TextStyle(fontWeight: FontWeight.w700)),
-              Text('${fmtDate(nextInviteDate(i, today))} ${i.time} · ${i.courtName}${(i.repeatWeeks ?? 1) > 1 ? ' · ${t('repeatWeekly')} ×${i.repeatWeeks}' : ''}', style: Theme.of(context).textTheme.bodySmall),
+              Text(u?.name ?? '?', style: GsText.body.copyWith(fontWeight: FontWeight.w700, color: tk.text)),
+              Text('${fmtDate(nextInviteDate(i, today))} ${i.time} · ${i.courtName}${(i.repeatWeeks ?? 1) > 1 ? ' · ${t('repeatWeekly')} ×${i.repeatWeeks}' : ''}', style: GsText.small.copyWith(color: tk.textMuted)),
             ])),
           ]),
         ),
-        if (i.message.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('“${i.message}”')),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 6, children: [
+        if (i.message.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('“${i.message}”', style: GsText.small.copyWith(fontSize: 13, color: tk.textSecondary))),
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
           if (i.status == 'accepted') ...[
             // contact only after both agreed
             if ((u?.phone ?? '').isNotEmpty) ...[
-              FilledButton(onPressed: () => launchUrl(Uri.parse('https://wa.me/${u!.phone.replaceAll(RegExp(r'\D'), '')}'), mode: LaunchMode.externalApplication), child: const Text('WhatsApp')),
-              OutlinedButton.icon(onPressed: () => launchUrl(Uri.parse('tel:${u!.phone}')), icon: const Icon(Icons.phone, size: 14), label: Text(t('call'))),
+              GsButton(size: GsButtonSize.small, expand: false, kind: GsButtonKind.share, label: 'WhatsApp', onPressed: () => launchUrl(Uri.parse('https://wa.me/${u!.phone.replaceAll(RegExp(r'\D'), '')}'), mode: LaunchMode.externalApplication)),
+              GsButton(size: GsButtonSize.small, expand: false, kind: GsButtonKind.secondary, icon: 'phone', label: t('call'), onPressed: () => launchUrl(Uri.parse('tel:${u!.phone}'))),
             ] else
-              Text(t('noPhoneShared'), style: Theme.of(context).textTheme.bodySmall),
-            if (i.gameId != null) OutlinedButton(onPressed: () => context.go(Routes.publicPath()), child: Text(t('openGames'))),
+              PsHint(t('noPhoneShared')),
+            if (i.gameId != null) GsButton(size: GsButtonSize.small, expand: false, kind: GsButtonKind.secondary, label: t('openGames'), onPressed: () => context.go(Routes.publicPath())),
           ] else if (incoming) ...[
-            FilledButton(onPressed: () => runWrite(context, () => repos.invites.patch(i.id, {'status': 'accepted', 'respondedAt': nowMs()}), ok: '${t('accept')} ✔'), child: Text(t('accept'))),
-            OutlinedButton(onPressed: () => runWrite(context, () => repos.invites.patch(i.id, {'status': 'ignored', 'respondedAt': nowMs()}), ok: '${t('ignore')} ✔'), child: Text(t('ignore'))),
+            GsButton(size: GsButtonSize.small, expand: false, label: t('accept'), onPressed: () => runWrite(context, () => repos.invites.patch(i.id, {'status': 'accepted', 'respondedAt': nowMs()}), ok: '${t('accept')} ✔')),
+            GsButton(size: GsButtonSize.small, expand: false, kind: GsButtonKind.secondary, label: t('ignore'), onPressed: () => runWrite(context, () => repos.invites.patch(i.id, {'status': 'ignored', 'respondedAt': nowMs()}), ok: '${t('ignore')} ✔')),
           ] else ...[
             // the sender never learns about "Ignore"
-            GsChip(t('inviteSent'), color: AppTokens.of(context).orange),
-            OutlinedButton(
+            GsPill(t('inviteSent'), tone: GsPillTone.orange),
+            GsButton(
+              size: GsButtonSize.small,
+              expand: false,
+              kind: GsButtonKind.secondary,
+              label: t('withdraw'),
               onPressed: () async {
-                if (await askYes(context, t('confirmWithdrawInvite'), danger: true, yes: t('confirm')) && context.mounted) {
+                if (await askSheet(context, t('confirmWithdrawInvite'), danger: true, yes: t('confirm')) && context.mounted) {
                   await runWrite(context, () => repos.invites.remove(i.id));
                 }
               },
-              child: Text(t('withdraw')),
             ),
           ],
         ]),

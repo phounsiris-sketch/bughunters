@@ -1,9 +1,12 @@
+import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
+import 'ps_ui.dart';
 import '../_contracts.dart';
 import '../logic/geo.dart';
 import '../logic/photo_logic.dart';
@@ -18,7 +21,7 @@ class RatingText extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final st = restaurantStats(ref.watch(reviewsProvider).value ?? const [], restaurantId);
-    final style = Theme.of(context).textTheme.bodySmall;
+    final style = GsText.small.copyWith(color: AppTokens.of(context).textMuted);
     if (st.n == 0) return Text(t('restNoReviews'), style: style);
     return Text('${st.avg.toStringAsFixed(1)} ${starsText(st.avg)} (${st.n})', style: style);
   }
@@ -29,7 +32,7 @@ class RestThumb extends StatelessWidget {
   final RestaurantDoc? r;
   final double size;
   @override
-  Widget build(BuildContext context) => GsImage(r?.photo, size: size, radius: size / 2, placeholder: Icons.restaurant);
+  Widget build(BuildContext context) => GsImage(r?.photo, size: size, radius: size / 2, placeholder: 'dinner');
 }
 
 /// Exposed to P2 (session dinner field): a field that shows the chosen restaurant and opens the picker.
@@ -51,22 +54,26 @@ class RestaurantPicker extends ConsumerWidget {
       if (x.id == value) r = x;
     }
     if (value == null || value!.isEmpty) {
-      return OutlinedButton.icon(
-        onPressed: () => _choose(context),
-        icon: const Icon(Icons.add),
-        label: Text(t('chooseRestaurant')),
-      );
+      return GsButton(label: t('chooseRestaurant'), icon: 'plus', kind: GsButtonKind.secondary, onPressed: () => _choose(context));
     }
-    return Row(children: [
-      RestThumb(r, size: 40),
-      const SizedBox(width: 10),
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(r?.name ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
-        if (r != null && r.location.isNotEmpty) Text(r.location, style: Theme.of(context).textTheme.bodySmall),
-      ])),
-      TextButton(onPressed: () => _choose(context), child: Text(t('change'))),
-      IconButton(onPressed: () => onChanged('', ''), icon: const Icon(Icons.close), tooltip: t('removePin')),
-    ]);
+    final tk = AppTokens.of(context);
+    return GsCard(
+      padding: const EdgeInsets.all(10),
+      margin: const EdgeInsets.only(bottom: Gs.s2),
+      child: Row(children: [
+        RestThumb(r, size: 40),
+        const SizedBox(width: 10),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(r?.name ?? '', style: GsText.body.copyWith(fontWeight: FontWeight.w700, color: tk.text)),
+          if (r != null && r.location.isNotEmpty) Text(r.location, style: GsText.small.copyWith(color: tk.textMuted)),
+        ])),
+        GsPressable(
+          onTap: () => _choose(context),
+          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), child: Text(t('change'), style: GsText.btnSm.copyWith(color: tk.accentText(Theme.of(context).brightness)))),
+        ),
+        PsIconBtn('close', onTap: () => onChanged('', ''), tooltip: t('removePin')),
+      ]),
+    );
   }
 
   Future<void> _choose(BuildContext context) async {
@@ -92,34 +99,42 @@ class _RestPickerSheetState extends ConsumerState<_RestPickerSheet> {
   Widget build(BuildContext context) {
     final all = ref.watch(restaurantsProvider).value ?? const <RestaurantDoc>[];
     final list = filterRestaurants(all, q);
+    final tk = AppTokens.of(context);
     return SizedBox(
       height: MediaQuery.of(context).size.height * .75,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(t('chooseRestaurant'), style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 8),
-          TextField(onChanged: (v) => setState(() => q = v), decoration: InputDecoration(hintText: t('restSearch'), prefixIcon: const Icon(Icons.search))),
+          Padding(padding: const EdgeInsets.only(top: 4, bottom: 12), child: Text(t('chooseRestaurant'), textAlign: TextAlign.center, style: GsText.sheetTitle.copyWith(color: tk.text))),
+          PsSearchField(icon: 'search', hint: t('restSearch'), onChanged: (v) => setState(() => q = v)),
           Expanded(
             child: list.isEmpty
-                ? EmptyBox(t(all.isNotEmpty ? 'restNoMatch' : 'restEmpty'), icon: Icons.restaurant)
+                ? EmptyBox(t(all.isNotEmpty ? 'restNoMatch' : 'restEmpty'), icon: 'dinner')
                 : ListView(children: [
-                    for (final r in list)
-                      ListTile(
-                        leading: RestThumb(r),
-                        title: Text(r.name),
-                        subtitle: r.location.isEmpty ? null : Text(r.location),
-                        trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                          RatingText(r.id),
-                          if (hasPin(r.lat, r.lng)) const Icon(Icons.place, size: 12),
+                    for (var i = 0; i < list.length; i++)
+                      PsRow(
+                        last: i == list.length - 1,
+                        onTap: () => Navigator.pop(context, list[i]),
+                        child: Row(children: [
+                          RestThumb(list[i]),
+                          const SizedBox(width: 10),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(list[i].name, style: GsText.body.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: tk.text)),
+                            if (list[i].location.isNotEmpty) Text(list[i].location, style: GsText.small.copyWith(color: tk.textMuted)),
+                          ])),
+                          Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                            RatingText(list[i].id),
+                            if (hasPin(list[i].lat, list[i].lng)) GsIcon('pin', size: 12, color: tk.textMuted),
+                          ]),
                         ]),
-                        onTap: () => Navigator.pop(context, r),
                       ),
                   ]),
           ),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.add),
-            label: Text(t('restNew')),
+          const SizedBox(height: Gs.s2),
+          GsButton(
+            label: t('restNew'),
+            icon: 'plus',
+            kind: GsButtonKind.secondary,
             onPressed: () async {
               final saved = await showRestaurantForm(context, prefillName: q);
               if (saved != null && context.mounted) {
@@ -128,7 +143,7 @@ class _RestPickerSheetState extends ConsumerState<_RestPickerSheet> {
               }
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 18),
         ]),
       ),
     );
@@ -204,16 +219,14 @@ class _RestFormState extends ConsumerState<_RestForm> {
 
   @override
   Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
     return SizedBox(
       height: MediaQuery.of(context).size.height * .9,
-      child: ListView(padding: const EdgeInsets.symmetric(horizontal: 16), children: [
-        Text(t(widget.edit != null ? 'restEdit' : 'restNew'), style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 12),
-        TextField(controller: name, maxLength: restNameMax, decoration: InputDecoration(labelText: '${t('restName')} *')),
-        TextField(controller: loc, maxLength: restLocMax, decoration: InputDecoration(labelText: t('location'), hintText: t('addressHint'))),
-        const SizedBox(height: 8),
-        Text(t('mapPin'), style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: 6),
+      child: ListView(padding: const EdgeInsets.symmetric(horizontal: 18), children: [
+        PsFormTitle(t(widget.edit != null ? 'restEdit' : 'restNew')),
+        GsInput(label: '${t('restName')} *', controller: name, inputFormatters: [LengthLimitingTextInputFormatter(restNameMax)]),
+        GsInput(label: t('location'), hint: t('addressHint'), controller: loc, inputFormatters: [LengthLimitingTextInputFormatter(restLocMax)]),
+        Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(t('mapPin'), style: GsText.formLabel.copyWith(color: tk.textSecondary))),
         MapPickerField(
           lat: pin?.lat,
           lng: pin?.lng,
@@ -223,26 +236,28 @@ class _RestFormState extends ConsumerState<_RestForm> {
             if (loc.text.trim().isEmpty) loc.text = a;
           },
         ),
-        Text(t('restNeedPlaceHint'), style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 12),
+        PsHint(t('restNeedPlaceHint')),
+        const SizedBox(height: Gs.s3),
         Row(children: [
           if (photo != null)
-            ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.memory(photo!, width: 64, height: 64, fit: BoxFit.cover))
+            ClipRRect(borderRadius: BorderRadius.circular(Gs.rInput), child: Image.memory(photo!, width: 64, height: 64, fit: BoxFit.cover))
           else
-            GsImage(widget.edit?.photo, size: 64, placeholder: Icons.restaurant),
+            GsImage(widget.edit?.photo, size: 64, placeholder: 'dinner'),
           const SizedBox(width: 12),
-          OutlinedButton.icon(onPressed: _pickPhoto, icon: const Icon(Icons.photo_camera_outlined, size: 16), label: Text(t('restPhoto'))),
+          Expanded(child: GsButton(label: t('restPhoto'), icon: 'camera', kind: GsButtonKind.secondary, onPressed: _pickPhoto)),
         ]),
         if (dup != null)
           GsCard(
+            margin: const EdgeInsets.only(top: Gs.s3),
+            borderColor: tk.orange,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t('restDuplicate'), style: const TextStyle(fontWeight: FontWeight.w700)),
-              Text('${dup!.name}${dup!.location.isEmpty ? '' : ' · ${dup!.location}'}'),
-              TextButton(onPressed: () => Navigator.pop(context, dup), child: Text(t('restUseExisting'))),
+              Text(t('restDuplicate'), style: GsText.body.copyWith(fontWeight: FontWeight.w700, color: tk.text)),
+              Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text('${dup!.name}${dup!.location.isEmpty ? '' : ' · ${dup!.location}'}', style: GsText.small.copyWith(color: tk.textMuted))),
+              GsButton(label: t('restUseExisting'), kind: GsButtonKind.secondary, onPressed: () => Navigator.pop(context, dup)),
             ]),
           ),
-        const SizedBox(height: 16),
-        FilledButton(onPressed: saving ? null : _save, child: Text(t('save'))),
+        const SizedBox(height: Gs.s4),
+        GsButton(label: t('save'), loading: saving, onPressed: saving ? null : _save),
         const SizedBox(height: 24),
       ]),
     );
@@ -272,21 +287,26 @@ class _ReviewBoxState extends ConsumerState<RestaurantReviewBox> {
       stars = mine.stars;
       comment.text = mine.comment;
     }
+    final tk = AppTokens.of(context);
     return GsCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(t(mine != null ? 'revYours' : 'revRate'), style: Theme.of(context).textTheme.bodySmall),
+        Text(t(mine != null ? 'revYours' : 'revRate'), style: GsText.formLabel.copyWith(color: tk.textSecondary)),
+        const SizedBox(height: Gs.s2),
         Row(children: [
           for (var n = 1; n <= 5; n++)
-            IconButton(
-              onPressed: () => setState(() => stars = n),
-              icon: Icon(n <= stars ? Icons.star : Icons.star_border, color: AppTokens.of(context).orange),
-              tooltip: '$n',
+            GsPressable(
+              onTap: () => setState(() => stars = n),
+              semanticLabel: '$n',
+              child: Padding(padding: const EdgeInsets.only(right: 6), child: Icon(n <= stars ? Icons.star_rounded : Icons.star_outline_rounded, size: 32, color: tk.orange)),
             ),
         ]),
-        TextField(controller: comment, maxLength: restCommentMax, decoration: InputDecoration(hintText: t('revComment'))),
+        const SizedBox(height: Gs.s3),
+        GsInput(hint: t('revComment'), controller: comment, inputFormatters: [LengthLimitingTextInputFormatter(restCommentMax)]),
         Row(children: [
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
+          GsButton(
+            label: t('revSave'),
+            expand: false,
+            size: GsButtonSize.small,
             onPressed: () async {
               if (stars < 1) {
                 showToast(context, t('revPickStars'));
@@ -302,13 +322,16 @@ class _ReviewBoxState extends ConsumerState<RestaurantReviewBox> {
                 ok: t('revThanks'),
               );
             },
-            child: Text(t('revSave')),
           ),
           const SizedBox(width: 8),
           if (mine != null)
-            OutlinedButton(
+            GsButton(
+              label: t('delete'),
+              expand: false,
+              size: GsButtonSize.small,
+              kind: GsButtonKind.secondary,
               onPressed: () async {
-                if (!await askYes(context, '${t('delete')}?', danger: true, yes: t('delete'))) return;
+                if (!await askSheet(context, '${t('delete')}?', danger: true, yes: t('delete'))) return;
                 if (!context.mounted) return;
                 final repos = ref.read(reposProvider);
                 await runWrite(context, () => repos.restaurantReviews.remove(RestaurantReviewDoc.idFor(widget.restaurantId, uid)));
@@ -320,7 +343,6 @@ class _ReviewBoxState extends ConsumerState<RestaurantReviewBox> {
                   });
                 }
               },
-              child: Text(t('delete')),
             ),
         ]),
       ]),
@@ -348,43 +370,51 @@ class _RestaurantsTabState extends ConsumerState<RestaurantsTab> {
     final gid = ref.watch(currentGroupIdProvider);
     final sessions = gid == null ? const <SessionDoc>[] : (ref.watch(groupSessionsProvider(gid)).value ?? const <SessionDoc>[]);
     int used(String id) => sessions.where((s) => s.raw['dinner'] is Map && (s.raw['dinner'] as Map)['restaurantId'] == id).length;
+    final tk = AppTokens.of(context);
     return GsCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('${t('tabRestaurants')} (${all.length})', style: Theme.of(context).textTheme.titleMedium),
-        Text(t('restMasterHint'), style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 8),
-        TextField(onChanged: (v) => setState(() => q = v), decoration: InputDecoration(hintText: t('restSearch'), prefixIcon: const Icon(Icons.search), isDense: true)),
-        if (list.isEmpty) EmptyBox(t(all.isNotEmpty ? 'restNoMatch' : 'restEmpty'), icon: Icons.restaurant),
-        for (final r in list)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: RestThumb(r, size: 40),
-            title: Text(r.name),
-            subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(r.location.isEmpty ? (hasPin(r.lat, r.lng) ? '' : t('noPinYet')) : r.location),
-              Row(children: [RatingText(r.id), if (used(r.id) > 0) Text(' · ${t('restUsedN', {'n': used(r.id)})}', style: Theme.of(context).textTheme.bodySmall)]),
-            ]),
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (restCanManage(r, uid: uid, editConfig: edit, superAdmin: sup))
-                IconButton(icon: const Icon(Icons.edit_outlined), tooltip: t('restEdit'), onPressed: () => showRestaurantForm(context, edit: r)),
-              if (restCanDelete(r, uid: uid, superAdmin: sup))
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  tooltip: t('delete'),
-                  onPressed: () async {
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        PsCardTitle('${t('tabRestaurants')} (${all.length})', icon: 'dinner'),
+        Padding(padding: const EdgeInsets.only(bottom: Gs.s3), child: Text(t('restMasterHint'), style: GsText.body.copyWith(color: tk.textMuted))),
+        GsInput(hint: t('restSearch'), onChanged: (v) => setState(() => q = v), group: false),
+        if (list.isEmpty) EmptyBox(t(all.isNotEmpty ? 'restNoMatch' : 'restEmpty'), icon: 'dinner'),
+        const SizedBox(height: Gs.s2),
+        for (var i = 0; i < list.length; i++)
+          Builder(builder: (_) {
+            final r = list[i];
+            return PsRow(
+              last: i == list.length - 1,
+              child: Row(children: [
+                RestThumb(r, size: 40),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(r.name, style: GsText.body.copyWith(fontSize: Gs.tMd, color: tk.text)),
+                    Text(r.location.isEmpty ? (hasPin(r.lat, r.lng) ? '' : t('noPinYet')) : r.location, style: GsText.small.copyWith(fontSize: 13, color: tk.textMuted)),
+                    Row(children: [
+                      RatingText(r.id),
+                      if (used(r.id) > 0) Text(' · ${t('restUsedN', {'n': used(r.id)})}', style: GsText.small.copyWith(color: tk.textMuted)),
+                    ]),
+                  ]),
+                ),
+                if (restCanManage(r, uid: uid, editConfig: edit, superAdmin: sup)) ...[const SizedBox(width: Gs.s2), PsIconBtn('edit', onTap: () => showRestaurantForm(context, edit: r), tooltip: t('restEdit'))],
+                if (restCanDelete(r, uid: uid, superAdmin: sup)) ...[
+                  const SizedBox(width: Gs.s2),
+                  PsIconBtn('trash', tooltip: t('delete'), danger: true, onTap: () async {
                     final n = used(r.id);
-                    final okAsk = await askYes(context, '${t('restDeleteTitle')}: ${r.name}\n${n > 0 ? t('restDeleteUsed', {'n': n}) : t('restDeleteHint')}', danger: true, yes: t('delete'));
+                    final okAsk = await askSheet(context, '${t('restDeleteTitle')}: ${r.name}', body: n > 0 ? t('restDeleteUsed', {'n': n}) : t('restDeleteHint'), danger: true, yes: t('delete'));
                     if (!okAsk || !context.mounted) return;
                     final repos = ref.read(reposProvider);
                     await runWrite(context, () async {
                       await repos.restaurants.remove(r.id);
                       await ref.read(photoServiceProvider).discard(garbageOnReplace(r.photo, null));
                     }, ok: '${t('delete')} ✔');
-                  },
-                ),
-            ]),
-          ),
-        OutlinedButton.icon(onPressed: () => showRestaurantForm(context), icon: const Icon(Icons.add), label: Text(t('restNew'))),
+                  }),
+                ],
+              ]),
+            );
+          }),
+        const SizedBox(height: Gs.s2),
+        PsDashedAdd('+ ${t('restNew')}', muted: true, onTap: () => showRestaurantForm(context)),
       ]),
     );
   }

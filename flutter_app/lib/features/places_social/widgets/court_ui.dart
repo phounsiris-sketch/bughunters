@@ -1,7 +1,10 @@
+import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
+import 'ps_ui.dart';
 import '../_contracts.dart';
 import '../logic/court_logic.dart';
 import '../logic/geo.dart';
@@ -44,16 +47,44 @@ class CourtPicker extends ConsumerWidget {
     for (final x in list) {
       if (x.id == value) c = x;
     }
-    return InkWell(
+    return _FieldBox(
+      label: '${t('court')} *',
+      text: c?.name ?? t('selectCourt'),
+      muted: c == null,
       onTap: () async {
         final picked = await showCourtPicker(context, directory: directory, allowAdd: allowAdd);
         if (picked != null) onChanged(picked);
       },
-      borderRadius: BorderRadius.circular(12),
-      child: InputDecorator(
-        decoration: InputDecoration(labelText: '${t('court')} *', suffixIcon: const Icon(Icons.arrow_drop_down)),
-        child: Text(c?.name ?? t('selectCourt')),
-      ),
+    );
+  }
+}
+
+/// A tappable field that looks like a `.form-select` (label above, value, chevron) and opens a picker sheet.
+class _FieldBox extends StatelessWidget {
+  const _FieldBox({required this.label, required this.text, required this.onTap, this.muted = false});
+  final String label;
+  final String text;
+  final bool muted;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Gs.groupGap),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(label, style: GsText.formLabel.copyWith(color: tk.textSecondary))),
+        GsPressable(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+            decoration: BoxDecoration(color: tk.inputBg, borderRadius: BorderRadius.circular(Gs.rInput), border: Border.all(color: tk.fieldBorder)),
+            child: Row(children: [
+              Expanded(child: Text(text, overflow: TextOverflow.ellipsis, style: GsText.input.copyWith(color: muted ? tk.textMuted : tk.text))),
+              Transform.rotate(angle: 1.5708, child: GsIcon('chevron', size: 14, color: tk.textMuted)),
+            ]),
+          ),
+        ),
+      ]),
     );
   }
 }
@@ -99,40 +130,52 @@ class _CourtPickerSheetState extends ConsumerState<_CourtPickerSheet> {
     final key = q.trim().toLowerCase();
     final list = sortCourts(all, here).where((c) => key.isEmpty || '${c.name} ${c.location}'.toLowerCase().contains(key)).toList();
     final g = ref.watch(currentGroupProvider);
+    final tk = AppTokens.of(context);
+    final small = GsText.small.copyWith(color: tk.textMuted);
     return SizedBox(
       height: MediaQuery.of(context).size.height * .7,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(t('selectCourt'), style: Theme.of(context).textTheme.titleLarge),
-          TextField(onChanged: (v) => setState(() => q = v), decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: t('cmSearchPh'))),
+          Padding(padding: const EdgeInsets.only(top: 4, bottom: 12), child: Text(t('selectCourt'), textAlign: TextAlign.center, style: GsText.sheetTitle.copyWith(color: tk.text))),
+          PsSearchField(icon: 'search', hint: t('cmSearchPh'), onChanged: (v) => setState(() => q = v)),
           Expanded(
             child: list.isEmpty
-                ? EmptyBox(t('noCourtsYet'), icon: Icons.sports_tennis)
+                ? EmptyBox(t('noCourtsYet'), icon: 'shuttle')
                 : ListView(children: [
-                    for (final c in list)
-                      ListTile(
-                        leading: const Icon(Icons.place_outlined),
-                        title: Text(c.name),
-                        subtitle: Text(c.location),
-                        trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                          if (here != null && hasPin(c.lat, c.lng)) Text(fmtKm(distanceKm(here!, LatLngPoint(c.lat!, c.lng!))), style: Theme.of(context).textTheme.bodySmall),
-                          if (!widget.directory) Text('${fmtMoney(c.priceFor(groupCourtPrices: g?.courtPrices))}/h', style: Theme.of(context).textTheme.bodySmall),
+                    for (var i = 0; i < list.length; i++)
+                      PsRow(
+                        last: i == list.length - 1,
+                        onTap: () => Navigator.pop(context, list[i]),
+                        child: Row(children: [
+                          PsRoundIcon('pin', off: !hasPin(list[i].lat, list[i].lng)),
+                          const SizedBox(width: 10),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(list[i].name, style: GsText.body.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: tk.text)),
+                            if (list[i].location.isNotEmpty) Text(list[i].location, style: small),
+                          ])),
+                          Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                            if (here != null && hasPin(list[i].lat, list[i].lng)) Text(fmtKm(distanceKm(here!, LatLngPoint(list[i].lat!, list[i].lng!))), style: small),
+                            if (!widget.directory) Text('${fmtMoney(list[i].priceFor(groupCourtPrices: g?.courtPrices))}/h', style: GsText.small.copyWith(fontWeight: FontWeight.w700, color: tk.accentText(Theme.of(context).brightness))),
+                          ]),
                         ]),
-                        onTap: () => Navigator.pop(context, c),
                       ),
                   ]),
           ),
           if (widget.allowAdd)
-            OutlinedButton.icon(
-              icon: const Icon(Icons.add),
-              label: Text(t('addCourt')),
-              onPressed: () async {
-                final c = await showCourtForm(context, directoryOnly: widget.directory);
-                if (c != null && context.mounted) Navigator.pop(context, c);
-              },
+            Padding(
+              padding: const EdgeInsets.only(top: Gs.s2),
+              child: GsButton(
+                label: t('addCourt'),
+                icon: 'plus',
+                kind: GsButtonKind.secondary,
+                onPressed: () async {
+                  final c = await showCourtForm(context, directoryOnly: widget.directory);
+                  if (c != null && context.mounted) Navigator.pop(context, c);
+                },
+              ),
             ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 18),
         ]),
       ),
     );
@@ -278,27 +321,19 @@ class _CourtFormState extends ConsumerState<_CourtForm> {
     final g = ref.watch(currentGroupProvider);
     final withPrice = groupMode || ref.read(currentGroupIdProvider) == null;
     final sym = _symbol(ref);
+    final tk = AppTokens.of(context);
     return SizedBox(
       height: MediaQuery.of(context).size.height * .92,
-      child: ListView(padding: const EdgeInsets.symmetric(horizontal: 16), children: [
-        Text(copying ? t('addToGroup') : t(c != null ? 'editCourt' : 'addCourt'), style: Theme.of(context).textTheme.titleLarge),
-        if (groupMode) Padding(padding: const EdgeInsets.only(top: 6), child: Text(t('courtGroupOnlyNote', {'group': g?.name ?? ''}), style: Theme.of(context).textTheme.bodySmall)),
-        const SizedBox(height: 10),
-        TextField(controller: name, decoration: InputDecoration(labelText: '${t('courtName')} *')),
-        if (withPrice) TextField(controller: price, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: '${t('pricePerHour')} ($sym) *')),
-        Row(children: [
-          Expanded(child: TextField(controller: count, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: t('numCourts')))),
-          const SizedBox(width: 12),
-          SegmentedButton<String>(
-            segments: const [ButtonSegment(value: 'number', label: Text('1, 2, 3')), ButtonSegment(value: 'letter', label: Text('A, B, C'))],
-            selected: {labels},
-            onSelectionChanged: (s) => setState(() => labels = s.first),
-          ),
-        ]),
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          title: Text('${t('mapAndDetails')} (${t('optional')})'),
-          initiallyExpanded: widget.pin != null,
+      child: ListView(padding: const EdgeInsets.symmetric(horizontal: 18), children: [
+        PsFormTitle(copying ? t('addToGroup') : t(c != null ? 'editCourt' : 'addCourt'), hint: groupMode ? t('courtGroupOnlyNote', {'group': g?.name ?? ''}) : null),
+        GsInput(label: '${t('courtName')} *', controller: name),
+        if (withPrice) GsInput(label: '${t('pricePerHour')} ($sym) *', controller: price, keyboardType: TextInputType.number),
+        GsInput(label: t('numCourts'), controller: count, keyboardType: TextInputType.number),
+        GsSegmented<String>(options: const {'number': '1, 2, 3', 'letter': 'A, B, C'}, value: labels, onChanged: (v) => setState(() => labels = v)),
+        const SizedBox(height: Gs.groupGap),
+        PsMore(
+          title: '${t('mapAndDetails')} (${t('optional')})',
+          initiallyOpen: widget.pin != null,
           children: [
             MapPickerField(
               lat: pin?.lat,
@@ -309,32 +344,28 @@ class _CourtFormState extends ConsumerState<_CourtForm> {
                 if (loc.text.trim().isEmpty) loc.text = a;
               },
             ),
-            TextField(controller: loc, decoration: InputDecoration(labelText: t('location'), hintText: t('addressHint'))),
-            TextField(controller: phone, keyboardType: TextInputType.phone, maxLength: 20, decoration: InputDecoration(labelText: t('phoneToBook'))),
+            GsInput(label: t('location'), hint: t('addressHint'), controller: loc),
+            GsInput(label: t('phoneToBook'), controller: phone, keyboardType: TextInputType.phone, inputFormatters: [LengthLimitingTextInputFormatter(20)]),
             Row(children: [
-              Expanded(child: OutlinedButton(onPressed: () => _time(true), child: Text(open.isEmpty ? t('timeFrom') : open))),
-              const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('–')),
-              Expanded(child: OutlinedButton(onPressed: () => _time(false), child: Text(close.isEmpty ? t('timeTo') : close))),
+              Expanded(child: GsButton(label: open.isEmpty ? t('timeFrom') : open, kind: GsButtonKind.secondary, icon: 'clock', onPressed: () => _time(true))),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text('–', style: GsText.body.copyWith(color: tk.text))),
+              Expanded(child: GsButton(label: close.isEmpty ? t('timeTo') : close, kind: GsButtonKind.secondary, icon: 'clock', onPressed: () => _time(false))),
             ]),
-            CheckboxListTile(contentPadding: EdgeInsets.zero, value: aircon, onChanged: (v) => setState(() => aircon = v ?? false), title: Text(t('aircon'))),
+            PsSwitchRow(title: t('aircon'), value: aircon, onChanged: (v) => setState(() => aircon = v)),
           ],
         ),
         if (withPrice && !copying) ...[
-          Text('${t('priceByTime')} (${t('optional')})', style: Theme.of(context).textTheme.labelLarge),
-          Text(t('priceByTimeHint'), style: Theme.of(context).textTheme.bodySmall),
+          Text('${t('priceByTime')} (${t('optional')})', style: GsText.formLabel.copyWith(color: tk.textSecondary)),
+          PsHint(t('priceByTimeHint')),
+          const SizedBox(height: Gs.s2),
           for (var i = 0; i < bands.length; i++) _BandRow(key: ObjectKey(bands[i]), band: bands[i], onRemove: () => setState(() => bands.removeAt(i)), sym: sym),
-          TextButton.icon(onPressed: () => setState(() => bands.add(PriceBand())), icon: const Icon(Icons.add), label: Text(t('addPeriod'))),
+          PsDashedAdd('+ ${t('addPeriod')}', muted: true, onTap: () => setState(() => bands.add(PriceBand()))),
+          const SizedBox(height: Gs.groupGap),
         ],
         if (groupMode && c == null)
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            value: share,
-            onChanged: (v) => setState(() => share = v ?? false),
-            title: Text(t('alsoPublicDirectory')),
-            subtitle: Text(t('alsoPublicDirectoryHint')),
-          ),
-        const SizedBox(height: 12),
-        FilledButton(onPressed: saving ? null : _save, child: Text(t('save'))),
+          PsSwitchRow(title: t('alsoPublicDirectory'), subtitle: t('alsoPublicDirectoryHint'), value: share, onChanged: (v) => setState(() => share = v)),
+        const SizedBox(height: Gs.s3),
+        GsButton(label: t('save'), loading: saving, onPressed: saving ? null : _save),
         const SizedBox(height: 24),
       ]),
     );
@@ -363,20 +394,21 @@ class _BandRowState extends State<_BandRow> {
   }
 
   @override
-  Widget build(BuildContext context) => Row(children: [
-        TextButton(onPressed: () => _pick(true), child: Text(widget.band.from.isEmpty ? t('timeFrom') : widget.band.from)),
-        const Text('–'),
-        TextButton(onPressed: () => _pick(false), child: Text(widget.band.to.isEmpty ? t('timeTo') : widget.band.to)),
-        Expanded(
-          child: TextFormField(
-            initialValue: widget.band.price > 0 ? '${widget.band.price.round()}' : '',
-            keyboardType: TextInputType.number,
-            onChanged: (v) => widget.band.price = parseMoney(v),
-            decoration: InputDecoration(isDense: true, suffixText: widget.sym),
-          ),
-        ),
-        IconButton(onPressed: widget.onRemove, icon: const Icon(Icons.delete_outline), tooltip: t('removePhoto')),
-      ]);
+  Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Gs.s2),
+      child: Row(children: [
+        Expanded(flex: 3, child: GsButton(size: GsButtonSize.small, label: widget.band.from.isEmpty ? t('timeFrom') : widget.band.from, kind: GsButtonKind.secondary, onPressed: () => _pick(true))),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Text('–', style: GsText.body.copyWith(color: tk.text))),
+        Expanded(flex: 3, child: GsButton(size: GsButtonSize.small, label: widget.band.to.isEmpty ? t('timeTo') : widget.band.to, kind: GsButtonKind.secondary, onPressed: () => _pick(false))),
+        const SizedBox(width: Gs.s2),
+        Expanded(flex: 4, child: GsInput(group: false, initialValue: widget.band.price > 0 ? '${widget.band.price.round()}' : '', keyboardType: TextInputType.number, onChanged: (v) => widget.band.price = parseMoney(v), prefixText: widget.sym)),
+        const SizedBox(width: Gs.s2),
+        PsIconBtn('trash', danger: true, tooltip: t('removePhoto'), onTap: widget.onRemove),
+      ]),
+    );
+  }
 }
 
 /// js _renderCourtsTab: the group's courts with price, edit and remove; add and "from directory". Embedded by P1 (Config > Courts).
@@ -390,30 +422,56 @@ class CourtsTab extends ConsumerWidget {
     final gid = ref.watch(currentGroupIdProvider);
     final edit = ref.watch(canProvider('editConfig'));
     final sym = _symbol(ref);
+    final tk = AppTokens.of(context);
+    final b = Theme.of(context).brightness;
     return GsCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(t('courts'), style: Theme.of(context).textTheme.titleMedium),
-        if (gid != null) Text(t('courtsGroupOwnHint'), style: Theme.of(context).textTheme.bodySmall),
-        if (courts.isEmpty) Padding(padding: const EdgeInsets.all(8), child: Text(t('noCourtsYet'))),
-        for (final c in courts)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            onTap: edit ? () => showCourtForm(context, court: c) : null,
-            title: Text(c.name),
-            subtitle: Text([
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        PsCardTitle(t('courts'), icon: 'shuttle'),
+        if (gid != null) Padding(padding: const EdgeInsets.only(bottom: Gs.s3), child: Text(t('courtsGroupOwnHint'), style: GsText.body.copyWith(color: tk.textMuted))),
+        if (courts.isEmpty) Padding(padding: const EdgeInsets.only(bottom: Gs.s3), child: Text(t('noCourtsYet'), style: GsText.body.copyWith(color: tk.textMuted))),
+        for (var i = 0; i < courts.length; i++)
+          Builder(builder: (_) {
+            final c = courts[i];
+            final sub = [
               if (c.location.isNotEmpty) c.location else if (!hasPin(c.lat, c.lng)) t('noPinYet'),
-              if (courtNumbers(c.raw['courtsCount'] is num ? c.courtsCount : null, courtLabelsMode(c)).isNotEmpty)
-                t('courtsN', {'n': courtNumbers(c.courtsCount, courtLabelsMode(c)).length}),
-            ].join(' · ')),
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text('${fmtMoney(c.priceFor(groupCourtPrices: g?.courtPrices), sym)}/h'),
-              if (edit) IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => showCourtForm(context, court: c)),
-              if (edit) IconButton(icon: const Icon(Icons.delete_outline), tooltip: t(gid != null ? 'removeFromGroup' : 'delete'), onPressed: () => _remove(context, ref, c)),
-            ]),
-          ),
+              if (courtNumbers(c.raw['courtsCount'] is num ? c.courtsCount : null, courtLabelsMode(c)).isNotEmpty) t('courtsN', {'n': courtNumbers(c.courtsCount, courtLabelsMode(c)).length}),
+            ].join(' · ');
+            return PsRow(
+              onTap: edit ? () => showCourtForm(context, court: c) : null,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(c.name, style: GsText.body.copyWith(fontSize: Gs.tMd, color: tk.text)),
+                    if (sub.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Row(children: [
+                          GsIcon('pin', size: 12, color: tk.textMuted),
+                          const SizedBox(width: 4),
+                          Expanded(child: Text(sub, style: GsText.small.copyWith(fontSize: 13, color: tk.textMuted))),
+                        ]),
+                      ),
+                  ]),
+                ),
+                const SizedBox(width: Gs.s3),
+                Text('${fmtMoney(c.priceFor(groupCourtPrices: g?.courtPrices), sym)}/h', style: GsText.body.copyWith(fontSize: Gs.tMd, fontWeight: FontWeight.w700, color: tk.okText(b))),
+                if (edit) ...[
+                  const SizedBox(width: Gs.s3),
+                  PsIconBtn('edit', tooltip: t('edit'), onTap: () => showCourtForm(context, court: c)),
+                  const SizedBox(width: Gs.s3),
+                  PsIconBtn('trash', onTap: () => _remove(context, ref, c), tooltip: t(gid != null ? 'removeFromGroup' : 'delete'), danger: true),
+                ],
+              ]),
+            );
+          }),
         if (edit) ...[
-          OutlinedButton.icon(onPressed: () => showCourtForm(context), icon: const Icon(Icons.add), label: Text(t('addCourt'))),
-          if (gid != null) OutlinedButton.icon(onPressed: () => _fromDirectory(context, ref), icon: const Icon(Icons.public), label: Text(t('addFromDirectory'))),
+          const SizedBox(height: Gs.s2),
+          PsDashedAdd('+ ${t('addCourt')}', muted: true, onTap: () => showCourtForm(context)),
+          if (gid != null) ...[
+            const SizedBox(height: Gs.s3),
+            PsDashedAdd(t('addFromDirectory'), icon: 'globe', muted: true, onTap: () => _fromDirectory(context, ref)),
+          ],
         ],
       ]),
     );
@@ -423,7 +481,7 @@ class CourtsTab extends ConsumerWidget {
     final repos = ref.read(reposProvider);
     final gid = ref.read(currentGroupIdProvider);
     final uid = ref.read(currentUidProvider) ?? '';
-    final ok = await askYes(context, gid != null ? t('removeFromGroupConfirm', {'name': c.name}) : '${t('delete')} ${c.name}?', danger: true, yes: t(gid != null ? 'removeFromGroup' : 'delete'));
+    final ok = await askSheet(context, gid != null ? t('removeFromGroupConfirm', {'name': c.name}) : '${t('delete')} ${c.name}?', danger: true, yes: t(gid != null ? 'removeFromGroup' : 'delete'));
     if (!ok || !context.mounted) return;
     await runWrite(context, () async {
       if (gid != null) {
@@ -468,25 +526,35 @@ class _DirectoryListState extends State<_DirectoryList> {
   @override
   Widget build(BuildContext context) {
     final l = sortCourts(widget.list, here);
+    final tk = AppTokens.of(context);
     return SizedBox(
       height: MediaQuery.of(context).size.height * .7,
-      child: Column(children: [
-        Padding(padding: const EdgeInsets.all(12), child: Text(t('copyFromDirectoryHint'))),
-        Expanded(
-          child: l.isEmpty
-              ? EmptyBox(t('directoryEmpty'))
-              : ListView(children: [
-                  for (final c in l)
-                    ListTile(
-                      leading: const Icon(Icons.sports_tennis),
-                      title: Text(c.name),
-                      subtitle: Text('${c.location}${here != null && hasPin(c.lat, c.lng) ? ' · ${fmtKm(distanceKm(here!, LatLngPoint(c.lat!, c.lng!)))}' : ''}'),
-                      trailing: const Icon(Icons.add),
-                      onTap: () => Navigator.pop(context, c),
-                    ),
-                ]),
-        ),
-      ]),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        child: Column(children: [
+          Padding(padding: const EdgeInsets.fromLTRB(0, 4, 0, 12), child: Text(t('copyFromDirectoryHint'), textAlign: TextAlign.center, style: GsText.sheetBody.copyWith(color: tk.textMuted))),
+          Expanded(
+            child: l.isEmpty
+                ? EmptyBox(t('directoryEmpty'))
+                : ListView(children: [
+                    for (var i = 0; i < l.length; i++)
+                      PsRow(
+                        last: i == l.length - 1,
+                        onTap: () => Navigator.pop(context, l[i]),
+                        child: Row(children: [
+                          const PsRoundIcon('pin'),
+                          const SizedBox(width: 10),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(l[i].name, style: GsText.body.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: tk.text)),
+                            Text('${l[i].location}${here != null && hasPin(l[i].lat, l[i].lng) ? ' · ${fmtKm(distanceKm(here!, LatLngPoint(l[i].lat!, l[i].lng!)))}' : ''}', style: GsText.small.copyWith(color: tk.textMuted)),
+                          ])),
+                          GsIcon('plus', size: 18, color: tk.accent),
+                        ]),
+                      ),
+                  ]),
+          ),
+        ]),
+      ),
     );
   }
 }
@@ -501,36 +569,45 @@ class ShuttleTab extends ConsumerWidget {
     final brands = gid == null ? const <ShuttlecockDoc>[] : (ref.watch(groupShuttlecocksProvider(gid)).value ?? const <ShuttlecockDoc>[]);
     final edit = ref.watch(canProvider('editConfig'));
     final sym = _symbol(ref);
+    final tk = AppTokens.of(context);
+    final b = Theme.of(context).brightness;
     return GsCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(t('shuttlecockBrands'), style: Theme.of(context).textTheme.titleMedium),
-        if (brands.isEmpty) Padding(padding: const EdgeInsets.all(8), child: Text(t('noData'))),
-        for (final b in brands)
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        PsCardTitle(t('shuttlecockBrands'), icon: 'shuttle'),
+        if (brands.isEmpty) Padding(padding: const EdgeInsets.only(bottom: Gs.s3), child: Text(t('noData'), style: GsText.body.copyWith(color: tk.textMuted))),
+        for (var i = 0; i < brands.length; i++)
           Builder(builder: (_) {
-            final s = shuttleOf(b);
-            return ListTile(
-              contentPadding: EdgeInsets.zero,
-              onTap: edit ? () => showShuttleForm(context, brand: b) : null,
-              title: Text(s.name),
-              subtitle: Text('${s.cocks} ${t('cocks')} / ${t('tube')} • ${fmtMoney(s.tube / s.cocks, sym)} / ${t('cock')}'),
-              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text('${fmtMoney(s.tube, sym)}/${t('tube')}'),
-                if (edit) IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => showShuttleForm(context, brand: b)),
-                if (edit)
-                  IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () async {
-                      final repos = ref.read(reposProvider);
-                      final uid = ref.read(currentUidProvider) ?? '';
-                      if (!await askYes(context, '${t('delete')} ${s.name}?', danger: true, yes: t('delete'))) return;
-                      if (!context.mounted) return;
-                      await runWrite(context, () => repos.trashDoc(kind: 'shuttle', collection: 'shuttlecocks', docId: b.id, label: s.name, deletedBy: uid, groupId: gid));
-                    },
-                  ),
+            final bd = brands[i];
+            final s = shuttleOf(bd);
+            return PsRow(
+              last: i == brands.length - 1 && !edit,
+              onTap: edit ? () => showShuttleForm(context, brand: bd) : null,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(s.name, style: GsText.body.copyWith(fontSize: Gs.tMd, color: tk.text)),
+                    Padding(padding: const EdgeInsets.only(top: 2), child: Text('${s.cocks} ${t('cocks')} / ${t('tube')} • ${fmtMoney(s.tube / s.cocks, sym)} / ${t('cock')}', style: GsText.small.copyWith(fontSize: 13, color: tk.textMuted))),
+                  ]),
+                ),
+                const SizedBox(width: Gs.s3),
+                Text('${fmtMoney(s.tube, sym)}/${t('tube')}', style: GsText.body.copyWith(fontWeight: FontWeight.w700, color: tk.okText(b))),
+                if (edit) ...[
+                  const SizedBox(width: Gs.s3),
+                  PsIconBtn('edit', tooltip: t('edit'), onTap: () => showShuttleForm(context, brand: bd)),
+                  const SizedBox(width: Gs.s3),
+                  PsIconBtn('trash', tooltip: t('delete'), danger: true, onTap: () async {
+                    final repos = ref.read(reposProvider);
+                    final uid = ref.read(currentUidProvider) ?? '';
+                    if (!await askSheet(context, '${t('delete')} ${s.name}?', danger: true, yes: t('delete'))) return;
+                    if (!context.mounted) return;
+                    await runWrite(context, () => repos.trashDoc(kind: 'shuttle', collection: 'shuttlecocks', docId: bd.id, label: s.name, deletedBy: uid, groupId: gid));
+                  }),
+                ],
               ]),
             );
           }),
-        if (edit) OutlinedButton.icon(onPressed: () => showShuttleForm(context), icon: const Icon(Icons.add), label: Text(t('addShuttlecockBrand'))),
+        if (edit) ...[const SizedBox(height: Gs.s2), PsDashedAdd('+ ${t('addShuttlecockBrand')}', muted: true, onTap: () => showShuttleForm(context))],
       ]),
     );
   }
@@ -555,18 +632,17 @@ class _ShuttleFormState extends ConsumerState<_ShuttleForm> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(t(widget.brand != null ? 'editBrand' : 'addShuttlecockBrand'), style: Theme.of(context).textTheme.titleLarge),
-        TextField(controller: name, decoration: InputDecoration(labelText: t('brandName'))),
-        Row(children: [
-          Expanded(child: TextField(controller: price, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: '${t('pricePerTube')} (${_symbol(ref)})'))),
+        PsFormTitle(t(widget.brand != null ? 'editBrand' : 'addShuttlecockBrand')),
+        GsInput(label: t('brandName'), controller: name),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: GsInput(label: '${t('pricePerTube')} (${_symbol(ref)})', controller: price, keyboardType: TextInputType.number)),
           const SizedBox(width: 12),
-          Expanded(child: TextField(controller: cocks, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: t('cocksPerTube')))),
+          Expanded(child: GsInput(label: t('cocksPerTube'), controller: cocks, keyboardType: TextInputType.number)),
         ]),
         const SizedBox(height: 16),
-        FilledButton(
-          onPressed: () async {
+        GsButton(label: t('save'), onPressed: () async {
             final tube = parseMoney(price.text), n = int.tryParse(cocks.text.trim()) ?? 0;
             if (name.text.trim().isEmpty || tube <= 0 || n <= 0) return showToast(context, '${t('brandName')} & ${t('pricePerTube')}');
             final repos = ref.read(reposProvider);
@@ -580,9 +656,7 @@ class _ShuttleFormState extends ConsumerState<_ShuttleForm> {
               ok: '${t('save')} ✔',
             );
             if (ok && context.mounted) Navigator.pop(context);
-          },
-          child: Text(t('save')),
-        ),
+          }),
       ]),
     );
   }

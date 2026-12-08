@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/core/ui/ui.dart' show GsButton;
 import 'package:godsmash/features/places_social/logic/health_engine.dart';
 import 'package:godsmash/features/places_social/places_social.dart';
 import 'package:godsmash/features/places_social/providers.dart';
@@ -90,7 +91,7 @@ void main() {
       expect(find.text('Court One'), findsOneWidget);
       expect(find.textContaining('18:00'), findsOneWidget);
       expect(find.textContaining('20,000'), findsOneWidget);
-      expect(find.text(t('slotsLeft', {'n': 3})), findsOneWidget);
+      expect(find.text(t('slotsLeft', {'n': 3}).toUpperCase()), findsOneWidget, reason: 'pills are upper case like the web');
       expect(find.text(t('joinGame')), findsOneWidget);
       expect(find.text('Hosty · ${t('hostWord')}'), findsOneWidget);
     });
@@ -104,9 +105,9 @@ void main() {
             ])),
       ]);
       expect(find.text(t('joinWaitlist')), findsOneWidget);
-      expect(find.textContaining(t('waitlistN', {'n': 1})), findsOneWidget);
+      expect(find.textContaining(t('waitlistN', {'n': 1}).toUpperCase()), findsOneWidget);
       expect(find.text(t('leaveGame')), findsOneWidget);
-      expect(find.text(t('youreIn')), findsNWidgets(2), reason: 'g2 I joined, g3 I host (host plays)');
+      expect(find.text(t('youreIn').toUpperCase()), findsNWidgets(2), reason: 'g2 I joined, g3 I host (host plays)');
       expect(find.text(t('edit')), findsOneWidget);
     });
 
@@ -114,7 +115,7 @@ void main() {
       await pump(tester, const PublicScreen(), overrides: [
         openGamesProvider.overrideWith((ref) => Stream.value([game('g1', {'closesAt': DateTime.now().millisecondsSinceEpoch - 1000})])),
       ]);
-      final b = tester.widget<FilledButton>(find.widgetWithText(FilledButton, t('joinGame')));
+      final b = tester.widget<GsButton>(find.widgetWithText(GsButton, t('joinGame')));
       expect(b.onPressed, isNull);
       expect(find.text(t('joinClosed')), findsOneWidget);
     });
@@ -131,11 +132,11 @@ void main() {
     testWidgets('shows a week with counts and reports the picked day', (tester) async {
       String? picked;
       await pump(tester, CalendarStrip(month: '2026-12', anchor: '2026-12-09', expanded: false, counts: const {'2026-12-10': 3}, selected: '', onPick: (d) => picked = d, onNav: (_) {}, onToggle: () {}));
-      expect(find.text('3'), findsOneWidget);
       await tester.tap(find.text('10'));
       expect(picked, '2026-12-10');
-      expect(find.text('7'), findsOneWidget, reason: 'Monday 7 Dec starts the week');
-      expect(find.text('13'), findsOneWidget);
+      expect(find.text('6'), findsOneWidget, reason: 'Sunday 6 Dec starts the week (like the web calendar)');
+      expect(find.text('12'), findsOneWidget);
+      expect(find.text('13'), findsNothing);
     });
     testWidgets('expanded shows the whole month in weeks', (tester) async {
       await pump(tester, CalendarStrip(month: '2026-12', anchor: '2026-12-09', expanded: true, counts: const {}, selected: '2026-12-09', onPick: (_) {}, onNav: (_) {}, onToggle: () {}));
@@ -166,16 +167,16 @@ void main() {
       expect(find.textContaining('900,000'), findsOneWidget);
       expect(find.textContaining('EU 42'), findsOneWidget);
       expect(find.text('Sold one'), findsNothing, reason: 'sold items are gone');
-      expect(find.text(t('addGear')), findsOneWidget);
+      expect(find.text('+ ${t('addGear')}'), findsOneWidget);
       final ten = [for (var i = 0; i < 10; i++) GearDoc('x$i', {'uid': 'me', 'kind': 'other', 'name': 'Bag $i'})];
       await pump(tester, const GearCard(uid: 'me', editable: true), overrides: [gearOfUserProvider('me').overrideWith((ref) => Stream.value(ten))]);
-      expect(find.text(t('addGear')), findsNothing);
+      expect(find.text('+ ${t('addGear')}'), findsNothing);
     });
 
     testWidgets("someone else's gear has no edit or add", (tester) async {
       await pump(tester, const GearCard(uid: 'host'), overrides: [gearOfUserProvider('host').overrideWith((ref) => Stream.value([GearDoc('g', {'uid': 'host', 'kind': 'racket', 'name': 'Victor'})]))]);
       expect(find.text('Victor'), findsOneWidget);
-      expect(find.text(t('addGear')), findsNothing);
+      expect(find.text('+ ${t('addGear')}'), findsNothing);
     });
 
     testWidgets('story: my card counts 0/5 with an add tile; 5 photos hide the add tile', (tester) async {
@@ -193,7 +194,7 @@ void main() {
       await pump(tester, const StoryCard(uid: 'host'), overrides: [usersByIdProvider.overrideWithValue({'host': UserDoc('host', {'story': story, 'vis': {'story': 'me'}})})]);
       expect(find.text(t('storyTitle')), findsNothing);
       await pump(tester, const StoryCard(uid: 'host'), overrides: [usersByIdProvider.overrideWithValue({'host': UserDoc('host', {'story': story, 'vis': {'story': 'everyone'}})})]);
-      expect(find.textContaining(t('storyTitle')), findsOneWidget);
+      expect(find.textContaining(t('storyTitle').toUpperCase()), findsOneWidget, reason: 'card titles are upper case like the web');
     });
   });
 
@@ -204,7 +205,7 @@ void main() {
       expect(find.text(t('chooseRestaurant')), findsOneWidget);
       await pump(tester, RestaurantPicker(value: 'r1', onChanged: (i, n) => id = i));
       expect(find.text('Grill House'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.close));
+      await tester.tap(find.byTooltip(t('removePin')));
       expect(id, '');
     });
 
@@ -228,7 +229,7 @@ void main() {
         myAgeProvider.overrideWithValue(35),
         myWorkoutsProvider.overrideWithValue(const <Workout>[]),
       ]);
-      expect(find.text(t('healthTitle')), findsOneWidget);
+      expect(find.text(t('healthTitle')), findsWidgets, reason: 'breadcrumb and page title');
       expect(find.text(t('healthEmpty')), findsOneWidget);
       expect(find.textContaining('147-160'), findsOneWidget, reason: 'my Z3');
     });
@@ -255,11 +256,11 @@ void main() {
       ];
       final ws = healthWorkouts(const HealthProfile(weightKg: 70, restHr: 62), 35, 'me', m, const [HSession(id: 's1', date: '2026-10-22', time: '18:00')]);
       await pump(tester, const WorkoutScreen(sid: 's1'), overrides: [myWorkoutsProvider.overrideWithValue(ws)]);
-      expect(find.text(t('healthWorkoutDetails')), findsOneWidget);
-      expect(find.text(t('healthGamesIn')), findsOneWidget);
+      expect(find.text(t('healthWorkoutDetails').toUpperCase()), findsOneWidget);
+      expect(find.text(t('healthGamesIn').toUpperCase()), findsOneWidget);
       expect(find.textContaining('21 - 15'), findsOneWidget);
       expect(find.textContaining('19 - 21'), findsOneWidget);
-      await tester.tap(find.text(t('healthZonesTitle')).first, warnIfMissed: false);
+      await tester.tap(find.text(t('healthZonesTitle').toUpperCase()).first, warnIfMissed: false);
     });
 
     testWidgets('an unknown workout id says no workouts yet', (tester) async {

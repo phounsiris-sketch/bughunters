@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
+import '../widgets/ps_ui.dart';
 import '../_contracts.dart';
 import '../logic/buddy_logic.dart' show ageFromDob;
 import '../logic/dates.dart';
@@ -46,6 +48,9 @@ final myWorkoutsProvider = Provider<List<Workout>>((ref) {
 
 Color _zc(int k) => Color(healthZoneColors[k]);
 
+/// Page padding of the health pages (same as the other pages)
+const EdgeInsets kPagePadHealth = EdgeInsets.fromLTRB(Gs.s4, Gs.s3, Gs.s4, Gs.s5);
+
 String _fmtKcal(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
 
 // ------------------------------------------------------------------------------------------------ overview
@@ -82,8 +87,8 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
         rows.add(Padding(
           padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
           child: Row(children: [
-            Expanded(child: Text(fmtDate(w.date), style: const TextStyle(fontWeight: FontWeight.w700))),
-            Text('${hmm(tot)}${kc > 0 ? '  $kc ${t('healthKcalUnit')}' : ''}', style: Theme.of(context).textTheme.bodySmall),
+            Expanded(child: Text(fmtDate(w.date), style: GsText.body.copyWith(fontWeight: FontWeight.w700, color: tk.text))),
+            Text('${hmm(tot)}${kc > 0 ? '  $kc ${t('healthKcalUnit')}' : ''}', style: GsText.small.copyWith(color: tk.textMuted)),
           ]),
         ));
         lastDate = w.date;
@@ -91,83 +96,124 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
       rows.add(GsCard(
         onTap: () => context.push(Routes.workoutPath(w.sid)),
         child: Row(children: [
-          Icon(Icons.sports_tennis, color: tk.accent),
+          const PsRoundIcon('shuttle', size: 40),
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t('healthBadminton'), style: const TextStyle(fontWeight: FontWeight.w700)),
-            Text('${hmm(w.totalMin)}${w.kcal != null ? '  ${_fmtKcal(w.kcal!)} ${t('healthKcalUnit')}' : ''}', style: Theme.of(context).textTheme.bodySmall),
+            Text(t('healthBadminton'), style: GsText.body.copyWith(fontWeight: FontWeight.w700, color: tk.text)),
+            Text('${hmm(w.totalMin)}${w.kcal != null ? '  ${_fmtKcal(w.kcal!)} ${t('healthKcalUnit')}' : ''}', style: GsText.small.copyWith(color: tk.textMuted)),
           ])),
-          Text(w.time, style: Theme.of(context).textTheme.bodySmall),
+          Text(w.time, style: GsText.small.copyWith(color: tk.textMuted)),
         ]),
       ));
     }
-    return Scaffold(
-      appBar: AppBar(title: Text(t('healthTitle')), leading: BackButton(onPressed: () => context.canPop() ? context.pop() : context.go(Routes.homePath()))),
-      body: ListView(padding: const EdgeInsets.all(12), children: [
-        SegmentedButton<String>(
-          segments: [ButtonSegment(value: 'week', label: Text(t('healthWeek'))), ButtonSegment(value: 'month', label: Text(t('healthMonth'))), ButtonSegment(value: 'year', label: Text(t('healthYear')))],
-          selected: {kind},
-          onSelectionChanged: (s) => setState(() {
-            kind = s.first;
-            off = 0;
-          }),
-        ),
-        GsCard(
-          child: Column(children: [
+    Widget stat(String label, String value, Color? c) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.border))),
+            child: Row(children: [
+              Expanded(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: GsText.body.copyWith(fontSize: 13, color: tk.textSecondary))),
+              Text(value, style: GsText.body.copyWith(fontSize: Gs.tLg, fontWeight: FontWeight.w800, color: c ?? tk.text)),
+            ]),
+          ),
+        );
+    Widget navBtn(String icon, VoidCallback? onTap, String tip) => GsPressable(
+          onTap: onTap,
+          semanticLabel: tip,
+          child: Opacity(
+            opacity: onTap == null ? Gs.opDisabled : 1,
+            child: Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: tk.fieldBorder)), child: GsIcon(icon, size: 18, color: tk.text)),
+          ),
+        );
+    final hrs = hmm(sum.totalMin);
+    return ListView(padding: kPagePadHealth, children: [
+      PsCrumbs([t('navHome'), t('navDashboard'), t('healthTitle')], routes: [() => context.go(Routes.homePath()), () => context.go(Routes.homePath())]),
+      PsTitle(t('healthTitle'), icon: 'dashboard'),
+      GsSegmented<String>(
+        tabs: true,
+        options: {'week': t('healthWeek'), 'month': t('healthMonth'), 'year': t('healthYear')},
+        value: kind,
+        onChanged: (v) => setState(() {
+          kind = v;
+          off = 0;
+        }),
+      ),
+      const SizedBox(height: Gs.s2),
+      GsCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            navBtn('back', () => setState(() => off--), t('healthPrev')),
+            Expanded(child: Center(child: Text(label, style: GsText.body.copyWith(fontSize: 18, fontWeight: FontWeight.w700, color: tk.text)))),
+            navBtn('chevron', off >= 0 ? null : () => setState(() => off++), t('healthNext')),
+          ]),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 14, 0, 8),
+            child: Text.rich(TextSpan(children: [
+              TextSpan(text: hrs, style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
+              TextSpan(text: '  ${t('hShort').trim()}', style: const TextStyle(fontSize: Gs.tMd, fontWeight: FontWeight.w600)),
+            ]), style: TextStyle(color: tk.text)),
+          ),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            stat(t('healthKcal'), sum.hasKcal ? _fmtKcal(sum.kcal) : '–', tk.orange),
+            const SizedBox(width: Gs.s4),
+            stat(t('healthAvgBpm'), '${sum.avg ?? '–'}', tk.red),
+          ]),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            stat(t('healthSessions'), '${sum.sessions}', null),
+            const SizedBox(width: Gs.s4),
+            stat(t('gamesWord'), '${sum.games}', null),
+          ]),
+          const SizedBox(height: Gs.s3),
+          SizedBox(height: 170, child: CustomPaint(size: Size.infinite, painter: _BarsPainter(sum, range, tk.accent, tk.textMuted, t('healthAvgLine')))),
+        ]),
+      ),
+      GsCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          PsCardTitle(t('healthHeartRate'), icon: 'chart'),
+          if (zones == null)
+            Text(t('healthNoZones'), style: GsText.body.copyWith(color: tk.textMuted))
+          else ...[
+            SizedBox(height: 200, child: CustomPaint(size: Size.infinite, painter: _TrendPainter(healthTrendPoints(sum.items, range), zones, tk.textMuted, tk.accent, tk.red, t('healthNoWorkouts')))),
+            const SizedBox(height: Gs.s2),
             Row(children: [
-              IconButton(onPressed: () => setState(() => off--), icon: const Icon(Icons.chevron_left), tooltip: t('healthPrev')),
-              Expanded(child: Center(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)))),
-              IconButton(onPressed: off >= 0 ? null : () => setState(() => off++), icon: const Icon(Icons.chevron_right), tooltip: t('healthNext')),
+              Icon(Icons.circle, size: 10, color: tk.accent),
+              Text(' ${t('healthAvgBpm')}   ', style: GsText.small.copyWith(color: tk.textSecondary)),
+              Icon(Icons.circle, size: 10, color: tk.red),
+              Text(' ${t('healthPeakBpm')}', style: GsText.small.copyWith(color: tk.textSecondary)),
             ]),
-            Text('${hmm(sum.totalMin)} ${t('hShort').trim()}', style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 8),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              _Fact(t('healthKcal'), sum.hasKcal ? _fmtKcal(sum.kcal) : '–', tk.orange),
-              _Fact(t('healthAvgBpm'), '${sum.avg ?? '–'}', tk.red),
-              _Fact(t('healthSessions'), '${sum.sessions}', null),
-              _Fact(t('gamesWord'), '${sum.games}', null),
-            ]),
-            const SizedBox(height: 8),
-            SizedBox(height: 170, child: CustomPaint(size: Size.infinite, painter: _BarsPainter(sum, range, tk.accent, Theme.of(context).colorScheme.onSurfaceVariant, t('healthAvgLine')))),
-          ]),
-        ),
-        GsCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t('healthHeartRate'), style: Theme.of(context).textTheme.titleMedium),
-            if (zones == null)
-              Text(t('healthNoZones'), style: Theme.of(context).textTheme.bodySmall)
-            else ...[
-              SizedBox(height: 200, child: CustomPaint(size: Size.infinite, painter: _TrendPainter(healthTrendPoints(sum.items, range), zones, Theme.of(context).colorScheme.onSurfaceVariant, tk.accent, tk.red, t('healthNoWorkouts')))),
-              Row(children: [Icon(Icons.circle, size: 10, color: tk.accent), Text(' ${t('healthAvgBpm')}   '), Icon(Icons.circle, size: 10, color: tk.red), Text(' ${t('healthPeakBpm')}')]),
-            ],
-          ]),
-        ),
-        Wrap(spacing: 8, children: [
-          OutlinedButton.icon(onPressed: () => showHealthDetails(context), icon: const Icon(Icons.person_outline, size: 16), label: Text(t('healthDetails'))),
-          OutlinedButton.icon(
+          ],
+        ]),
+      ),
+      Row(children: [
+        Expanded(child: GsButton(label: t('healthDetails'), icon: 'user', kind: GsButtonKind.secondary, onPressed: () => showHealthDetails(context))),
+        const SizedBox(width: Gs.s3),
+        Expanded(
+          child: GsButton(
+            label: tx('fl_p6_copySummary'),
+            icon: 'shareOut',
+            kind: GsButtonKind.secondary,
             onPressed: () {
               Clipboard.setData(ClipboardData(text: _summaryText(label, sum)));
               showToast(context, tx('fl_p6_copied'));
             },
-            icon: const Icon(Icons.copy, size: 16),
-            label: Text(tx('fl_p6_copySummary')),
           ),
-        ]),
-        GsCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t('healthZonesTitle'), style: Theme.of(context).textTheme.titleMedium),
-            if (zones == null) ...[
-              Text(t('healthNoZones'), style: Theme.of(context).textTheme.bodySmall),
-              OutlinedButton(onPressed: () => showHealthDetails(context), child: Text(t('healthAddDetails'))),
-            ] else
-              ZoneRows(zones: zones, zoneMin: sum.hasZones ? sum.zoneMin : const [0, 0, 0, 0, 0]),
-          ]),
         ),
-        if (sum.items.isEmpty) EmptyBox(t('healthEmpty'), icon: Icons.scoreboard_outlined),
-        ...rows,
-        Padding(padding: const EdgeInsets.all(8), child: Text(t('healthSource'), style: Theme.of(context).textTheme.bodySmall)),
       ]),
-    );
+      const SizedBox(height: Gs.s3),
+      GsCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          PsCardTitle(t('healthZonesTitle'), icon: 'target'),
+          if (zones == null) ...[
+            Text(t('healthNoZones'), style: GsText.body.copyWith(color: tk.textMuted)),
+            const SizedBox(height: Gs.s3),
+            GsButton(label: t('healthAddDetails'), kind: GsButtonKind.secondary, onPressed: () => showHealthDetails(context)),
+          ] else
+            ZoneRows(zones: zones, zoneMin: sum.hasZones ? sum.zoneMin : const [0, 0, 0, 0, 0]),
+        ]),
+      ),
+      if (sum.items.isEmpty) EmptyBox(t('healthEmpty'), icon: 'scoreboard'),
+      ...rows,
+      Padding(padding: const EdgeInsets.all(8), child: Text(t('healthSource'), textAlign: TextAlign.center, style: GsText.small.copyWith(color: tk.textMuted))),
+    ]);
   }
 
   String _summaryText(String label, RangeSummary s) =>
@@ -181,12 +227,15 @@ class _Fact extends StatelessWidget {
   final String value;
   final Color? color;
   @override
-  Widget build(BuildContext context) => Expanded(
-        child: Column(children: [
-          Text(label, style: Theme.of(context).textTheme.labelSmall, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
-          Text(value, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: color)),
-        ]),
-      );
+  Widget build(BuildContext context) {
+    final tk = AppTokens.of(context);
+    return Expanded(
+      child: Column(children: [
+        Text(label, style: GsText.small.copyWith(color: tk.textMuted), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
+        Text(value, style: GsText.body.copyWith(fontWeight: FontWeight.w800, fontSize: Gs.tMd, color: color ?? tk.text)),
+      ]),
+    );
+  }
 }
 
 /// Zone rows (js healthZoneRowsHtml): number, name, a bar as long as the time spent, minutes, my own bpm range
@@ -197,6 +246,7 @@ class ZoneRows extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = zoneMin.fold<int>(1, (a, b) => b > a ? b : a);
+    final tk = AppTokens.of(context);
     return Column(children: [
       for (final z in zones.reversed)
         Builder(builder: (_) {
@@ -205,16 +255,16 @@ class ZoneRows extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Row(children: [
-              SizedBox(width: 18, child: Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w800))),
-              SizedBox(width: 84, child: Text(t('healthZone${i + 1}'), overflow: TextOverflow.ellipsis)),
+              SizedBox(width: 18, child: Text('${i + 1}', style: GsText.body.copyWith(fontWeight: FontWeight.w800, color: tk.text))),
+              SizedBox(width: 84, child: Text(t('healthZone${i + 1}'), overflow: TextOverflow.ellipsis, style: GsText.small.copyWith(fontSize: 13, color: tk.textSecondary))),
               Expanded(
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: FractionallySizedBox(widthFactor: m == 0 ? 0 : (m / top).clamp(.06, 1.0), child: Container(height: 10, decoration: BoxDecoration(color: _zc(i), borderRadius: BorderRadius.circular(5)))),
                 ),
               ),
-              SizedBox(width: 56, child: Text(m > 0 ? '$m ${t('minShort')}' : '', textAlign: TextAlign.right)),
-              SizedBox(width: 78, child: Text('${z.lo}-${z.hi} bpm', textAlign: TextAlign.right, style: Theme.of(context).textTheme.bodySmall)),
+              SizedBox(width: 56, child: Text(m > 0 ? '$m ${t('minShort')}' : '', textAlign: TextAlign.right, style: GsText.small.copyWith(fontSize: 13, color: tk.text))),
+              SizedBox(width: 78, child: Text('${z.lo}-${z.hi} bpm', textAlign: TextAlign.right, style: GsText.small.copyWith(color: tk.textMuted))),
             ]),
           );
         }),
@@ -225,7 +275,7 @@ class ZoneRows extends StatelessWidget {
 // ------------------------------------------------------------------------------------------------ painters
 
 void _label(Canvas c, String text, Offset at, Color color, {TextAlign align = TextAlign.left, double size = 11, FontWeight w = FontWeight.w400}) {
-  final tp = TextPainter(text: TextSpan(text: text, style: TextStyle(color: color, fontSize: size, fontWeight: w)), textDirection: TextDirection.ltr, textAlign: align)..layout();
+  final tp = TextPainter(text: TextSpan(text: text, style: TextStyle(color: color, fontSize: size, fontWeight: w, fontFamily: Gs.fontFamily, fontFamilyFallback: Gs.fontFallback)), textDirection: TextDirection.ltr, textAlign: align)..layout();
   final dx = switch (align) { TextAlign.right => -tp.width, TextAlign.center => -tp.width / 2, _ => 0.0 };
   tp.paint(c, at + Offset(dx, 0));
 }
@@ -397,84 +447,94 @@ class WorkoutScreen extends ConsumerWidget {
       if (x.sid == sid) w = x;
     }
     final tk = AppTokens.of(context);
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final muted = tk.textMuted;
     Widget tile(String label, String val, String unit, [Color? col]) => Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(6),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: TextStyle(fontSize: 11, color: col ?? muted)),
-              Text('$val${unit.isEmpty ? '' : ' $unit'}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(border: Border.all(color: tk.fieldBorder), borderRadius: BorderRadius.circular(14)),
+            child: Column(children: [
+              Text(label, textAlign: TextAlign.center, style: GsText.small.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: col ?? muted)),
+              const SizedBox(height: 4),
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: val, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
+                  if (unit.isNotEmpty) TextSpan(text: ' $unit', style: GsText.small.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: tk.textSecondary)),
+                ]),
+                style: TextStyle(color: tk.text),
+              ),
             ]),
           ),
         );
-    return Scaffold(
-      appBar: AppBar(title: Text(t('healthBadminton')), leading: BackButton(onPressed: () => context.canPop() ? context.pop() : context.go('/health'))),
-      body: w == null
-          ? EmptyBox(t('healthNoWorkouts'), icon: Icons.scoreboard_outlined)
-          : ListView(padding: const EdgeInsets.all(12), children: [
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(gradient: LinearGradient(colors: [tk.primary, tk.accent]), borderRadius: BorderRadius.circular(18)),
-                child: Column(children: [
-                  Text(t('healthBadminton'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                  Text(hmm(w.totalMin), style: const TextStyle(color: Colors.white, fontSize: 44, fontWeight: FontWeight.w800)),
-                  Text('${t('healthOnCourtTile')} ${hmm(w.onCourt)} + ${t('healthRestTile')} ${hmm((w.totalMin - w.onCourt).clamp(0, 99999))}', style: const TextStyle(color: Colors.white70)),
-                  Text('${fmtDate(w.date)}${w.time.isEmpty ? '' : ' ${w.time}'}', style: const TextStyle(color: Colors.white70)),
+    Widget pair(Widget a, Widget b) => Padding(padding: const EdgeInsets.only(bottom: Gs.s2), child: Row(children: [a, const SizedBox(width: Gs.s2), b]));
+    return w == null
+        ? ListView(padding: kPagePadHealth, children: [
+            PsCrumbs([t('navHome'), t('navDashboard'), t('healthTitle'), t('healthBadminton')]),
+            EmptyBox(t('healthNoWorkouts'), icon: 'scoreboard'),
+          ])
+        : ListView(padding: kPagePadHealth, children: [
+            PsCrumbs([t('navHome'), t('navDashboard'), t('healthTitle'), t('healthBadminton')], routes: [() => context.go(Routes.homePath()), () => context.go(Routes.homePath()), () => context.go('/health')]),
+            Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.fromLTRB(18, 20, 18, 22),
+              decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment(-.3, -1), end: Alignment(.3, 1), colors: _wkHero, stops: [0, .55, 1]), borderRadius: BorderRadius.circular(20)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const SizedBox(height: 18),
+                Text(t('healthBadminton'), style: GsText.body.copyWith(fontSize: Gs.tMd, fontWeight: FontWeight.w700, color: Colors.white.withValues(alpha: .95))),
+                Text(hmm(w.totalMin), style: const TextStyle(color: Colors.white, fontSize: 52, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
+                Text('${fmtDate(w.date)}${w.time.isEmpty ? '' : ' ${w.time}'}', style: GsText.small.copyWith(fontSize: 13, color: Colors.white.withValues(alpha: .92))),
+                const SizedBox(height: 4),
+                Text('${t('healthOnCourtTile')} ${hmm(w.onCourt)} + ${t('healthRestTile')} ${hmm((w.totalMin - w.onCourt).clamp(0, 99999))}', style: GsText.small.copyWith(fontSize: 13, color: Colors.white.withValues(alpha: .85))),
+              ]),
+            ),
+            GsCard(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                PsCardTitle(t('healthWorkoutDetails'), icon: 'chart'),
+                pair(tile(t('healthDuration'), hmm(w.totalMin), '', tk.accent), tile(t('healthActiveEnergy'), w.kcal != null ? _fmtKcal(w.kcal!) : '–', t('healthKcalUnit'), tk.orange)),
+                pair(tile(t('healthTotalEnergy'), w.d.kcal != null ? _fmtKcal(w.d.kcal!.total) : '–', t('healthKcalUnit'), tk.orange), tile(t('healthAvgHr'), '${w.d.avg ?? '–'}', 'bpm', tk.red)),
+                pair(tile(t('healthMaxHrTile'), '${w.d.peak ?? '–'}', 'bpm', tk.red), tile(t('healthRecordTile'), '${w.d.segs.where((g) => g.won).length}–${w.d.segs.where((g) => !g.won).length}', '', tk.accent)),
+                if (w.d.kcal == null) GsButton(label: t('healthAddDetails'), kind: GsButtonKind.secondary, onPressed: () => showHealthDetails(context)),
+              ]),
+            ),
+            if (w.d.pts != null) ...[
+              GsCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  PsCardTitle(t('healthChartTitle'), icon: 'chart'),
+                  Text(t('healthChartLegend'), style: GsText.small.copyWith(color: tk.textMuted)),
+                  SizedBox(height: 220, child: CustomPaint(size: Size.infinite, painter: _ZoneChartPainter(w.d, muted, tk.blue, tk.orange))),
+                  PsHint(w.d.restAssumed ? '${t('healthRestAssumed')} ${t('healthNote')}' : t('healthNote')),
                 ]),
               ),
               GsCard(
+                onTap: () => showHealthDetails(context),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t('healthWorkoutDetails'), style: Theme.of(context).textTheme.titleMedium),
-                  Row(children: [tile(t('healthDuration'), hmm(w.totalMin), '', tk.accent), tile(t('healthActiveEnergy'), w.kcal != null ? _fmtKcal(w.kcal!) : '–', t('healthKcalUnit'), tk.orange)]),
-                  Row(children: [
-                    tile(t('healthTotalEnergy'), w.d.kcal != null ? _fmtKcal(w.d.kcal!.total) : '–', t('healthKcalUnit'), tk.orange),
-                    tile(t('healthAvgHr'), '${w.d.avg ?? '–'}', 'bpm', tk.red),
-                  ]),
-                  Row(children: [
-                    tile(t('healthMaxHrTile'), '${w.d.peak ?? '–'}', 'bpm', tk.red),
-                    tile(t('healthRecordTile'), '${w.d.segs.where((g) => g.won).length}–${w.d.segs.where((g) => !g.won).length}', '', tk.accent),
-                  ]),
-                  if (w.d.kcal == null) OutlinedButton(onPressed: () => showHealthDetails(context), child: Text(t('healthAddDetails'))),
+                  PsCardTitle(t('healthZonesTitle'), icon: 'target'),
+                  ZoneRows(zones: w.d.zones!, zoneMin: w.d.zoneMin!),
                 ]),
               ),
-              if (w.d.pts != null) ...[
-                GsCard(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(t('healthChartTitle'), style: Theme.of(context).textTheme.titleMedium),
-                    Text(t('healthChartLegend'), style: Theme.of(context).textTheme.bodySmall),
-                    SizedBox(height: 220, child: CustomPaint(size: Size.infinite, painter: _ZoneChartPainter(w.d, muted, tk.blue, tk.orange))),
-                    if (w.d.restAssumed) Text('${t('healthRestAssumed')} ${t('healthNote')}', style: Theme.of(context).textTheme.bodySmall) else Text(t('healthNote'), style: Theme.of(context).textTheme.bodySmall),
-                  ]),
-                ),
-                GsCard(
-                  onTap: () => showHealthDetails(context),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(t('healthZonesTitle'), style: Theme.of(context).textTheme.titleMedium),
-                    ZoneRows(zones: w.d.zones!, zoneMin: w.d.zoneMin!),
-                  ]),
-                ),
-              ],
-              GsCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t('healthGamesIn'), style: Theme.of(context).textTheme.titleMedium),
-                  for (var i = 0; i < w.d.segs.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(children: [
-                        SizedBox(width: 24, child: Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w800))),
-                        Expanded(child: Text('${w.d.segs[i].mine} - ${w.d.segs[i].their}${w.d.segs[i].won ? ' ✔' : ''}', style: TextStyle(fontWeight: FontWeight.w700, color: w.d.segs[i].close ? tk.orange : null))),
-                        Text('${w.d.segs[i].len} ${t('minShort')}'),
-                        SizedBox(width: 74, child: Text(w.d.segs[i].avg != null ? '${w.d.segs[i].avg} bpm' : '', textAlign: TextAlign.right)),
-                      ]),
-                    ),
-                ]),
-              ),
-              OutlinedButton.icon(onPressed: () => context.push(Routes.sessionPath(sid, tab: 'games')), icon: const Icon(Icons.event_note, size: 16), label: Text(t('healthOpenSession'))),
-              Padding(padding: const EdgeInsets.all(8), child: Text(t('healthSource'), style: Theme.of(context).textTheme.bodySmall)),
-            ]),
-    );
+            ],
+            GsCard(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                PsCardTitle(t('healthGamesIn'), icon: 'scoreboard'),
+                for (var i = 0; i < w.d.segs.length; i++)
+                  PsRow(
+                    last: i == w.d.segs.length - 1,
+                    child: Row(children: [
+                      SizedBox(width: 24, child: Text('${i + 1}', style: GsText.body.copyWith(fontWeight: FontWeight.w800, color: tk.text))),
+                      Expanded(child: Text('${w.d.segs[i].mine} - ${w.d.segs[i].their}${w.d.segs[i].won ? ' ✔' : ''}', style: GsText.body.copyWith(fontWeight: FontWeight.w700, color: w.d.segs[i].close ? tk.orange : tk.text))),
+                      Text('${w.d.segs[i].len} ${t('minShort')}', style: GsText.small.copyWith(fontSize: 13, color: tk.textSecondary)),
+                      SizedBox(width: 74, child: Text(w.d.segs[i].avg != null ? '${w.d.segs[i].avg} bpm' : '', textAlign: TextAlign.right, style: GsText.small.copyWith(color: tk.textMuted))),
+                    ]),
+                  ),
+              ]),
+            ),
+            GsButton(label: t('healthOpenSession'), icon: 'sessions', kind: GsButtonKind.secondary, onPressed: () => context.push(Routes.sessionPath(sid, tab: 'games'))),
+            Padding(padding: const EdgeInsets.all(8), child: Text(t('healthSource'), textAlign: TextAlign.center, style: GsText.small.copyWith(color: muted))),
+          ]);
   }
 }
+
+/// css `.wk-hero` gradient (160deg #14532d, #15803d 55%, #0f766e): a fixed web colour, not a palette token
+const List<Color> _wkHero = [Color(0xFF14532D), Color(0xFF15803D), Color(0xFF0F766E)];
 
 // ------------------------------------------------------------------------------------------------ health details (private)
 
@@ -508,29 +568,35 @@ class _HealthDetailsState extends ConsumerState<HealthDetailsCard> {
     final ms = gid == null ? const <MatchDoc>[] : (ref.watch(groupMatchesProvider(gid)).value ?? const <MatchDoc>[]);
     final ss = gid == null ? const <SessionDoc>[] : (ref.watch(groupSessionsProvider(gid)).value ?? const <SessionDoc>[]);
     final tot = healthTotals(h, uid, [for (final m in ms) HMatch.fromDoc(m)], [for (final s in ss) HSession(id: s.id, date: s.date, time: s.time)], '');
-    Widget num(TextEditingController c, String label, String hint, String? helper, int max) => TextField(
-          controller: c,
-          maxLength: max,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(labelText: label, hintText: hint, helperText: helper, counterText: ''),
+    final tk = AppTokens.of(context);
+    Widget num(TextEditingController c, String label, String hint, String? helper, int max) => Padding(
+          padding: const EdgeInsets.only(bottom: Gs.groupGap),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            GsInput(controller: c, label: label, hint: hint, group: false, inputFormatters: [LengthLimitingTextInputFormatter(max)], keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {})),
+            if (helper != null) PsHint(helper),
+          ]),
         );
     return Padding(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [const Icon(Icons.lock_outline, size: 16), const SizedBox(width: 6), Expanded(child: Text('${t('healthPrivate')} ${tx('fl_p6_healthPrivateNote')}', style: Theme.of(context).textTheme.bodySmall))]),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          GsIcon('lock', size: 16, color: tk.textMuted),
+          const SizedBox(width: 6),
+          Expanded(child: Text('${t('healthPrivate')} ${tx('fl_p6_healthPrivateNote')}', style: GsText.small.copyWith(color: tk.textMuted))),
+        ]),
+        const SizedBox(height: Gs.s3),
         num(weight, '${t('healthWeight')} (kg)', '70', t('healthWeightHint'), 5),
         num(height, '${t('healthHeight')} (cm)', '172', null, 5),
-        const SizedBox(height: 8),
-        Text(t('healthSex'), style: Theme.of(context).textTheme.labelLarge),
-        Wrap(spacing: 6, children: [
-          for (final x in [('', 'healthSexNone'), ('m', 'healthSexM'), ('f', 'healthSexF')]) ChoiceChip(label: Text(t(x.$2)), selected: sex == x.$1, onSelected: (_) => setState(() => sex = x.$1)),
+        Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(t('healthSex'), style: GsText.formLabel.copyWith(color: tk.textSecondary))),
+        GsChips(children: [
+          for (final x in [('', 'healthSexNone'), ('m', 'healthSexM'), ('f', 'healthSexF')]) GsChip(t(x.$2), selected: sex == x.$1, onTap: () => setState(() => sex = x.$1)),
         ]),
         num(rest, '${t('healthRest')} (bpm)', '62', t('healthRestHint'), 5),
         num(max, '${t('healthMax')} (bpm)', auto != null ? '$auto' : '184', auto != null && max.text.isEmpty ? t('healthMaxAuto', {'n': auto}) : t('healthMaxHint'), 5),
         num(goal, t('healthGoal'), '2', t('healthGoalHint'), 5),
-        TextField(controller: notes, maxLength: 300, minLines: 2, maxLines: 3, decoration: InputDecoration(labelText: t('healthNotes'), hintText: t('healthNotesHint'))),
-        FilledButton(
+        GsInput(controller: notes, label: t('healthNotes'), hint: t('healthNotesHint'), maxLines: 3, inputFormatters: [LengthLimitingTextInputFormatter(300)]),
+        GsButton(
+          label: t('save'),
           onPressed: () async {
             final p = validateHealthInput(weight: weight.text, height: height.text, rest: rest.text, max: max.text, goal: goal.text, sex: sex, notes: notes.text);
             if (p == null) return showToast(context, t('healthRange'));
@@ -538,24 +604,24 @@ class _HealthDetailsState extends ConsumerState<HealthDetailsCard> {
             // merge: the owner's other private fields (dob, mine) stay; rules allow only the health keys
             await runWrite(context, () => repos.userPrivate.putMap(uid, {'health': p.toMap()}, merge: true), ok: '${t('save')} ✔');
           },
-          child: Text(t('save')),
         ),
-        const SizedBox(height: 12),
-        Text(t('healthMyZones'), style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: Gs.s4),
+        GsSectionTitle(t('healthMyZones')),
         if (zones != null) ...[
-          for (final z in zones) Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Row(children: [SizedBox(width: 36, child: Text(z.id, style: const TextStyle(fontWeight: FontWeight.w800))), Text('${z.lo} – ${z.hi} bpm')])),
-          Text(t(cur.restHr != null && cur.restHr! > 0 ? 'healthZonesKarvonen' : 'healthZonesPct'), style: Theme.of(context).textTheme.bodySmall),
+          for (final z in zones)
+            Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Row(children: [SizedBox(width: 36, child: Text(z.id, style: GsText.body.copyWith(fontWeight: FontWeight.w800, color: tk.text))), Text('${z.lo} – ${z.hi} bpm', style: GsText.body.copyWith(color: tk.textSecondary))])),
+          PsHint(t(cur.restHr != null && cur.restHr! > 0 ? 'healthZonesKarvonen' : 'healthZonesPct')),
         ] else
-          Text(t('healthNoZones'), style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 12),
-        Text(t('healthTotals'), style: Theme.of(context).textTheme.titleMedium),
+          Text(t('healthNoZones'), style: GsText.small.copyWith(color: tk.textMuted)),
+        const SizedBox(height: Gs.s3),
+        GsSectionTitle(t('healthTotals')),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _Fact(t('healthSessions'), '${tot.sessions}', null),
           _Fact(t('gamesWord'), '${tot.games}', null),
           _Fact(t('healthMinOnCourt'), '${tot.minutes}', null),
           if (tot.hasKcal) _Fact(t('healthKcal'), '${tot.kcal}', null),
         ]),
-        Text(t('healthDisclaimer'), style: Theme.of(context).textTheme.bodySmall),
+        PsHint(t('healthDisclaimer'), top: 8),
       ]),
     );
   }

@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
+import 'ps_ui.dart';
 import '../logic/push_contract.dart';
 import '../providers.dart';
 import '../strings.dart';
@@ -18,24 +20,34 @@ class PushSettingsTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final on = ref.watch(pushOnProvider);
-    return SwitchListTile(
-      secondary: const Icon(Icons.notifications_outlined),
-      title: Text(t('pushTitle')),
-      subtitle: Text(t(on ? 'pushOn' : 'pushHintShort')),
-      value: on,
-      onChanged: (v) async {
-        final n = ref.read(pushOnProvider.notifier), lang = I18n.instance.lang;
-        try {
-          if (v) {
-            final ok = await n.turnOn(lang);
-            if (!ok && context.mounted) showToast(context, tx('fl_p6_pushDenied'));
-          } else {
-            await n.turnOff();
+    final tk = AppTokens.of(context);
+    return GsCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      child: PsSwitchRow(
+        leading: Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: tk.chipBg, borderRadius: BorderRadius.circular(Gs.rMd)),
+          child: GsIcon('bell', size: 22, color: tk.accent),
+        ),
+        title: t('pushTitle'),
+        subtitle: t(on ? 'pushOn' : 'pushHintShort'),
+        value: on,
+        onChanged: (v) async {
+          final n = ref.read(pushOnProvider.notifier), lang = I18n.instance.lang;
+          try {
+            if (v) {
+              final ok = await n.turnOn(lang);
+              if (!ok && context.mounted) showToast(context, tx('fl_p6_pushDenied'));
+            } else {
+              await n.turnOff();
+            }
+          } catch (e) {
+            if (context.mounted) showToast(context, errorText(e));
           }
-        } catch (e) {
-          if (context.mounted) showToast(context, errorText(e));
-        }
-      },
+        },
+      ),
     );
   }
 }

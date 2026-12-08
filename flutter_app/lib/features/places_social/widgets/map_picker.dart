@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../_contracts.dart';
 import '../logic/geo.dart';
 import '../services/location.dart';
 import '../strings.dart';
 import 'place_map.dart';
+import 'ps_ui.dart';
 
 /// js mapPickerHtml: search a place (Photon / Nominatim), tap the map to pin, use my location, paste a Google Maps link,
 /// remove the pin. The pin goes up through [onPin]; a picked search result also reports its name and address in [onPlace]
@@ -102,43 +104,42 @@ class _MapPickerFieldState extends State<MapPickerField> {
   @override
   Widget build(BuildContext context) {
     final p = _pin;
+    final tk = AppTokens.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      TextField(
-        controller: _q,
-        onChanged: _onQuery,
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: t('cmSearchPh'), isDense: true),
-      ),
-      if (_busy) const Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator()),
-      if (_msg != null) Padding(padding: const EdgeInsets.all(8), child: Text(_msg!)),
-      for (final r in _res)
-        ListTile(
-          dense: true,
-          leading: const Icon(Icons.place_outlined),
-          title: Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Text(r.addr, maxLines: 1, overflow: TextOverflow.ellipsis),
-          trailing: r.km == null ? null : GsChip(fmtKm(r.km!)),
+      GsInput(controller: _q, group: false, hint: t('cmSearchPh'), onChanged: _onQuery, textInputAction: TextInputAction.search),
+      if (_busy) const PsSpinner(),
+      if (_msg != null) Padding(padding: const EdgeInsets.all(8), child: Text(_msg!, style: GsText.small.copyWith(color: tk.textMuted))),
+      for (var i = 0; i < _res.length; i++)
+        PsRow(
+          last: i == _res.length - 1,
           onTap: () {
+            final r = _res[i];
             _set(LatLngPoint(r.lat, r.lng));
             if (!r.raw) widget.onPlace?.call(r.name, r.addr);
             setState(() => _res = const []);
             FocusScope.of(context).unfocus();
           },
+          child: Row(children: [
+            GsIcon('pin', size: 18, color: tk.accent),
+            const SizedBox(width: 10),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(_res[i].name, maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.body.copyWith(fontWeight: FontWeight.w600, color: tk.text)),
+              Text(_res[i].addr, maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.small.copyWith(color: tk.textMuted)),
+            ])),
+            if (_res[i].km != null) ...[const SizedBox(width: 8), GsPill(fmtKm(_res[i].km!), tone: GsPillTone.teal)],
+          ]),
         ),
-      const SizedBox(height: 8),
+      const SizedBox(height: Gs.s2),
       PlaceMap(draft: p, here: _here, height: widget.height, onTapMap: _set),
-      const SizedBox(height: 6),
-      Text(
-        p != null ? '${p.lat.toStringAsFixed(5)}, ${p.lng.toStringAsFixed(5)}' : t('tapMapToPin'),
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
-      Wrap(spacing: 8, children: [
-        OutlinedButton.icon(onPressed: _useMe, icon: const Icon(Icons.my_location, size: 16), label: Text(t('useMyLocation'))),
-        if (p != null) OutlinedButton(onPressed: () => _set(null), child: Text(t('removePin'))),
+      PsHint(p != null ? '${p.lat.toStringAsFixed(5)}, ${p.lng.toStringAsFixed(5)}' : t('tapMapToPin'), top: 6),
+      const SizedBox(height: Gs.s2),
+      Row(children: [
+        Expanded(child: GsButton(size: GsButtonSize.small, label: t('useMyLocation'), icon: 'target', kind: GsButtonKind.secondary, onPressed: _useMe)),
+        if (p != null) ...[const SizedBox(width: Gs.s2), Expanded(child: GsButton(size: GsButtonSize.small, label: t('removePin'), kind: GsButtonKind.secondary, onPressed: () => _set(null)))],
       ]),
-      const SizedBox(height: 8),
-      TextField(
-        decoration: InputDecoration(hintText: t('pasteMapLink'), isDense: true),
+      const SizedBox(height: Gs.s2),
+      GsInput(
+        hint: t('pasteMapLink'),
         onChanged: (v) {
           final ll = parseLatLng(v);
           if (ll != null) {
@@ -148,7 +149,7 @@ class _MapPickerFieldState extends State<MapPickerField> {
           }
         },
       ),
-      Align(alignment: Alignment.centerLeft, child: Text(tx('fl_p6_mapTilesCredit'), style: Theme.of(context).textTheme.labelSmall)),
+      Align(alignment: Alignment.centerLeft, child: Text(tx('fl_p6_mapTilesCredit'), style: GsText.small.copyWith(fontSize: 11, color: tk.textMuted))),
     ]);
   }
 }
