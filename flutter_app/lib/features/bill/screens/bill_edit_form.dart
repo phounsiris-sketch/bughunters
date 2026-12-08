@@ -26,6 +26,13 @@ class BillEditForm extends ConsumerStatefulWidget {
 class _State extends ConsumerState<BillEditForm> {
   BillEdit get e => widget.edit;
   bool saving = false;
+  late final Map<String, dynamic> _initial;  // snapshot of the form when it opened
+
+  @override
+  void initState() {
+    super.initState();
+    _initial = e.snapshot();
+  }
 
   /// js courtNumbers: "Court 3" / "Court C" labels for a court with n courts
   List<String> _courtNumbers(CourtDoc? c) {
@@ -489,12 +496,11 @@ class _State extends ConsumerState<BillEditForm> {
   }
 
   // ------------------------------------------------------------------ save
-  void _cancel() {
-    final s = widget.session;
-    if (!s.calculated) {
-      // js cancelEditSession: an uncalculated session goes back to the list
-      widget.onClose();
-      return;
+  /// Leaving the form with changes asks first (in-app sheet); with nothing changed it just closes.
+  Future<void> _cancel() async {
+    if (!jsonEquals(_initial, e.snapshot())) {
+      final leave = await showConfirmSheet(context, title: billText('fl_bill_discardAsk'), yes: billText('fl_bill_discardYes'), no: billText('fl_bill_keepEditing'), danger: true);
+      if (!leave || !mounted) return;
     }
     widget.onClose();
   }

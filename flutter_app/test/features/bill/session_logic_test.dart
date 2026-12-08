@@ -8,6 +8,7 @@ Map<String, dynamic> S(Map<String, dynamic> o) => ses(o).toMap();
 
 void main() {
   setUpAll(installTestI18n);
+  snapshotTests();
 
   group('ledger invariants (tests/ledger.test.js mirrored on the core port)', () {
     final cases = <String, Map<String, dynamic>>{
@@ -310,5 +311,20 @@ void main() {
     expect(sessionStartMs('', '18:00'), 0);
     expect(sessionStartMs('2026-10-10', ''), 0);
     expect(sessionStartMs('x', '18:00'), 0);
+  });
+}
+
+void snapshotTests() {
+  test('BillEdit.snapshot tells a changed form from an untouched one', () {
+    final s = ses({'courtCost': 1, 'courtPayer': 'a'});
+    final e = BillEdit.fromSession(s, courtId: 'c1', pricePerHour: 1);
+    final before = e.snapshot();
+    expect(jsonEquals(before, e.snapshot()), isTrue);
+    e.dinner = {'totalBill': 0.0, 'paidBy': '', 'diners': <String>[]};
+    expect(jsonEquals(before, e.snapshot()), isFalse);
+    e.dinner = null;
+    expect(jsonEquals(before, e.snapshot()), isTrue);
+    e.players.add('zz');
+    expect(jsonEquals(before, e.snapshot()), isFalse);
   });
 }

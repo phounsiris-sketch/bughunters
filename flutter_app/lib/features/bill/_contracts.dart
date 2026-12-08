@@ -77,6 +77,9 @@ const Map<String, String> _flEn = {
   'fl_bill_cancelSession': 'Cancel session',
   'fl_bill_cancelSessionAsk': 'Cancel this session? Players keep the record, nobody is charged.',
   'fl_bill_sessionCancelled': 'Session cancelled',
+  'fl_bill_discardAsk': 'Leave without saving? Your changes will be lost.',
+  'fl_bill_discardYes': 'Leave',
+  'fl_bill_keepEditing': 'Keep editing',
 };
 
 const Map<String, String> _flLa = {
@@ -92,6 +95,9 @@ const Map<String, String> _flLa = {
   'fl_bill_cancelSession': 'ຍົກເລີກຕາຕະລາງ',
   'fl_bill_cancelSessionAsk': 'ຍົກເລີກຕາຕະລາງນີ້? ຜູ້ຫຼິ້ນຍັງມີປະຫວັດ, ບໍ່ມີໃຜຖືກເກັບເງິນ.',
   'fl_bill_sessionCancelled': 'ຍົກເລີກຕາຕະລາງແລ້ວ',
+  'fl_bill_discardAsk': 'ອອກໂດຍບໍ່ບັນທຶກ? ການປ່ຽນແປງຈະຫາຍໄປ.',
+  'fl_bill_discardYes': 'ອອກ',
+  'fl_bill_keepEditing': 'ແກ້ໄຂຕໍ່',
 };
 
 /// Text of a key: the package's own fl_bill_ strings first, then the web strings through core `t`.

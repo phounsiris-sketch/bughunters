@@ -153,6 +153,7 @@ class _State extends ConsumerState<SessionDetailScreen> {
           icon: Icons.people_outline,
           child: Wrap(spacing: 8, runSpacing: 8, children: [for (final u in s.players) PersonChip(u, onTap: () => context.push(Routes.userPath(u)))]),
         ),
+        if (s.status == 'cancelled') BillCard(child: Row(children: [const Icon(Icons.block, size: 16), const SizedBox(width: 8), Text(billText('fl_bill_sessionCancelled'), key: const ValueKey('cancelledBanner'))])),
         if (isEditor)
           Row(children: [
             if (actor.canEditSessionDetails(s)) Expanded(child: OutlinedButton.icon(key: const ValueKey('editSessionBtn'), onPressed: () => showSessionDetailsSheet(context, s), icon: const Icon(Icons.edit_outlined, size: 16), label: Text(t('editSession')))),
@@ -161,6 +162,24 @@ class _State extends ConsumerState<SessionDetailScreen> {
           ])
         else
           StateMessage(icon: Icons.receipt_long_outlined, text: t('waitingForBill')),
+        if (actor.canEditSessionDetails(s) && s.status != 'cancelled')
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: TextButton(
+              key: const ValueKey('cancelSessionBtn'),
+              onPressed: () async {
+                final ok = await showConfirmSheet(context, title: billText('fl_bill_cancelSessionAsk'), yes: billText('fl_bill_cancelSession'), danger: true);
+                if (!ok || !context.mounted) return;
+                try {
+                  await ref.read(billServiceProvider).cancelSession(s.id);
+                  if (context.mounted) billToast(context, billText('fl_bill_sessionCancelled'));
+                } catch (e) {
+                  if (context.mounted) billToast(context, billErrorText(e));
+                }
+              },
+              child: Text(billText('fl_bill_cancelSession'), style: TextStyle(color: AppTokens.of(context).red)),
+            ),
+          ),
       ]);
     }
     return BillResultView(session: s, onEdit: () => _startEdit(s), onDeleted: () => context.canPop() ? context.pop() : context.go('/sessions'));

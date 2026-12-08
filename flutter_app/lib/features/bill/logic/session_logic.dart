@@ -182,6 +182,25 @@ class BillEdit {
   String? shuttleReceipt;
   Map<String, dynamic>? dinner;
 
+  /// Every field as plain data (a deep copy), to tell if the form changed
+  Map<String, dynamic> snapshot() => deepCopy({
+        'date': date,
+        'time': time,
+        'duration': duration,
+        'courtId': courtId,
+        'courtNos': courtNos,
+        'discountType': discountType,
+        'discountValue': discountValue,
+        'players': players,
+        'courtPayer': courtPayer,
+        'shuttlecocks': shuttlecocks,
+        'shuttlePayer': shuttlePayer,
+        'otherCosts': otherCosts,
+        'courtReceipt': courtReceipt,
+        'shuttleReceipt': shuttleReceipt,
+        'dinner': dinner,
+      })! as Map<String, dynamic>;
+
   /// js startEditSession. [courtId] is the group's own copy of the court when there is one; [defaultCourtPayer] and
   /// [defaultShuttlePayer] are the group's defaults (used only when that person plays).
   factory BillEdit.fromSession(

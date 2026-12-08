@@ -216,4 +216,62 @@ void main() {
       expect(find.byKey(const ValueKey('calculateSplit')), findsOneWidget);
     });
   });
+
+  group('cancel and leave (always asks first, in the app)', () {
+    testWidgets('cancel session asks, then writes status cancelled', (tester) async {
+      await setSize(tester);
+      final s1 = ses({'calculated': false, 'createdBy': 'a'}, id: 's1');
+      final h = BillHarness(sessions: [s1]);
+      await h.pump(tester, const SessionDetailScreen(id: 's1', tab: 'bill'));
+      await tester.ensureVisible(find.byKey(const ValueKey('cancelSessionBtn')));
+      await tester.tap(find.byKey(const ValueKey('cancelSessionBtn')));
+      await tester.pumpAndSettle();
+      expect(h.backend.commits, isEmpty, reason: 'nothing before the answer');
+      await tester.tap(find.byKey(const ValueKey('confirmNo')));
+      await tester.pumpAndSettle();
+      expect(h.backend.commits, isEmpty);
+      await tester.tap(find.byKey(const ValueKey('cancelSessionBtn')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('confirmYes')));
+      await tester.pumpAndSettle();
+      expect((h.backend.all.single as UpdateOp).fields, {'status': 'cancelled'});
+    });
+
+    testWidgets('leaving the cost form with changes asks first; untouched it just closes', (tester) async {
+      await setSize(tester);
+      final s1 = ses({'createdBy': 'a', 'courtCost': 200000, 'courtPayer': 'a'}, id: 's1');
+      final h = BillHarness(sessions: [s1]);
+      await h.pump(tester, const SessionDetailScreen(id: 's1', tab: 'bill', startEditing: true));
+      // untouched: closes at once
+      await tester.ensureVisible(find.byKey(const ValueKey('cancelEdit')));
+      await tester.tap(find.byKey(const ValueKey('cancelEdit')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('confirmTitle')), findsNothing);
+      expect(find.byKey(const ValueKey('calculateSplit')), findsNothing);
+    });
+
+    testWidgets('a changed cost form asks before it is thrown away', (tester) async {
+      await setSize(tester);
+      final s1 = ses({'createdBy': 'a', 'courtCost': 200000, 'courtPayer': 'a'}, id: 's1');
+      final h = BillHarness(sessions: [s1]);
+      await h.pump(tester, const SessionDetailScreen(id: 's1', tab: 'bill', startEditing: true));
+      await tester.ensureVisible(find.byKey(const ValueKey('addDinner')));
+      await tester.tap(find.byKey(const ValueKey('addDinner')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('cancelEdit')));
+      await tester.tap(find.byKey(const ValueKey('cancelEdit')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('confirmTitle')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('confirmNo')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('calculateSplit')), findsOneWidget, reason: 'keep editing');
+      await tester.ensureVisible(find.byKey(const ValueKey('cancelEdit')));
+      await tester.tap(find.byKey(const ValueKey('cancelEdit')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('confirmYes')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('calculateSplit')), findsNothing);
+      expect(h.backend.commits, isEmpty);
+    });
+  });
 }
