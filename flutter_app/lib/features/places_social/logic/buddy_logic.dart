@@ -165,3 +165,37 @@ Map<String, dynamic> newReportData({
     };
 
 const List<String> reportReasons = ['rude', 'harassment', 'fake', 'noshow', 'other'];
+
+/// js VIS_DEFAULT (profile.js)
+const Map<String, String> visDefault = {
+  'gender': 'groups',
+  'age': 'groups',
+  'relationship': 'me',
+  'selfLevel': 'everyone',
+  'hand': 'everyone',
+  'position': 'everyone',
+  'homeCourtId': 'groups',
+  'daysFree': 'groups',
+  'phone': 'groups',
+  'story': 'groups',
+  'fullName': 'groups',
+};
+
+/// js canSeeField: may [me] see this field of [u]? [inMyGroup] = u is in my current group.
+bool canSeeField(UserDoc u, String key, {required String me, required bool inMyGroup}) {
+  if (u.id == me) return true;
+  final v = (u.vis[key] as String?) ?? visDefault[key] ?? 'groups';
+  if (v == 'everyone') return true;
+  if (v == 'me') return false;
+  return inMyGroup;
+}
+
+/// js ageFromDob ("yyyy-mm-dd"); null when empty or unreadable
+int? ageFromDob(String? dob, DateTime now) {
+  if (dob == null || dob.isEmpty) return null;
+  final d = DateTime.tryParse(dob);
+  if (d == null) return null;
+  var a = now.year - d.year;
+  if (now.month < d.month || (now.month == d.month && now.day < d.day)) a--;
+  return a;
+}
