@@ -75,7 +75,7 @@ class AppShell extends ConsumerWidget {
             child: MediaQuery.removePadding(
               context: context,
               removeTop: true,
-              child: Padding(padding: EdgeInsets.only(bottom: navH + barBottom + 16), child: child),
+              child: Padding(padding: EdgeInsets.only(bottom: navH + barBottom), child: child),
             ),
           ),
         ]),

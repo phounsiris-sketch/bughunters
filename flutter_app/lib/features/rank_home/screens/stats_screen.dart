@@ -84,7 +84,7 @@ class _StatsTabs extends StatelessWidget {
                     child: AnimatedContainer(
                       duration: Gs.dur,
                       constraints: const BoxConstraints(minHeight: 44),
-                      padding: const EdgeInsets.symmetric(horizontal: Gs.s2, vertical: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: Gs.s2, vertical: 8),
                       decoration: BoxDecoration(color: tab == x.$1 ? k.primary : Colors.transparent, borderRadius: BorderRadius.circular(Gs.rInput)),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                         GsIcon(x.$3, size: 18, color: tab == x.$1 ? Colors.white : k.textMuted),

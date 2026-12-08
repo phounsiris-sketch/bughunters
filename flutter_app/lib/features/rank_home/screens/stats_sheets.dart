@@ -150,7 +150,7 @@ class _ProgressBodyState extends ConsumerState<ProgressBody> {
           ]),
           Text(fmtWL(w, l), key: const ValueKey('progressWl'), style: TextStyle(color: k.text, fontSize: 32, fontWeight: FontWeight.w800)),
         ]),
-        SparkChart([startR, ...inP.map((h) => h.r)], height: 90, startHollow: true),
+        SparkChart([startR, ...inP.map((h) => h.r)], height: 72, startHollow: true),
         Wrap(spacing: 12, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Row(mainAxisSize: MainAxisSize.min, children: [
             Container(width: 12, height: 12, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: k.accent, width: 2))),
@@ -165,7 +165,7 @@ class _ProgressBodyState extends ConsumerState<ProgressBody> {
         ]),
       ]),
     ));
-    Widget stat(String v, String lab) => Expanded(child: Column(children: [Text(v, style: TextStyle(color: k.text, fontSize: 22, fontWeight: FontWeight.w800)), Text(lab, style: GsText.body.copyWith(color: k.textMuted))]));
+    Widget stat(String v, String lab) => Expanded(child: Column(children: [Text(v, style: TextStyle(color: k.text, fontSize: 22, fontWeight: FontWeight.w800)), FittedBox(fit: BoxFit.scaleDown, child: Text(lab, maxLines: 1, style: GsText.body.copyWith(color: k.textMuted)))]));
     String streak(int s) => s > 0 ? '$s${context.t('winShort')}' : s < 0 ? '${-s}${context.t('lossShort')}' : '–';
     children.add(RhCard(
       child: Row(children: [

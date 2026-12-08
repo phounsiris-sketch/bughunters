@@ -408,13 +408,13 @@ Future<T?> showRhSheet<T>(BuildContext context, {required String title, required
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 0, 14, Gs.s2),
                 child: Row(children: [
-                  if (icon != null) ...[GsIcon.auto(icon, size: 20), const SizedBox(width: Gs.s3)],
-                  Expanded(child: Text(title, style: TextStyle(color: k.text, fontSize: 18, fontWeight: FontWeight.w700))),
+                  if (icon != null) ...[GsIcon.auto(icon, size: 16), const SizedBox(width: Gs.s3)],
+                  Expanded(child: Text(title, style: GsText.sheetTitle.copyWith(color: k.text))),
                   Tooltip(
                     message: ctx.t('close'),
                     child: GsPressable(
                       onTap: () => Navigator.of(ctx).pop(),
-                      child: Container(width: 32, height: 32, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: k.chipBg), child: GsIcon('close', size: 16, color: k.textSecondary)),
+                      child: Padding(padding: const EdgeInsets.all(5), child: Container(width: 24, height: 24, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: k.chipBg), child: GsIcon('close', size: 12, color: k.textSecondary))),
                     ),
                   ),
                 ]),

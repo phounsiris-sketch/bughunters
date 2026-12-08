@@ -5,8 +5,6 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/core/core.dart';
-import 'package:godsmash/core/theme/app_palettes.dart';
-import 'package:godsmash/core/theme/gs_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'harness.dart';
