@@ -21,6 +21,7 @@ import 'features/places_social/places_social.dart' as places;
 import 'features/rank_home/_contracts.dart' as rank_slots;
 import 'features/rank_home/logic/stat_match.dart' show StatMatch;
 import 'features/rank_home/routes.dart' as rank_home;
+import 'features/rank_home/widgets/profile_stats.dart' show ProfileStats;
 import 'features/tournament/_contracts.dart' as tour_slots;
 import 'features/tournament/engine.dart' as tour_engine;
 import 'features/tournament/hof_view.dart' show HallOfFameView;
@@ -29,7 +30,7 @@ import 'features/tournament/tournament_panel.dart' show TournamentPanel;
 /// Where the feature packages are connected to each other. Each package defines the seams it needs (slots, ports,
 /// providers); this file is the only one that knows who fills them.
 ///
-/// Still empty: AccountSlots.statsTiles and AccountSlots.shareCard (P5 has no profile tiles / share-my-card widget yet).
+/// Still empty: AccountSlots.shareCard (no share-my-card sheet exists yet; the only share sheet is the tournament winner card).
 List<Override> integrationOverrides() => [
       routeTableProvider.overrideWithValue(featureRoutes()),
       shellBuilderProvider.overrideWithValue(
@@ -92,6 +93,7 @@ void installAccountSlots() {
         'shuttle' => const places.ShuttleTab(),
         _ => SlotPlaceholder('config_$tab'),
       };
+  AccountSlots.statsTiles = (c, uid) => ProfileStats(uid: uid);
   AccountSlots.pushRows = (c) => const places.PushSettingsTile();
   AccountSlots.reportsRow = (c) => const _ReportsRow();
   AccountSlots.personMenu = (c, uid) => _PersonMenuButton(uid: uid);
