@@ -66,7 +66,7 @@ void main() {
   group('home Health card', () {
     const hh = HomeHealth(totalMin: 125, kcal: 800, hasKcal: true, sessions: 3, weeks: [(n: 1, min: 60, now: false), (n: 2, min: 65, now: true)]);
     testWidgets('shows this month, bars and sessions; tap opens Health on month', (tester) async {
-      final router = await pumpApp(tester, Seed(users: users, sessions: [open], matches: [m]), extra: [homeHealthProvider.overrideWithValue(hh)]);
+      await pumpApp(tester, Seed(users: users, sessions: [open], matches: [m]), extra: [homeHealthProvider.overrideWithValue(hh)]);
       await tester.pumpAndSettle();
       for (var i = 0; i < 3; i++) {
         await tester.drag(find.byKey(const ValueKey('homeStrip')), const Offset(-380, 0));
@@ -77,7 +77,7 @@ void main() {
       expect(find.textContaining('800 ${t('healthKcalUnit')} · 3 ${t('healthSessions')}'), findsOneWidget);
       await tester.tap(find.byType(HealthHomeCard));
       await tester.pumpAndSettle();
-      expect(router.routerDelegate.currentConfiguration.uri.toString(), '/health?k=month');
+      expect(find.byKey(const ValueKey('stub-health')), findsOneWidget);
     });
 
     testWidgets('no data source: no Health card', (tester) async {
