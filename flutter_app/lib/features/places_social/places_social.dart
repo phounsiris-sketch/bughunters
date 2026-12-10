@@ -8,7 +8,7 @@ export 'routes.dart' show routes;
 export 'screens/health_screens.dart' show HealthDetailsCard, HealthScreen, WorkoutScreen, myWorkoutsProvider;
 export 'screens/public_screen.dart' show PublicScreen, CityFilter;
 export 'screens/reports_screen.dart' show ReportsScreen;
-export 'services/photo_service.dart' show PhotoService, PhotoStore, InlineImageStore;
+export 'services/photo_service.dart' show PhotoService, PhotoStore, InlineImageStore, decodeDataUrl;
 export '_contracts.dart' show GsImage, photoServiceProvider, pickPhoto;
 export 'widgets/court_ui.dart' show CourtPicker, CourtsTab, ShuttleTab, groupCourtListProvider, showCourtForm, showCourtPicker;
 export 'widgets/health_cards.dart' show HealthDashCard, HealthLatestCard, healthPath;

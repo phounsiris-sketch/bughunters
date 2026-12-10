@@ -16,6 +16,7 @@ import 'features/bill/state/bill_providers.dart' as bill_state;
 import 'features/bill/state/flows.dart' show deleteSessionFlow;
 import 'features/bill/state/poll_flows.dart' show PollFlows;
 import 'features/live/engine/live_engine.dart' show LivePreset;
+import 'features/live/tour_port.dart' as live_tour;
 import 'features/live/ui/live_screen.dart' show LiveScreen;
 import 'features/live/ui/session_games_tab.dart' show SessionGamesTab;
 import 'features/places_social/places_social.dart' as places;
@@ -26,6 +27,7 @@ import 'features/rank_home/widgets/profile_stats.dart' show ProfileStats;
 import 'features/tournament/_contracts.dart' as tour_slots;
 import 'features/tournament/engine.dart' as tour_engine;
 import 'features/tournament/hof_view.dart' show HallOfFameView;
+import 'features/tournament/live_change.dart' show tnLiveCands, tnLiveWalkover;
 import 'features/tournament/tournament_panel.dart' show TournamentPanel;
 
 /// Where the feature packages are connected to each other. Each package defines the seams it needs (slots, ports,
@@ -51,9 +53,13 @@ List<Override> integrationOverrides() => [
         (context, dinner, onChanged) => places.RestaurantPicker(value: '${dinner['restaurantId'] ?? ''}', onChanged: onChanged),
       ),
       bill_slots.tournamentPortProvider.overrideWithValue(const TournamentEnginePort()),
+      bill_slots.receiptPortProvider.overrideWith((ref) => _PhotoReceiptPort(ref.watch(places.photoServiceProvider), () => ref.read(currentUidProvider) ?? '')),
 
       // P4 -> P3: start a live game for a tournament pair
       tour_slots.liveBridgeProvider.overrideWith((ref) => TournamentLiveBridge(ref.watch(rootNavigatorKeyProvider))),
+
+      // live score: Change player sheet of a tournament game
+      live_tour.liveTourPortProvider.overrideWith((ref) => _TourLiveChangePort(ref)),
 
       // P5 slots
       rank_slots.tourMergeProvider.overrideWithValue(mergeTournamentGames),
@@ -229,11 +235,69 @@ tour_slots.TourLiveResult tourResultOf(LiveResult r) => tour_slots.TourLiveResul
       sb: r.scoreB,
       a: r.teamA,
       b: r.teamB,
-      subs: [
-        for (final c in r.changes)
-          if (c['swap'] != true && '${c['out'] ?? ''}'.isNotEmpty && '${c['in'] ?? ''}'.isNotEmpty)
-            <String, dynamic>{'from': '${c['out']}', 'to': '${c['in']}', 'why': 'other', 'note': '', 'all': false},
-      ],
+      // stand-ins of the Change player sheet are in tour.subs (with their reason and scope); the plain Players editor only in changes
+      subs: r.tour is Map && (r.tour!['subs'] is List) && (r.tour!['subs'] as List).isNotEmpty
+          ? [for (final x in r.tour!['subs'] as List) if (x is Map) <String, dynamic>{...x.cast<String, dynamic>()}]
+          : [
+              for (final c in r.changes)
+                if (c['swap'] != true && '${c['out'] ?? ''}'.isNotEmpty && '${c['in'] ?? ''}'.isNotEmpty)
+                  <String, dynamic>{'from': '${c['out']}', 'to': '${c['in']}', 'why': 'other', 'note': '', 'all': false},
+            ],
       startAt: r.startAt,
       endAt: r.endAt,
     );
+
+/// Bill photos through the shared photo service: 1080 px, JPEG ~75%, no EXIF/GPS, small; stored as images/ID like the web.
+class _PhotoReceiptPort implements bill_slots.ReceiptPort {
+  _PhotoReceiptPort(this.svc, this.uid);
+  final places.PhotoService svc;
+  final String Function() uid;
+
+  @override
+  Future<String?> pick({required bool camera}) async {
+    final raw = await places.pickPhoto(camera: camera);
+    if (raw == null) return null;
+    final out = await svc.compressor.compress(raw, places.PhotoKind.receipt);
+    return places.InlineImageStore.dataUrl(out);
+  }
+
+  @override
+  Future<String> store(String dataUrl) async {
+    final bytes = places.decodeDataUrl(dataUrl);
+    if (bytes == null) throw const FormatException('not an image');
+    return svc.store.save(bytes, kind: places.PhotoKind.receipt, uid: uid());
+  }
+
+  @override
+  Future<void> discard(Iterable<String> refs) => svc.discard(refs);
+}
+
+/// Live score <-> tournament: ranked stand-ins for the Change player sheet, and the walkover.
+class _TourLiveChangePort implements live_tour.LiveTourPort {
+  _TourLiveChangePort(this.ref);
+  final Ref ref;
+
+  Map<String, dynamic>? _session(String sid) {
+    final gid = ref.read(currentGroupIdProvider) ?? '';
+    for (final s in ref.read(groupSessionsProvider(gid)).value ?? const <SessionDoc>[]) {
+      if (s.id == sid) return {...s.toMap(), 'id': s.id};
+    }
+    return null;
+  }
+
+  @override
+  live_tour.TourCands? candidates(Map<String, dynamic> tour, List<String> a, List<String> b, String outUid) {
+    final s = _session('${tour['sid']}');
+    if (s == null) return null;
+    final users = ref.read(usersByIdProvider);
+    final r = tnLiveCands(s, tour, a, b, outUid, (u) => users[u]?.name ?? u);
+    return r == null ? null : live_tour.TourCands(r.cands, r.best);
+  }
+
+  @override
+  Future<bool> walkover(BuildContext context, Map<String, dynamic> tour, List<String> a, List<String> b) {
+    final s = _session('${tour['sid']}');
+    if (s == null) return Future.value(false);
+    return tnLiveWalkover(context, ProviderScope.containerOf(context), s, tour, a, b);
+  }
+}

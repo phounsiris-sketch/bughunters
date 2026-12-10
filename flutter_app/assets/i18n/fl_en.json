@@ -9,6 +9,8 @@
  "fl_bill_keepEditing": "Keep editing",
  "fl_bill_noGroup": "Pick a group first.",
  "fl_bill_offline": "Offline: showing saved data",
+ "fl_bill_camera": "Take a photo",
+ "fl_bill_gallery": "Choose from gallery",
  "fl_bill_receiptSoon": "Receipt photos can be added from the web app for now.",
  "fl_bill_retry": "Try again",
  "fl_bill_sessionCancelled": "Session cancelled",

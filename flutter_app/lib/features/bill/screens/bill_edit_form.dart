@@ -167,7 +167,7 @@ class _State extends ConsumerState<BillEditForm> {
           Align(alignment: Alignment.centerLeft, child: Text.rich(TextSpan(children: [TextSpan(text: '$courtLine = '), TextSpan(text: fmtLak(data['courtCost'] as num, sym), style: TextStyle(fontWeight: FontWeight.w800, color: k.accent))]), key: const ValueKey('courtCostDisplay'))),
           const SizedBox(height: 10),
           lock(canBill, payerPicker(label: t('courtPayer'), value: e.courtPayer, from: e.players, onPick: (v) => setState(() => e.courtPayer = v), key: const ValueKey('courtPayer'))),
-          if (e.courtReceipt != null && e.courtReceipt!.isNotEmpty) _receiptRow(e.courtReceipt!, () => setState(() => e.courtReceipt = null)),
+          _receipt('court', e.courtReceipt, (v) => e.courtReceipt = v),
         ]),
       ),
       // ---- players
@@ -203,6 +203,16 @@ class _State extends ConsumerState<BillEditForm> {
           }, kind: GsButtonKind.danger),
         ),
     ]);
+  }
+
+  /// js _receiptFieldHtml: the stored photo with a remove button, or the dashed "Attach bill photo" button
+  Widget _receipt(String key, String? url, void Function(String?) set, {bool label = false}) {
+    if (url != null && url.isNotEmpty) return KeyedSubtree(key: ValueKey('receipt_$key'), child: _receiptRow(url, () => setState(() => set(null))));
+    if (ref.watch(receiptPortProvider) == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Align(alignment: Alignment.centerLeft, child: ReceiptAttachButton(key: ValueKey('attach_$key'), onPicked: (v) => setState(() => set(v)))),
+    );
   }
 
   Widget _receiptRow(String url, VoidCallback onRemove) => Padding(
@@ -245,7 +255,7 @@ class _State extends ConsumerState<BillEditForm> {
         keyedBtn('addBrand', '+ ${t('addBrand')}', _addBrand, kind: GsButtonKind.secondary),
         const SizedBox(height: 10),
         payerPicker(label: t('shuttlePayer'), value: e.shuttlePayer, from: e.players, onPick: (v) => setState(() => e.shuttlePayer = v), key: const ValueKey('shuttlePayer')),
-        if (e.shuttleReceipt != null && e.shuttleReceipt!.isNotEmpty) _receiptRow(e.shuttleReceipt!, () => setState(() => e.shuttleReceipt = null)),
+        _receipt('shuttle', e.shuttleReceipt, (v) => e.shuttleReceipt = v),
         Padding(padding: const EdgeInsets.only(top: 8), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(t('shuttleTotal')), Text(fmtLak(data['shuttleTotal'] as num, sym), style: TextStyle(fontWeight: FontWeight.w800, color: k.accent))])),
       ]),
     );
@@ -327,8 +337,7 @@ class _State extends ConsumerState<BillEditForm> {
               MiniIconButton(icon: 'close', onTap: () => setState(() => e.otherCosts.removeAt(i))),
             ]),
           ),
-          if (asStrOrNull(e.otherCosts[i]['receipt']) != null && (e.otherCosts[i]['receipt'] as String).isNotEmpty)
-            _receiptRow(e.otherCosts[i]['receipt'] as String, () => setState(() => e.otherCosts[i]['receipt'] = null)),
+          _receipt('other$i', asStrOrNull(e.otherCosts[i]['receipt']), (v) => e.otherCosts[i]['receipt'] = v),
         ],
         keyedBtn('addOther', '+ ${t('addOtherCost')}', () => _addOther(pickable), kind: GsButtonKind.secondary),
       ]),
@@ -347,6 +356,7 @@ class _State extends ConsumerState<BillEditForm> {
     var amount = 0.0;
     var paidBy = pickable.contains(me) ? me : '';
     String? forUid;
+    String? pending;
     final result = await showGsSheet<Map<String, dynamic>>(
       context,
       builder: (ctx) => StatefulBuilder(
@@ -382,13 +392,22 @@ class _State extends ConsumerState<BillEditForm> {
                   ],
                   onChanged: (v) => set(() => forUid = (v == null || v.isEmpty) ? null : v),
                 ),
+                const SizedBox(height: 12),
+                if (ref.read(receiptPortProvider) != null)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      if (pending != null) ...[BillImage(pending!, width: 64, height: 64, zoom: true), const SizedBox(width: 8)],
+                      ReceiptAttachButton(key: const ValueKey('ocReceipt'), onPicked: (v) => set(() => pending = v)),
+                    ]),
+                  ),
                 const SizedBox(height: 16),
                 keyedBtn('ocAdd', t('add'), () {
                   if (desc.trim().isEmpty || amount <= 0 || paidBy.isEmpty) {
                     billToast(ctx, t('fillAllFields'));
                     return;
                   }
-                  Navigator.of(ctx).pop({'desc': desc.trim(), 'amount': amount, 'paidBy': paidBy, 'forUid': forUid, 'receipt': null});
+                  Navigator.of(ctx).pop({'desc': desc.trim(), 'amount': amount, 'paidBy': paidBy, 'forUid': forUid, 'receipt': pending});
                 }),
               ]),
             ),
@@ -429,7 +448,7 @@ class _State extends ConsumerState<BillEditForm> {
                         d['diners'] = l;
                       })),
               ]),
-              if (asStrOrNull(d['receiptUrl']) != null && (d['receiptUrl'] as String).isNotEmpty) _receiptRow(d['receiptUrl'] as String, () => setState(() => d['receiptUrl'] = null)),
+              _receipt('dinner', asStrOrNull(d['receiptUrl']), (v) => d['receiptUrl'] = v, label: true),
               const SizedBox(height: 8),
               Align(alignment: Alignment.centerLeft, child: keyedBtn('removeDinner', t('removeDinner'), () => setState(() => e.dinner = null), kind: GsButtonKind.danger, expand: false)),
             ]),
@@ -556,7 +575,21 @@ class _State extends ConsumerState<BillEditForm> {
           return;
         }
       }
+      final port = ref.read(receiptPortProvider);
+      final oldRefs = receiptRefsOf(s.raw);
+      if (port != null) {
+        await storeReceipts(data, port.store, apply: (field, i, r) {
+          if (field == 'court') e.courtReceipt = r;
+          if (field == 'shuttle') e.shuttleReceipt = r;
+          if (field == 'dinner' && e.dinner != null) e.dinner!['receiptUrl'] = r;
+          if (field == 'other' && i != null && i < e.otherCosts.length) e.otherCosts[i]['receipt'] = r;
+        });
+      }
       await svc.publishBill(s, data, ex: picked.ex, roundTo: money.roundTo);
+      if (port != null) {
+        final now = receiptRefsOf(data);
+        await port.discard([for (final r in oldRefs) if (!now.contains(r)) r]);
+      }
       await svc.afterPlayers(s, picked.ex, by);
       if (!mounted) return;
       billToast(context, '${t('calculateSplit')} ✔');

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:godsmash/core/i18n/i18n.dart';
 import 'package:godsmash/core/live/live_result.dart';
 import 'package:godsmash/core/models/play_models.dart';
+import 'package:godsmash/features/live/tour_port.dart';
 import 'package:godsmash/features/live/engine/live_engine.dart';
 import 'package:godsmash/features/live/logic/live_rules.dart';
 import 'package:godsmash/features/live/services/live_backend.dart';
@@ -83,6 +84,7 @@ Future<(LiveEngine, FakeBackend, LiveStore, List<dynamic>)> makeEngine({
   bool canTake = true,
   Map<String, Object> prefs = const {},
   Map<String, String>? nameMap,
+  LiveTourPort? tourPort,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final p = await SharedPreferences.getInstance();
@@ -110,6 +112,7 @@ Future<(LiveEngine, FakeBackend, LiveStore, List<dynamic>)> makeEngine({
     backend: backend,
     store: store,
     onFinish: results.add,
+    tourPort: tourPort,
     clock: () => DateTime.fromMillisecondsSinceEpoch(clock += 1000),
     shareDelay: Duration.zero,
     heartbeat: const Duration(hours: 1),
