@@ -13,6 +13,7 @@ import '../logic/live_rules.dart';
 import '../services/board_data.dart';
 import '../services/live_backend.dart';
 import '../services/live_store.dart';
+import '../tour_port.dart';
 
 /// The screens of the live score (web `liveMode`)
 enum LiveMode { pick, setup, count, menu, settings, players, watch, closed }
@@ -116,6 +117,13 @@ class PlayersDraft {
   List<String> b;
 }
 
+/// The Change player sheet of a tournament game (js `_lsChg`): who goes out and for how long
+class ChangeSheet {
+  ChangeSheet(this.out);
+  String? out;
+  bool all = false;
+}
+
 /// "Players updated" toast with Undo (v281/v286)
 class ChangeToast {
   const ChangeToast(this.message);
@@ -152,6 +160,7 @@ class LiveEngine extends ChangeNotifier {
     required this.backend,
     required this.store,
     this.onFinish,
+    this.tourPort,
     DateTime Function()? clock,
     Random? random,
     this.shareDelay = const Duration(milliseconds: 250),
@@ -163,6 +172,7 @@ class LiveEngine extends ChangeNotifier {
   final LiveBackend backend;
   final LiveStore store;
   final void Function(LiveResult result)? onFinish;
+  final LiveTourPort? tourPort;
   final DateTime Function() _clock;
   final Random _rnd;
   final Duration shareDelay;
@@ -180,6 +190,9 @@ class LiveEngine extends ChangeNotifier {
   bool watchWaiting = false;
   String lostSid = '';
   ChangeToast? changeToast;
+
+  /// The stand-in sheet of a tournament game, null = closed
+  ChangeSheet? chg;
 
   final _toasts = StreamController<String>.broadcast();
 
@@ -656,6 +669,10 @@ class LiveEngine extends ChangeNotifier {
   void openPlayers([String? uid]) {
     final g = game;
     if (g == null || g.over != null) return;
+    if (g.tour != null && tourPort != null) {
+      openChange(uid);
+      return;
+    }
     _clearChangeToast();
     draft = PlayersDraft(g.type, [...g.a], [...g.b]);
     _target = null;
@@ -668,6 +685,76 @@ class LiveEngine extends ChangeNotifier {
     }
     mode = LiveMode.players;
     _changed();
+  }
+
+  // ---- Change player sheet of a tournament game (js lsChangeOpen .. lsChangeIn, _lsChangeDo)
+
+  /// js lsChangeOpen: [uid] = the player tapped on court (selected as the one going out)
+  void openChange([String? uid]) {
+    final g = game;
+    if (g == null || g.over != null) return;
+    if (mode == LiveMode.menu) mode = LiveMode.count;
+    chg = ChangeSheet(uid != null && [...g.a, ...g.b].contains(uid) ? uid : null);
+    _changed();
+  }
+
+  void changeClose() {
+    if (chg == null) return;
+    chg = null;
+    _changed();
+  }
+
+  void changeOut(String u) {
+    chg?.out = u;
+    _changed();
+  }
+
+  void changeScope(bool all) {
+    chg?.all = all;
+    _changed();
+  }
+
+  /// js tourLiveCands for the player going out now
+  TourCands? changeCands() {
+    final g = game, c = chg, port = tourPort;
+    if (g == null || c == null || c.out == null || port == null || g.tour == null) return null;
+    return port.candidates(g.tour!, g.a, g.b, c.out!);
+  }
+
+  /// js lsChangeIn: [inn] comes in for the player going out; the sheet closes
+  bool changeIn(String inn) {
+    final c = chg;
+    if (c == null || c.out == null) return false;
+    final out = c.out!, all = c.all;
+    chg = null;
+    final ok = _changeDo(out, inn, all);
+    if (!ok) _changed();
+    return ok;
+  }
+
+  /// js _lsChangeDo: out leaves, [inn] plays. Score, serve, hist and series stay. The stand-in goes to tour.subs
+  /// (the tournament writes it when the game is saved, tourLiveApply).
+  bool _changeDo(String out, String inn, bool all) {
+    final g = game;
+    if (g == null || g.over != null || out == inn || ![...g.a, ...g.b].contains(out) || [...g.a, ...g.b].contains(inn)) return false;
+    final snap = _snapNow(g);
+    final cs = tourPort == null || g.tour == null ? null : tourPort!.candidates(g.tour!, g.a, g.b, out);
+    if (cs == null || !cs.cands.any((x) => x.u == inn)) {
+      _toast('tourSubFail');
+      return false;
+    }
+    g.a = [for (final u in g.a) u == out ? inn : u];
+    g.b = [for (final u in g.b) u == out ? inn : u];
+    final tour = {...g.tour!};
+    tour['subs'] = [
+      ...(tour['subs'] is List ? tour['subs'] as List : const []),
+      <String, dynamic>{'from': out, 'to': inn, 'why': all ? 'injury' : 'other', 'note': '', 'all': all},
+    ];
+    g.tour = tour;
+    g.changes.add({'out': out, 'in': inn, 'at': _now(), 'sa': g.sa, 'sb': g.sb});
+    if (g.changes.length > 20) g.changes = g.changes.sublist(g.changes.length - 20);
+    _changeDone(snap, t('lsChgDone', {'in': nameOf(inn), 'out': nameOf(out)}));
+    return true;
   }
 
   void _closeDraft() {
@@ -713,7 +800,7 @@ class LiveEngine extends ChangeNotifier {
     _changeDone(snap, t('lsPlayersUpdated'));
   }
 
-  _Snap _snapNow(LiveGame g) => _Snap([...g.a], [...g.b], [for (final c in g.changes) {...c}], g.startedAt);
+  _Snap _snapNow(LiveGame g) => _Snap([...g.a], [...g.b], [for (final c in g.changes) {...c}], g.startedAt, g.tour == null ? null : [...(g.tour!['subs'] is List ? g.tour!['subs'] as List : const [])]);
 
   void _changeDone(_Snap snap, String message) {
     _chgSnap = snap;
@@ -741,6 +828,7 @@ class LiveEngine extends ChangeNotifier {
     g.a = sn.a;
     g.b = sn.b;
     g.changes = sn.changes;
+    if (g.tour != null && sn.subs != null) g.tour = {...g.tour!, 'subs': sn.subs};
     _save();
     _toast('lsChgBack');
     _changed();
@@ -1325,7 +1413,8 @@ class LiveEngine extends ChangeNotifier {
 }
 
 class _Snap {
-  _Snap(this.a, this.b, this.changes, this.t);
+  _Snap(this.a, this.b, this.changes, this.t, [this.subs]);
+  final List<dynamic>? subs;
   final List<String> a;
   final List<String> b;
   final List<Map<String, dynamic>> changes;

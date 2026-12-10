@@ -8,6 +8,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/core.dart';
 import '../engine/live_engine.dart';
+import 'change_sheet.dart';
 import 'count_view.dart';
 import 'live_support.dart';
 import 'pick_settings_view.dart';
@@ -40,6 +41,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> with WidgetsBindingObse
   StreamSubscription<String>? _toastSub;
   ChangeToast? _shownToast;
   bool _closing = false;
+  bool _chgOpen = false;
 
   @override
   void initState() {
@@ -87,6 +89,13 @@ class _LiveScreenState extends ConsumerState<LiveScreen> with WidgetsBindingObse
     if (engine.mode == LiveMode.closed && !_closing && engine.game == null && engine.watch == null) {
       _closing = true;
       WidgetsBinding.instance.addPostFrameCallback((_) => _leave(toGames: true));
+    }
+    if (engine.chg != null && !_chgOpen) {
+      _chgOpen = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (mounted && engine.chg != null) await showChangeSheet(context, engine);
+        _chgOpen = false;
+      });
     }
     final ct = engine.changeToast;
     if (ct != null && !identical(ct, _shownToast)) {

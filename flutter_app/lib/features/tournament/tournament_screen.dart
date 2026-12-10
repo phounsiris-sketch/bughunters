@@ -40,6 +40,25 @@ TnController buildTnController(WidgetRef ref, String sid) {
   );
 }
 
+/// Same as [buildTnController] for a caller that holds the provider container (the live score walkover)
+TnController buildTnControllerOf(ProviderContainer ref, String sid) {
+  final gid = ref.read(currentGroupIdProvider) ?? '';
+  final me = ref.read(currentUidProvider) ?? '';
+  final store = ref.read(tournamentStoreProvider);
+  SharedPreferences? prefs;
+  try {
+    prefs = ref.read(sharedPrefsProvider);
+  } catch (_) {
+    prefs = null;
+  }
+  return TnController(
+    sid: sid,
+    store: store,
+    hof: HofService(store: store, gid: gid, me: me, local: prefs == null ? null : HofLocal(prefs)),
+    live: ref.read(liveBridgeProvider),
+  );
+}
+
 /// Feeds the providers' data into the controller (called from build, so no notification)
 void syncTnController(WidgetRef ref, TnController c, String sid) {
   final gid = ref.watch(currentGroupIdProvider) ?? '';

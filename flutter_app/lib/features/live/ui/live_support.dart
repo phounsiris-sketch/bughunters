@@ -8,6 +8,7 @@ import '../logic/live_rules.dart';
 import '../services/board_data.dart';
 import '../services/live_backend.dart';
 import '../services/live_store.dart';
+import '../tour_port.dart';
 
 // ------------------------------------------------------------------------------------------ strings
 
@@ -122,6 +123,7 @@ LiveEngine createLiveEngine(WidgetRef ref, {void Function(LiveResult)? onFinish}
     backend: ref.read(liveBackendProvider),
     store: ref.read(liveStoreProvider),
     onFinish: onFinish,
+    tourPort: ref.read(liveTourPortProvider),
   );
 }
 
