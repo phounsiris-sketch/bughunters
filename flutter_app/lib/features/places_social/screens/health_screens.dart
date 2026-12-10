@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
 import '../../../core/ui/ui.dart';
+import '../../tournament/my_card_health.dart';
+import '../../tournament/my_cards_base.dart' show showMyCardSheet;
 import '../widgets/ps_ui.dart';
 import '../_contracts.dart';
 import '../logic/buddy_logic.dart' show ageFromDob;
@@ -198,6 +200,14 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
           ),
         ),
       ]),
+      const SizedBox(height: Gs.s2),
+      GsButton(
+        key: const ValueKey('healthShareCard'),
+        label: t('shareMyCard'),
+        icon: 'shareOut',
+        kind: GsButtonKind.secondary,
+        onPressed: () => showMyCardSheet(context, ref, overviewCardFor(label, kind, sum)),
+      ),
       const SizedBox(height: Gs.s3),
       GsCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -478,7 +488,15 @@ class WorkoutScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(18, 20, 18, 22),
               decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment(-.3, -1), end: Alignment(.3, 1), colors: _wkHero, stops: [0, .55, 1]), borderRadius: BorderRadius.circular(20)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const SizedBox(height: 18),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: IconButton(
+                    key: const ValueKey('workoutShare'),
+                    tooltip: t('shareMyCard'),
+                    onPressed: () => showMyCardSheet(context, ref, workoutCardFor(w!, fmtDate(w.date))),
+                    icon: const GsIcon('shareOut', size: 20, color: Colors.white),
+                  ),
+                ),
                 Text(t('healthBadminton'), style: GsText.body.copyWith(fontSize: Gs.tMd, fontWeight: FontWeight.w700, color: Colors.white.withValues(alpha: .95))),
                 Text(hmm(w.totalMin), style: const TextStyle(color: Colors.white, fontSize: 52, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
                 Text('${fmtDate(w.date)}${w.time.isEmpty ? '' : ' ${w.time}'}', style: GsText.small.copyWith(fontSize: 13, color: Colors.white.withValues(alpha: .92))),
@@ -625,4 +643,43 @@ class _HealthDetailsState extends ConsumerState<HealthDetailsCard> {
       ]),
     );
   }
+}
+
+/// Workout (js shareWorkoutNow) as the card data
+WorkoutCard workoutCardFor(Workout w, String dateLabel) => WorkoutCard(
+      date: dateLabel,
+      time: w.time,
+      totalMin: w.totalMin,
+      onCourt: w.onCourt,
+      games: w.games,
+      wins: w.d.segs.where((g) => g.won).length,
+      kcal: w.kcal,
+      avg: w.avg,
+      peak: w.peak,
+      zoneMin: w.zoneMin,
+      segs: [for (final g in w.d.segs) (g.won, g.close)],
+    );
+
+/// Week / month / year on the Health page (js shareOverviewNow) as the card data
+OverviewCard overviewCardFor(String title, String kind, RangeSummary sum) {
+  final n = sum.buckets.length;
+  String lab(HBucket b, int i) => kind == 'week'
+      ? const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][b.date.weekday - 1]
+      : kind == 'year'
+          ? monthShort(b.date.month - 1)
+          : ((i + 1) % 7 == 1 ? '${i + 1}' : '');
+  final days = {for (final w in sum.items) kind == 'year' ? w.date.substring(0, 7) : w.date};
+  return OverviewCard(
+    title: title,
+    kind: kind,
+    totalMin: sum.totalMin,
+    sessions: sum.sessions,
+    games: sum.games,
+    kcal: sum.hasKcal ? sum.kcal : null,
+    avg: sum.avg,
+    zoneMin: sum.hasZones ? sum.zoneMin : null,
+    active: days.length,
+    avgBucket: sum.avgBucket,
+    buckets: [for (var i = 0; i < n; i++) (lab(sum.buckets[i], i), sum.buckets[i].min)],
+  );
 }

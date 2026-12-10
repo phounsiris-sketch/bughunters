@@ -8,6 +8,7 @@ import 'app_routes.dart';
 import 'core/core.dart';
 import 'features/account/screens/groups_flow.dart' show showGroupSwitcher;
 import 'features/account/slots.dart';
+import 'share_my_card.dart' show ShareMyCardButton;
 import 'features/bill/_contracts.dart' as bill_slots;
 import 'features/bill/screens/polls_screen.dart' show PollAutoConfirmer;
 import 'features/bill/screens/session_details_sheet.dart' show showSessionDetailsSheet;
@@ -30,7 +31,6 @@ import 'features/tournament/tournament_panel.dart' show TournamentPanel;
 /// Where the feature packages are connected to each other. Each package defines the seams it needs (slots, ports,
 /// providers); this file is the only one that knows who fills them.
 ///
-/// Still empty: AccountSlots.shareCard (no share-my-card sheet exists yet; the only share sheet is the tournament winner card).
 List<Override> integrationOverrides() => [
       routeTableProvider.overrideWithValue(featureRoutes()),
       shellBuilderProvider.overrideWithValue(
@@ -94,6 +94,7 @@ void installAccountSlots() {
         _ => SlotPlaceholder('config_$tab'),
       };
   AccountSlots.statsTiles = (c, uid) => ProfileStats(uid: uid);
+  AccountSlots.shareCard = (c) => const ShareMyCardButton();
   AccountSlots.pushRows = (c) => const places.PushSettingsTile();
   AccountSlots.reportsRow = (c) => const _ReportsRow();
   AccountSlots.personMenu = (c, uid) => _PersonMenuButton(uid: uid);
