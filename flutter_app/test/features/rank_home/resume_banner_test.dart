@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/features/rank_home/_contracts.dart';
+import 'package:godsmash/features/rank_home/screens/home_screen.dart' show HealthHomeCard;
 import 'package:material_ui/material_ui.dart';
 
 import 'harness.dart';
@@ -58,6 +60,30 @@ void main() {
       await tester.tap(find.text(t('confirm')).last);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('resumeBanner')), findsNothing);
+    });
+  });
+
+  group('home Health card', () {
+    const hh = HomeHealth(totalMin: 125, kcal: 800, hasKcal: true, sessions: 3, weeks: [(n: 1, min: 60, now: false), (n: 2, min: 65, now: true)]);
+    testWidgets('shows this month, bars and sessions; tap opens Health on month', (tester) async {
+      final router = await pumpApp(tester, Seed(users: users, sessions: [open], matches: [m]), extra: [homeHealthProvider.overrideWithValue(hh)]);
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 3; i++) {
+        await tester.drag(find.byKey(const ValueKey('homeStrip')), const Offset(-380, 0));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byType(HealthHomeCard), findsOneWidget);
+      expect(find.textContaining('2:05'), findsOneWidget);
+      expect(find.textContaining('800 ${t('healthKcalUnit')} · 3 ${t('healthSessions')}'), findsOneWidget);
+      await tester.tap(find.byType(HealthHomeCard));
+      await tester.pumpAndSettle();
+      expect(router.routerDelegate.currentConfiguration.uri.toString(), '/health?k=month');
+    });
+
+    testWidgets('no data source: no Health card', (tester) async {
+      await pumpApp(tester, Seed(users: users, sessions: [open], matches: [m]));
+      await tester.pumpAndSettle();
+      expect(find.byType(HealthHomeCard), findsNothing);
     });
   });
 }

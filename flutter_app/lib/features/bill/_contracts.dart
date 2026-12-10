@@ -14,6 +14,9 @@ import 'package:godsmash/core/core.dart';
 
 // ------------------------------------------------------------------ slots
 
+/// P6 fills the Health summary card and the latest-workout card at the top of the Dashboard Leaders tab (web dashboard.js).
+final healthLeadersBuilderProvider = Provider<Widget Function(BuildContext context)?>((ref) => null);
+
 /// P3 fills the Games tab body of a session. [sessionId] is the session on screen.
 typedef SessionGamesTabBuilder = Widget Function(BuildContext context, String sessionId);
 final sessionGamesTabBuilderProvider = Provider<SessionGamesTabBuilder?>((ref) => null);

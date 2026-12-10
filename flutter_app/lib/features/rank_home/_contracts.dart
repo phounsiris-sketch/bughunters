@@ -63,6 +63,19 @@ final tourMergeProvider = Provider<TourMerge>((ref) => tourMergeMatchesTemp);
 /// TEMP until P4: builds the Hall of Fame tab body of the Stats page (hofHtml). Null = a "coming" placeholder.
 final hofTabBuilderProvider = Provider<Widget Function(BuildContext context)?>((ref) => null);
 
+/// Home Health swipe card data (web homeHealthCardHtml): this month in minutes, one bar per week. Null = Health card hidden.
+/// The places_social package fills it (lib/app_wiring.dart).
+class HomeHealth {
+  const HomeHealth({required this.totalMin, required this.kcal, required this.hasKcal, required this.sessions, required this.weeks});
+  final int totalMin;
+  final int kcal;
+  final bool hasKcal;
+  final int sessions;
+  final List<({int n, num min, bool now})> weeks;
+}
+
+final homeHealthProvider = Provider<HomeHealth?>((ref) => null);
+
 /// TEMP until P1/P0: short name of a user for display (js getUserName). Falls back to the email name, then "?".
 String userNameOf(Map<String, UserDoc> users, String uid) {
   final u = users[uid];

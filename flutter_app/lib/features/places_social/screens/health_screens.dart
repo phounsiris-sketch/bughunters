@@ -57,13 +57,16 @@ String _fmtKcal(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?
 
 /// Health overview (js renderHealthPage): week / month / year, minutes bars, heart rate trend over my zones, zones, workouts.
 class HealthScreen extends ConsumerStatefulWidget {
-  const HealthScreen({super.key});
+  const HealthScreen({super.key, this.initialKind});
+
+  /// week | month | year (web openHealth(kind))
+  final String? initialKind;
   @override
   ConsumerState<HealthScreen> createState() => _HealthScreenState();
 }
 
 class _HealthScreenState extends ConsumerState<HealthScreen> {
-  String kind = 'week';
+  late String kind = const ['week', 'month', 'year'].contains(widget.initialKind) ? widget.initialKind! : 'week';
   int off = 0;
 
   @override

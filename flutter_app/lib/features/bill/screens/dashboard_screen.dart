@@ -84,6 +84,7 @@ class _State extends ConsumerState<DashboardScreen> {
   // ------------------------------------------------------------------ leaders
   List<Widget> _leaders(AppTokens k, List<SessionDoc> sessions, List<PollDoc> polls, List<PollDoc> allPolls, GroupMoney money) {
     final l = computeLeaders(sessions, polls, allPolls, roundTo: money.roundTo);
+    final health = ref.watch(healthLeadersBuilderProvider);
     Widget sub(String u) => Row(mainAxisSize: MainAxisSize.min, children: [
           GsIcon('vote', size: 14, color: k.textMuted),
           Text(' ${(l.answered[u] ?? 0).toInt()}  ', style: TextStyle(fontSize: Gs.tSm, color: k.textMuted)),
@@ -93,6 +94,7 @@ class _State extends ConsumerState<DashboardScreen> {
           Text(' ${(l.dined[u] ?? 0).toInt()}', style: TextStyle(fontSize: Gs.tSm, color: k.textMuted)),
         ]);
     return [
+      if (health != null) health(context),
       LeaderCard(
         keyName: 'lbMostActive',
         title: t('lbMostActive'),
