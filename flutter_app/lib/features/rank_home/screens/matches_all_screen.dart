@@ -258,7 +258,7 @@ class _GameTileState extends ConsumerState<GameTile> {
     final col = g.won ? k.stSettled : k.red;
     final bright = Theme.of(context).brightness;
     Widget team(List<String> us, bool me) => Row(children: [
-          RhAvatarStack(us, size: 28),
+          RhAvatarStack(us, size: 26),
           const SizedBox(width: Gs.s3),
           Expanded(
             child: Text.rich(

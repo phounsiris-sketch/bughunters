@@ -128,14 +128,15 @@ LiveEngine createLiveEngine(WidgetRef ref, {void Function(LiveResult)? onFinish}
 // ------------------------------------------------------------------------------------------ small widgets
 
 /// The shared avatar (core GsAvatar: same colour per person as the web colorFor)
-class LiveAvatar extends StatelessWidget {
+class LiveAvatar extends ConsumerWidget {
   const LiveAvatar(this.name, {super.key, this.size = 26, this.uid = ''});
   final String name;
   final String uid;
   final double size;
 
   @override
-  Widget build(BuildContext context) => GsAvatar(name: name, uid: uid.isEmpty ? name : uid, size: size);
+  Widget build(BuildContext context, WidgetRef ref) =>
+      uid.isEmpty ? GsAvatar(name: name, uid: name, size: size) : GsPersonAvatar(uid: uid, size: size, fallbackName: name);
 }
 
 /// avatar + name (the PersonChip rule: photo AND name)

@@ -489,7 +489,7 @@ class GroupMembersScreen extends ConsumerWidget {
                 key: ValueKey('pending_${pending[i].uid}'),
                 plain: true,
                 last: i == pending.length - 1,
-                leading: AccountAvatar(uid: pending[i].uid, size: 40),
+                leading: AccountAvatar(uid: pending[i].uid, size: 34),
                 title: nameOf(pending[i].uid),
                 subtitle: pending[i].message.isEmpty ? null : '“${pending[i].message}”',
                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -540,7 +540,7 @@ class GroupMembersScreen extends ConsumerWidget {
             PersonRow(
               key: ValueKey('member_${active[i].uid}'),
               last: i == active.length - 1,
-              avatar: AccountAvatar(uid: active[i].uid, size: 40),
+              avatar: AccountAvatar(uid: active[i].uid, size: 34),
               name: active[i].uid == meUid ? '${nameOf(active[i].uid)} (${t('you')})' : nameOf(active[i].uid),
               level: active[i].level ?? users[active[i].uid]?.selfLevel,
               badges: MemberBadges(member: active[i]),

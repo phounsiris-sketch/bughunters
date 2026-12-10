@@ -7,7 +7,6 @@ import 'package:godsmash/core/core.dart';
 import 'package:godsmash/core/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '_contracts.dart';
 import 'controller.dart';
 import 'engine.dart';
 import 'tn_style.dart';
@@ -41,9 +40,7 @@ class TnAvatar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ImageProvider? img;
-    if (url != null && url!.isNotEmpty) img = ref.watch(tnImageProvider(url!)).value;
-    return GsAvatar(name: name.isEmpty ? '?' : name, uid: uid, image: img, size: size);
+    return GsPersonAvatar(uid: uid, size: size, fallbackName: name, fallbackUrl: url);
   }
 }
 

@@ -598,7 +598,7 @@ class _H2hRowTile extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: Gs.s2),
         decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: k.border, width: Gs.bw))),
         child: Row(children: [
-          RhAvatarStack(us, size: kind == 'pair' ? 30 : 30),
+          RhAvatarStack(us, size: kind == 'pair' ? 26 : 30),
           const SizedBox(width: Gs.s3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

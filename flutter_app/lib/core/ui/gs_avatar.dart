@@ -1,8 +1,15 @@
 import 'dart:math' as math;
 
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_tokens.dart';
+
+/// css `.f-gold.big::after` crown
+const String kGsCrownSvg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 26'><path d='M2 22 L5 6 L12 14 L17 2 L22 14 L29 6 L32 22Z' fill='#fcd34d' stroke='#b45309' stroke-width='2' stroke-linejoin='round'/><circle cx='17' cy='17' r='2.4' fill='#ef4444'/></svg>";
+
+/// js _FRAME_SHUTTLE
+const String kGsShuttleSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g transform="rotate(32 12 12)"><path d="M8.6 15.8 4.6 3.9Q12 1.6 19.4 3.9L15.4 15.8Z" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-linejoin="round"/><path d="M5.6 6.9Q12 8.6 18.4 6.9" fill="none" stroke="#f97316" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="18.1" r="3.3" fill="#f59e0b" stroke="#b45309" stroke-width=".9"/></g></svg>';
 
 enum GsAvatarFrame { none, gold, court, neon, dash }
 
@@ -31,7 +38,7 @@ Color gsAvatarColor(String? uid) {
 /// css `.person-avatar`: round, initial in white 0.42 x size / 600 on the person colour, or the photo ([image]).
 /// [frame] = css `.avf.f-*` ring (only from size 22; ring r = max(2, round(size x .075)); a thin --card gap sits between
 /// photo and ring). gold = conic amber ring, court = blue ring with white dashes, neon = cyan-purple-pink ring,
-/// dash = green ring with a white dashed line. The gold crown and the court shuttle badge of the big (>= 56) photo are TODO.
+/// dash = green ring with a white dashed line. The gold crown (gold) and the shuttle badge (court) of the big (>= 56) photo are drawn too (css `.f-gold.big::after`, `.f-court .sb`).
 class GsAvatar extends StatelessWidget {
   const GsAvatar({super.key, this.name = '?', this.uid, this.image, this.size = 36, this.frame = GsAvatarFrame.none, this.color});
 
@@ -52,19 +59,38 @@ class GsAvatar extends StatelessWidget {
     final r = math.max(2.0, (size * 0.075).roundToDouble());
     final dim = size + r * 2;
     final gap = math.max(1.5, r * .35);
+    final big = size >= 56;
     return SizedBox(
       width: dim,
       height: dim,
-      child: CustomPaint(
-        painter: _FramePainter(frame, r),
-        child: Padding(
-          padding: EdgeInsets.all(r),
-          child: DecoratedBox(
-            decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: t.card, spreadRadius: gap)]),
-            child: face,
+      child: Stack(clipBehavior: Clip.none, children: [
+        Positioned.fill(
+          child: CustomPaint(
+            painter: _FramePainter(frame, r),
+            child: Padding(
+              padding: EdgeInsets.all(r),
+              child: DecoratedBox(
+                decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: t.card, spreadRadius: gap)]),
+                child: face,
+              ),
+            ),
           ),
         ),
-      ),
+        if (big && frame == GsAvatarFrame.gold)
+          Positioned(left: (dim - size * .34) / 2, top: -r * 1.6, width: size * .34, height: size * .26, child: SvgPicture.string(kGsCrownSvg, key: const ValueKey('gs-crown'))),
+        if (big && frame == GsAvatarFrame.court)
+          Positioned(
+            right: -size * .04,
+            bottom: -size * .04,
+            width: size * .34,
+            height: size * .34,
+            child: DecoratedBox(
+              key: const ValueKey('gs-shuttle'),
+              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x59000000), blurRadius: 3, offset: Offset(0, 1))]),
+              child: Padding(padding: EdgeInsets.all(size * .34 * .14), child: SvgPicture.string(kGsShuttleSvg)),
+            ),
+          ),
+      ]),
     );
   }
 

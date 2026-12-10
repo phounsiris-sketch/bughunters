@@ -113,7 +113,7 @@ class PlayersTab extends ConsumerWidget {
             PersonRow(
               key: ValueKey('player_${users[i].id}'),
               last: i == users.length - 1 && !cfg,
-              avatar: AccountAvatar(uid: users[i].id, size: 40, user: users[i]),
+              avatar: AccountAvatar(uid: users[i].id, size: 34, user: users[i]),
               name: users[i].id == meUid ? '${users[i].displayName} (${t('you')})' : users[i].displayName,
               onTap: () => context.goNamed(Routes.user, pathParameters: {'uid': users[i].id}),
               badges: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

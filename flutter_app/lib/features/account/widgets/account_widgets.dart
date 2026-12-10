@@ -47,14 +47,7 @@ class AccountAvatar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final u = user ?? ref.watch(usersByIdProvider)[uid];
-    final url = u?.avatarUrl;
-    ImageProvider? image;
-    if (url != null) {
-      final b = ref.watch(imageBytesProvider(url)).value;
-      if (b != null) image = MemoryImage(b);
-    }
-    return GsAvatar(name: u?.name ?? '?', uid: uid, image: image, size: size, frame: gsFrameFromName(frame ?? u?.frame));
+    return GsPersonAvatar(uid: uid, size: size, frame: frame, user: user);
   }
 }
 

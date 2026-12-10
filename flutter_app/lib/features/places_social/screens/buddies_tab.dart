@@ -270,7 +270,7 @@ class _BuddyCard extends ConsumerWidget {
         GsPressable(
           onTap: () => context.push(Routes.userPath(u.id)),
           child: Row(children: [
-            (u.avatarUrl ?? '').isEmpty ? GsAvatar(name: u.name, uid: u.id, size: 44) : GsImage(u.avatarUrl, size: 44, radius: 22, placeholder: 'user'),
+            GsPersonAvatar(uid: u.id, size: 44, user: u),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${u.name}${lvl == null ? '' : ' · ${lvl.short}'}', style: const TextStyle(fontSize: Gs.tMd, fontWeight: FontWeight.w700).copyWith(color: tk.text)),
@@ -425,7 +425,7 @@ class _InviteCard extends ConsumerWidget {
         GsPressable(
           onTap: () => context.push(Routes.userPath(other)),
           child: Row(children: [
-            (u?.avatarUrl ?? '').isEmpty ? GsAvatar(name: u?.name ?? '?', uid: other, size: 40) : GsImage(u?.avatarUrl, size: 40, radius: 20, placeholder: 'user'),
+            GsPersonAvatar(uid: other, size: 40, user: u),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(u?.name ?? '?', style: GsText.body.copyWith(fontWeight: FontWeight.w700, color: tk.text)),

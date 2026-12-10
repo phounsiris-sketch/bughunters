@@ -110,8 +110,7 @@ class PersonLine extends ConsumerWidget {
     final u = ref.watch(usersByIdProvider)[uid];
     final name = u == null ? '?' : (u.name.isEmpty ? '?' : u.name);
     final tk = AppTokens.of(context);
-    final hasPhoto = u != null && (u.avatarUrl ?? '').isNotEmpty;
-    final face = hasPhoto ? GsImage(u.avatarUrl, size: size, radius: size / 2, placeholder: 'user') : GsAvatar(name: name, uid: uid, size: size);
+    final face = GsPersonAvatar(uid: uid, size: size, user: u, fallbackName: name);
     return GsPressable(
       onTap: onTap,
       child: Row(mainAxisSize: MainAxisSize.min, children: [

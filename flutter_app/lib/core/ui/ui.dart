@@ -13,6 +13,7 @@ export 'gs_icon.dart';
 export 'gs_icon_packs_widgets.dart';
 export 'gs_input.dart';
 export 'gs_list_row.dart';
+export 'gs_person_avatar.dart';
 export 'gs_pill.dart';
 export 'gs_pressable.dart';
 export 'gs_section_title.dart';

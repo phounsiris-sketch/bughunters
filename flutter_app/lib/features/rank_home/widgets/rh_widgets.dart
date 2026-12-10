@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,18 +22,7 @@ class RhAvatar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final u = ref.watch(usersByIdProvider.select((m) => m[uid]));
     final name = userNameOf({uid: ?u}, uid);
-    ImageProvider? img;
-    final url = u?.avatarUrl;
-    if (url != null) {
-      if (url.startsWith('https://')) {
-        img = NetworkImage(url);
-      } else if (url.startsWith('data:image/')) {
-        try {
-          img = MemoryImage(base64Decode(url.substring(url.indexOf(',') + 1)));
-        } catch (_) {}
-      }
-    }
-    return Semantics(label: name, child: ExcludeSemantics(child: GsAvatar(name: name, uid: uid, image: img, size: size, frame: gsFrameFromName(u?.frame))));
+    return Semantics(label: name, child: ExcludeSemantics(child: GsPersonAvatar(uid: uid, size: size, user: u)));
   }
 }
 
@@ -47,13 +35,7 @@ class RhAvatarSquare extends ConsumerWidget {
     final u = ref.watch(usersByIdProvider.select((m) => m[uid]));
     final name = userNameOf({uid: ?u}, uid);
     final url = u?.avatarUrl;
-    ImageProvider? img;
-    if (url != null && url.startsWith('https://')) img = NetworkImage(url);
-    if (url != null && url.startsWith('data:image/')) {
-      try {
-        img = MemoryImage(base64Decode(url.substring(url.indexOf(',') + 1)));
-      } catch (_) {}
-    }
+    final img = (url == null || url.isEmpty) ? null : ref.watch(gsAvatarImageProvider(url)).value;
     final initial = name.isEmpty ? '?' : String.fromCharCodes(name.runes.take(1)).toUpperCase();
     return Semantics(
       label: name,

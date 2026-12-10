@@ -132,7 +132,7 @@ class _SessionGamesTabState extends ConsumerState<SessionGamesTab> {
                     border: Border.all(color: mine.contains(u) ? tk.primary : tk.border),
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    LiveAvatar(nameOf(u), uid: u, size: 26),
+                    LiveAvatar(nameOf(u), uid: u, size: 20),
                     const SizedBox(width: 6),
                     Text(nameOf(u), style: TextStyle(color: mine.contains(u) ? Colors.white : tk.textSecondary, fontSize: 13, fontWeight: FontWeight.w500)),
                   ]),

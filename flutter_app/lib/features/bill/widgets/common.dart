@@ -79,10 +79,7 @@ class BillAvatar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(usersByIdProvider)[uid];
-    final photo = user?.avatarUrl;
-    final data = photo == null ? null : (ImageDoc.isRef(photo) ? ref.watch(imageSourceProvider(photo)).value : photo);
-    return GsAvatar(name: plainUserName(user), uid: uid, size: size, image: imageFromSource(data));
+    return GsPersonAvatar(uid: uid, size: size);
   }
 }
 
