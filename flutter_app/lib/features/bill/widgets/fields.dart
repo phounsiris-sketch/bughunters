@@ -314,3 +314,69 @@ class PlayerPicker extends ConsumerWidget {
     ]);
   }
 }
+
+/// js `.rc-add`: dashed accent button "Attach bill photo" with a camera icon. Asks camera or gallery, then hands the
+/// compressed photo (data URL) to [onPicked].
+class ReceiptAttachButton extends ConsumerStatefulWidget {
+  const ReceiptAttachButton({super.key, required this.onPicked});
+  final ValueChanged<String> onPicked;
+
+  @override
+  ConsumerState<ReceiptAttachButton> createState() => _ReceiptAttachState();
+}
+
+class _ReceiptAttachState extends ConsumerState<ReceiptAttachButton> {
+  bool busy = false;
+
+  Future<void> _tap() async {
+    final port = ref.read(receiptPortProvider);
+    if (port == null || busy) return;
+    final camera = await showGsSheet<bool>(
+      context,
+      builder: (ctx) => GsSheet(
+        align: CrossAxisAlignment.stretch,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(t('attachReceipt'), textAlign: TextAlign.center, style: GsText.sheetTitle.copyWith(color: AppTokens.of(ctx).text)),
+          const SizedBox(height: 12),
+          GsButton(key: const ValueKey('receiptCamera'), label: t('fl_bill_camera'), icon: 'camera', onPressed: () => Navigator.of(ctx).pop(true)),
+          const SizedBox(height: 8),
+          GsButton(key: const ValueKey('receiptGallery'), label: t('fl_bill_gallery'), kind: GsButtonKind.secondary, onPressed: () => Navigator.of(ctx).pop(false)),
+        ]),
+      ),
+    );
+    if (camera == null || !mounted) return;
+    setState(() => busy = true);
+    try {
+      final v = await port.pick(camera: camera);
+      if (v != null && mounted) widget.onPicked(v);
+    } catch (_) {
+      if (mounted) billToast(context, t('fl_p6_photoFailed'));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _tap,
+      child: GsDashedBox(
+        color: k.accent,
+        radius: Gs.rMd,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              busy ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : GsIcon('camera', size: 16, color: k.accent),
+              const SizedBox(width: 6),
+              Text(t('attachReceipt'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: k.accent)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}

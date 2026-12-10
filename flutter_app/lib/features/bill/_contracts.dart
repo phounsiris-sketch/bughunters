@@ -62,6 +62,24 @@ class NoTournamentPort implements TournamentPort {
 
 final tournamentPortProvider = Provider<TournamentPort>((ref) => const NoTournamentPort());
 
+// ------------------------------------------------------------------ receipt photos
+
+/// Bill photos (js readReceiptImage + dbSaveImage + _dropOrphanImgs). The photo is compressed when it is picked and kept
+/// as a data URL in the form; the references ("img:ID") are made when the bill is saved. Integration fills it with the
+/// shared photo service (1080 px, JPEG ~75%, no EXIF/GPS, small).
+abstract class ReceiptPort {
+  /// Pick from the camera or the gallery; the compressed photo as a data URL, null when cancelled
+  Future<String?> pick({required bool camera});
+
+  /// Save a data URL as its own image document; returns the "img:ID" reference
+  Future<String> store(String dataUrl);
+
+  /// Delete photos the bill no longer uses (best effort)
+  Future<void> discard(Iterable<String> refs);
+}
+
+final receiptPortProvider = Provider<ReceiptPort?>((ref) => null);
+
 // ------------------------------------------------------------------ strings
 
 /// Text of a key (fl_bill_* are in assets/i18n/fl_en.json and fl_la.json, the web strings in en.json / la.json).

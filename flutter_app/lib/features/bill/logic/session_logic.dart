@@ -602,3 +602,53 @@ int sessionStartMs(String date, String time) {
   if (d.length < 3 || d.any((x) => x == null) || d[0] == 0 || tm.isEmpty || tm[0] == null) return 0;
   return DateTime.utc(d[0]!, d[1]!, d[2]!, tm[0]!, tm.length > 1 ? tm[1] ?? 0 : 0).millisecondsSinceEpoch - bkkMs;
 }
+
+
+// ------------------------------------------------------------------ receipt photos (js _imgRefsOf, saveSessionCosts)
+
+bool _isRef(Object? v) => v is String && v.startsWith('img:');
+bool _isData(Object? v) => v is String && v.startsWith('data:');
+
+/// js _imgRefsOf: every stored photo reference ("img:ID") on one bill
+List<String> receiptRefsOf(Map<String, dynamic>? s) {
+  if (s == null) return const [];
+  final out = <String>[];
+  void add(Object? v) {
+    if (_isRef(v)) out.add(v as String);
+  }
+
+  add(s['courtReceipt']);
+  add(s['shuttleReceipt']);
+  final d = s['dinner'];
+  if (d is Map) add(d['receiptUrl']);
+  final oc = s['otherCosts'];
+  if (oc is List) {
+    for (final x in oc) {
+      if (x is Map) add(x['receipt']);
+    }
+  }
+  return out;
+}
+
+/// js saveSessionCosts: a photo picked in the form (data URL) is stored as its own document and the bill keeps only
+/// the reference. [store] saves one data URL; the map is changed in place (also the form's own copy through [apply]).
+Future<void> storeReceipts(Map<String, dynamic> data, Future<String> Function(String dataUrl) store, {void Function(String field, int? index, String ref)? apply}) async {
+  Future<void> one(Object? v, void Function(String ref) set, String field, int? index) async {
+    if (!_isData(v)) return;
+    final ref = await store(v as String);
+    set(ref);
+    apply?.call(field, index, ref);
+  }
+
+  await one(data['courtReceipt'], (r) => data['courtReceipt'] = r, 'court', null);
+  await one(data['shuttleReceipt'], (r) => data['shuttleReceipt'] = r, 'shuttle', null);
+  final d = data['dinner'];
+  if (d is Map) await one(d['receiptUrl'], (r) => d['receiptUrl'] = r, 'dinner', null);
+  final oc = data['otherCosts'];
+  if (oc is List) {
+    for (var i = 0; i < oc.length; i++) {
+      final x = oc[i];
+      if (x is Map) await one(x['receipt'], (r) => x['receipt'] = r, 'other', i);
+    }
+  }
+}
