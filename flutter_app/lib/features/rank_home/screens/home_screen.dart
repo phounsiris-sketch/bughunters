@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/core.dart';
 import '../../../core/ui/gs_text_util.dart';
 import '../../../core/ui/ui.dart';
+import '../../live/logic/live_game.dart';
+import '../../live/ui/live_support.dart' show liveStoreProvider;
 import '../_contracts.dart';
 import '../actions.dart';
 import '../logic/home_logic.dart';
@@ -86,6 +88,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
       padding: const EdgeInsets.only(bottom: Gs.s5),
       children: [
         pad(PageTitle(icon: 'dashboard', text: context.t('navDashboard'))),
+        if (_resumeGame(ref, sessions) case final g?) pad(_ResumeBanner(game: g, onChanged: () => setState(() {}))),
         for (final b in boards) pad(_LiveBanner(board: b)),
         pad(_PayNote(pay: pay, symbol: cur.symbol)),
         pad(const _HwCard()),
@@ -101,6 +104,71 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
 }
 
 // ----------------------------------------------------------------------------------- live banner, pay note
+
+/// js lsInProgress: a live score still counted on this phone (not over, someone scored, its session still open).
+/// A game whose session was ended or cancelled is dropped from the phone.
+LiveGame? _resumeGame(WidgetRef ref, List<SessionDoc> sessions) {
+  final store = ref.read(liveStoreProvider);
+  final g = store.loadGame();
+  if (g == null || g.over != null || !(g.sa + g.sb > 0)) return null;
+  SessionDoc? ses;
+  for (final s in sessions) {
+    if (s.id == g.sid) ses = s;
+  }
+  if (ses == null) return null;
+  if (ses.status == 'completed' || ses.status == 'cancelled' || sessionStep(ses) == 3) {
+    store.saveGame(null);
+    return null;
+  }
+  return g;
+}
+
+/// css .home-live + .home-live-x (web home.js): "Live score in progress", score, Continue, and a X that drops it after asking
+class _ResumeBanner extends ConsumerWidget {
+  const _ResumeBanner({required this.game, required this.onChanged});
+  final LiveGame game;
+  final VoidCallback onChanged;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final k = AppTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Gs.s2),
+      child: Row(children: [
+        Expanded(
+          child: GsCard(
+            key: const ValueKey('resumeBanner'),
+            onTap: () => context.push(Routes.livePath(game.sid)),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Gs.s3),
+            borderColor: k.primary,
+            radius: Gs.rMenu,
+            child: Row(children: [
+              GsIcon('scoreboard', size: 22, color: k.accent),
+              const SizedBox(width: Gs.s3),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(context.t('lsResume'), style: GsText.bodyMedium.copyWith(color: k.text, fontWeight: FontWeight.w700)),
+                  Text('${game.sa} – ${game.sb}', style: GsText.small.copyWith(color: k.textMuted)),
+                ]),
+              ),
+              Text(context.t('lsContinue'), style: GsText.small.copyWith(color: k.accent, fontWeight: FontWeight.w700)),
+            ]),
+          ),
+        ),
+        GsPressable(
+          key: const ValueKey('resumeBannerX'),
+          semanticLabel: context.t('cancel'),
+          onTap: () async {
+            if (await askYes(context, context.t('lsExitConfirm'), danger: true, yes: context.t('confirm'))) {
+              await ref.read(liveStoreProvider).saveGame(null);
+              onChanged();
+            }
+          },
+          child: SizedBox(width: 44, height: 44, child: Center(child: GsIcon('close', size: 16, color: k.textMuted))),
+        ),
+      ]),
+    );
+  }
+}
 
 /// css .home-live: card, 1.5px primary border, accent glyph, "Watch" in accent
 class _LiveBanner extends ConsumerWidget {
