@@ -83,7 +83,7 @@ Future<List<dynamic>> seedOverrides(Seed s) async {
 }
 
 /// Pumps [home] at `/home` inside a router with the P5 routes and the P5 shell
-Future<GoRouter> pumpApp(WidgetTester tester, Seed seed, {String initial = '/home', bool shell = true, ThemeData? theme, Size size = const Size(480, 1800), double dpr = 1}) async {
+Future<GoRouter> pumpApp(WidgetTester tester, Seed seed, {String initial = '/home', bool shell = true, ThemeData? theme, Size size = const Size(480, 1800), double dpr = 1, List<dynamic> extra = const []}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = dpr;
   addTearDown(tester.view.reset);
@@ -98,7 +98,7 @@ Future<GoRouter> pumpApp(WidgetTester tester, Seed seed, {String initial = '/hom
     ),
     for (final s in routeSpecs.where((s) => !s.shell)) r(s.name, s.path),
   ]);
-  await tester.pumpWidget(ProviderScope(overrides: overrides.cast(), child: I18nScope(i18n: i18n, child: MaterialApp.router(debugShowCheckedModeBanner: false, theme: theme, routerConfig: router))));
+  await tester.pumpWidget(ProviderScope(overrides: [...overrides, ...extra].cast(), child: I18nScope(i18n: i18n, child: MaterialApp.router(debugShowCheckedModeBanner: false, theme: theme, routerConfig: router))));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
   return router;

@@ -11,6 +11,8 @@ export 'screens/reports_screen.dart' show ReportsScreen;
 export 'services/photo_service.dart' show PhotoService, PhotoStore, InlineImageStore;
 export '_contracts.dart' show GsImage, photoServiceProvider, pickPhoto;
 export 'widgets/court_ui.dart' show CourtPicker, CourtsTab, ShuttleTab, groupCourtListProvider, showCourtForm, showCourtPicker;
+export 'widgets/health_cards.dart' show HealthDashCard, HealthLatestCard, healthPath;
+export 'logic/health_engine.dart' show healthRangeSummary, healthRangeBounds, healthMonthWeeks;
 export 'widgets/gear_ui.dart' show GearCard, StoryCard;
 export 'widgets/person_menu.dart' show showPersonMenu, showReportSheet, isBlockedPair;
 export 'widgets/push_ui.dart' show PushSettingsTile, PushTapRouter;

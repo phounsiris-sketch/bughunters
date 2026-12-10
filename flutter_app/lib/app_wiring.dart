@@ -58,6 +58,14 @@ List<Override> integrationOverrides() => [
       // P5 slots
       rank_slots.tourMergeProvider.overrideWithValue(mergeTournamentGames),
       rank_slots.hofTabBuilderProvider.overrideWithValue((context) => const HallOfFameView()),
+      rank_slots.homeHealthProvider.overrideWith((ref) {
+        final ws = ref.watch(places.myWorkoutsProvider);
+        final today = DateTime.now();
+        final sum = places.healthRangeSummary(ws, places.healthRangeBounds('month', 0, today));
+        final weeks = places.healthMonthWeeks([for (final x in ws) (date: x.date, totalMin: x.totalMin)], today);
+        return rank_slots.HomeHealth(totalMin: sum.totalMin, kcal: sum.kcal, hasKcal: sum.hasKcal, sessions: sum.sessions, weeks: [for (final x in weeks) (n: x.n, min: x.min, now: x.now)]);
+      }),
+      bill_slots.healthLeadersBuilderProvider.overrideWithValue((context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: const [places.HealthDashCard(), places.HealthLatestCard()])),
       rank_slots.pushStateProvider.overrideWith((ref) => ref.watch(places.pushOnProvider) ? 'on' : 'off'),
       rank_slots.groupSwitcherProvider.overrideWithValue((context) => showGroupSwitcher(context)),
       rank_slots.gameCardActionsProvider.overrideWithValue(rank_slots.GameCardActions(

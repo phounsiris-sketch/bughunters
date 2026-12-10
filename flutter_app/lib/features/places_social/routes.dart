@@ -16,7 +16,7 @@ import 'screens/reports_screen.dart';
 RouteTable routes() => <String, GsRouteBuilder>{
       Routes.public: (context, state) => PublicScreen(initialTab: state.uri.queryParameters['tab'] ?? 'games'),
       Routes.gameCreate: (context, state) => GameCreateScreen(editing: state.extra is OpenGameDoc ? state.extra! as OpenGameDoc : null),
-      Routes.health: (context, state) => const HealthScreen(),
+      Routes.health: (context, state) => HealthScreen(initialKind: state.uri.queryParameters['k']),
       Routes.workout: (context, state) => WorkoutScreen(sid: state.pathParameters['id'] ?? ''),
       Routes.reports: (context, state) => const ReportsScreen(),
     };

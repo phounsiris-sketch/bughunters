@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/core.dart';
 import '../../../core/ui/gs_text_util.dart';
 import '../../../core/ui/ui.dart';
+import '../../live/logic/live_game.dart';
+import '../../live/ui/live_support.dart' show liveStoreProvider;
 import '../_contracts.dart';
 import '../actions.dart';
 import '../logic/home_logic.dart';
@@ -78,6 +80,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
       PlayCard(me: me),
       SpendCard(me: me),
       RatingCard(me: me),
+      if (ref.watch(homeHealthProvider) != null) const HealthHomeCard(),
       PayCard(pay: pay, symbol: cur.symbol),
     ];
     Widget pad(Widget w) => Padding(padding: const EdgeInsets.symmetric(horizontal: Gs.s4), child: w);
@@ -86,6 +89,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
       padding: const EdgeInsets.only(bottom: Gs.s5),
       children: [
         pad(PageTitle(icon: 'dashboard', text: context.t('navDashboard'))),
+        if (_resumeGame(ref, sessions) case final g?) pad(_ResumeBanner(game: g, onChanged: () => setState(() {}))),
         for (final b in boards) pad(_LiveBanner(board: b)),
         pad(_PayNote(pay: pay, symbol: cur.symbol)),
         pad(const _HwCard()),
@@ -101,6 +105,71 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
 }
 
 // ----------------------------------------------------------------------------------- live banner, pay note
+
+/// js lsInProgress: a live score still counted on this phone (not over, someone scored, its session still open).
+/// A game whose session was ended or cancelled is dropped from the phone.
+LiveGame? _resumeGame(WidgetRef ref, List<SessionDoc> sessions) {
+  final store = ref.read(liveStoreProvider);
+  final g = store.loadGame();
+  if (g == null || g.over != null || !(g.sa + g.sb > 0)) return null;
+  SessionDoc? ses;
+  for (final s in sessions) {
+    if (s.id == g.sid) ses = s;
+  }
+  if (ses == null) return null;
+  if (ses.status == 'completed' || ses.status == 'cancelled' || sessionStep(ses) == 3) {
+    store.saveGame(null);
+    return null;
+  }
+  return g;
+}
+
+/// css .home-live + .home-live-x (web home.js): "Live score in progress", score, Continue, and a X that drops it after asking
+class _ResumeBanner extends ConsumerWidget {
+  const _ResumeBanner({required this.game, required this.onChanged});
+  final LiveGame game;
+  final VoidCallback onChanged;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final k = AppTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Gs.s2),
+      child: Row(children: [
+        Expanded(
+          child: GsCard(
+            key: const ValueKey('resumeBanner'),
+            onTap: () => context.push(Routes.livePath(game.sid)),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Gs.s3),
+            borderColor: k.primary,
+            radius: Gs.rMenu,
+            child: Row(children: [
+              GsIcon('scoreboard', size: 22, color: k.accent),
+              const SizedBox(width: Gs.s3),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(context.t('lsResume'), style: GsText.bodyMedium.copyWith(color: k.text, fontWeight: FontWeight.w700)),
+                  Text('${game.sa} – ${game.sb}', style: GsText.small.copyWith(color: k.textMuted)),
+                ]),
+              ),
+              Text(context.t('lsContinue'), style: GsText.small.copyWith(color: k.accent, fontWeight: FontWeight.w700)),
+            ]),
+          ),
+        ),
+        GsPressable(
+          key: const ValueKey('resumeBannerX'),
+          semanticLabel: context.t('cancel'),
+          onTap: () async {
+            if (await askYes(context, context.t('lsExitConfirm'), danger: true, yes: context.t('confirm'))) {
+              await ref.read(liveStoreProvider).saveGame(null);
+              onChanged();
+            }
+          },
+          child: SizedBox(width: 44, height: 44, child: Center(child: GsIcon('close', size: 16, color: k.textMuted))),
+        ),
+      ]),
+    );
+  }
+}
 
 /// css .home-live: card, 1.5px primary border, accent glyph, "Watch" in accent
 class _LiveBanner extends ConsumerWidget {
@@ -265,7 +334,7 @@ class _StartCardState extends ConsumerState<_StartCard> {
 String _up(String s) => hasLao(s) ? s : s.toUpperCase();
 
 /// css .hs-card: gradient card, white text, radius 22. [kind] picks the gradient: play / rating brand, spend blue to teal, pay orange.
-enum _HsKind { play, spend, pay, rating }
+enum _HsKind { play, spend, pay, rating, health }
 
 class _Hs extends StatelessWidget {
   const _Hs({required this.kind, required this.icon, required this.title, required this.onTap, required this.child});
@@ -279,6 +348,7 @@ class _Hs extends StatelessWidget {
     const black = Color(0xFF000000);
     final List<Color> c = switch (kind) {
       _HsKind.play || _HsKind.rating => [k.primary, k.blue],
+      _HsKind.health => [Color.lerp(k.primary, black, .35)!, Color.lerp(k.blue, k.primary, .3)!],
       _HsKind.spend => [Color.lerp(k.blue, black, .28)!, Color.lerp(k.blue, k.primary, .6)!],
       _HsKind.pay => [Color.lerp(k.orange, black, .5)!, Color.lerp(k.orange, black, .22)!],
     };
@@ -434,6 +504,44 @@ class SpendCard extends ConsumerWidget {
 }
 
 /// js _homeRatingCard: my number and how it moved
+/// Web homeHealthCardHtml: this month in minutes, one bar per week (current week brightest); opens Health on Month
+class HealthHomeCard extends ConsumerWidget {
+  const HealthHomeCard({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final h = ref.watch(homeHealthProvider);
+    if (h == null) return const SizedBox.shrink();
+    final top = h.weeks.fold<num>(0, (a, w) => w.min > a ? w.min : a);
+    final m = top == 0 ? 1 : top;
+    String hmm(int min) => '${min ~/ 60}:${(min % 60).toString().padLeft(2, '0')}';
+    return _Hs(
+      kind: _HsKind.health,
+      icon: 'chart',
+      title: context.t('healthTitle'),
+      onTap: () => context.push('/health?k=month'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text.rich(TextSpan(text: '${hmm(h.totalMin)} ', style: _hsBig, children: [TextSpan(text: context.t('healthThisMonth'), style: _hsSmall)])),
+        const SizedBox(height: Gs.s2),
+        SizedBox(
+          height: 48,
+          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            for (final w in h.weeks)
+              Expanded(
+                child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  Container(width: 14, height: (w.min > 0 ? 6 : 3) + (w.min / m) * 24, decoration: BoxDecoration(color: Colors.white.withValues(alpha: w.now ? 1 : .55), borderRadius: BorderRadius.circular(3))),
+                  const SizedBox(height: 2),
+                  Text(context.t('healthWeekShort', {'n': w.n}), style: _hsSmall.copyWith(fontSize: 10, height: 1)),
+                ]),
+              ),
+          ]),
+        ),
+        const SizedBox(height: Gs.s1),
+        Text('${h.hasKcal ? '${h.kcal} ${context.t('healthKcalUnit')} · ' : ''}${h.sessions} ${context.t('healthSessions')}', style: _hsSmall),
+      ]),
+    );
+  }
+}
+
 class RatingCard extends ConsumerWidget {
   const RatingCard({super.key, required this.me});
   final String me;
