@@ -1,7 +1,13 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/features/tournament/my_card_health.dart';
 import 'package:godsmash/features/tournament/my_card_player.dart';
+import 'package:godsmash/features/tournament/card_save.dart';
+import 'package:godsmash/features/tournament/my_card_parts.dart';
+import 'package:godsmash/features/tournament/my_card_week.dart';
 import 'package:godsmash/features/tournament/my_cards_base.dart';
+import 'package:godsmash/features/tournament/share_card.dart' show shareThemeIds;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -34,5 +40,52 @@ void main() {
     for (final c in [week, none]) {
       expect((await renderMyCard(c, 'pirate', false)).length, greaterThan(1000));
     }
+  });
+
+  test('every theme scene renders on the my-card frame', () async {
+    const card = OverviewCard(title: 'x', kind: 'year', totalMin: 0, sessions: 0, games: 0, avgBucket: 0, buckets: []);
+    for (final id in shareThemeIds.where((e) => e != 'auto')) {
+      expect((await renderMyCard(card, id, true)).length, greaterThan(1000), reason: id);
+    }
+  });
+
+  test('workout card with heart-rate line, donut and badges', () async {
+    const hr = HrSeries(
+      pts: [[0, 90], [10, 130], [20, 165], [30, 120], [40, 150]], zoneLo: [0, 100, 120, 140, 160], spans: [(5, 15, false), (20, 35, true)], timeMin: 45, peak: 165);
+    const card = WorkoutCard(date: 'Mon', time: '19:00', totalMin: 45, onCourt: 30, games: 2, wins: 2, kcal: 900, avg: 130, peak: 165, zoneMin: [5, 10, 15, 10, 5],
+        segs: [(true, false), (true, true)], segScores: [(21, 15), (22, 20)], hr: hr, close: 3);
+    expect(card.badges.map((b) => b.$2), contains('wbBurner'));
+    for (final sq in [false, true]) {
+      expect((await renderMyCard(card, 'halloween', sq)).length, greaterThan(1000));
+    }
+  });
+
+  test('badges and level rules', () {
+    expect(workoutBadges(kcal: null, close: 0, games: 1, zoneMin: null, segCount: 1, won: 0).single.$2, 'wbFresh');
+    expect(overviewBadges(kind: 'week', kcal: 2500, sessions: 3, games: 30, zoneMin: [0, 0, 30, 20, 10]).length, 3);
+    expect(cardLevel('week', 200).lv, 2);
+    expect(cardLevel('week', 400).next, isNull);
+  });
+
+  test('week session card lights the picked day, year buckets match by month', () async {
+    const wk = WorkoutCard(date: 'Mon', time: '19:00', totalMin: 60, onCourt: 40, games: 3, wins: 3, kcal: 400, avg: 120, peak: 160, segs: [(true, false), (true, false), (true, true)]);
+    const day = WeekSessionCard(workout: wk, dateKey: '2026-11-02', title: '2 Nov – 8 Nov', kind: 'week', totalMin: 400, index: 0, count: 2,
+        buckets: [('2026-11-02', 'Mon', 60), ('2026-11-03', 'Tue', 0), ('2026-11-04', 'Wed', 90)]);
+    const yr = WeekSessionCard(workout: wk, dateKey: '2026-11-02', title: '2026', kind: 'year', totalMin: 9000, index: 1, count: 2, buckets: [('2026-10', 'Oct', 60), ('2026-11', 'Nov', 120)]);
+    for (final c in [day, yr]) {
+      for (final sq in [false, true]) {
+        expect((await renderMyCard(c, 'valentine', sq)).length, greaterThan(1000));
+      }
+    }
+  });
+
+  test('save image goes through the gallery hook and reports failure', () async {
+    String? seen;
+    cardSaveOverride = (b, n) async => seen = n;
+    expect(await saveCardPng(Uint8List.fromList([1, 2, 3])), isTrue);
+    expect(seen, endsWith('.png'));
+    cardSaveOverride = (b, n) async => throw Exception('denied');
+    expect(await saveCardPng(Uint8List(1)), isFalse);
+    cardSaveOverride = null;
   });
 }

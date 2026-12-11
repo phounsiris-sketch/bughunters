@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/core.dart';
 import '../../../core/ui/ui.dart';
 import '../../tournament/my_card_health.dart';
+import '../../tournament/my_card_parts.dart' show HrSeries;
+import '../../tournament/my_card_week.dart';
 import '../../tournament/my_cards_base.dart' show showMyCardSheet;
 import '../widgets/ps_ui.dart';
 import '../_contracts.dart';
@@ -209,7 +211,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
         label: t('shareMyCard'),
         icon: 'shareOut',
         kind: GsButtonKind.secondary,
-        onPressed: () => showMyCardSheet(context, ref, overviewCardFor(label, kind, sum)),
+        onPressed: () => showMyCardSheet(context, ref, overviewCardFor(label, kind, sum), picks: weekPicksFor(label, kind, sum)),
       ),
       const SizedBox(height: Gs.s3),
       GsCard(
@@ -677,7 +679,23 @@ WorkoutCard workoutCardFor(Workout w, String dateLabel) => WorkoutCard(
       peak: w.peak,
       zoneMin: w.zoneMin,
       segs: [for (final g in w.d.segs) (g.won, g.close)],
+      segScores: [for (final g in w.d.segs) (g.mine, g.their)],
+      close: w.d.close,
+      hr: hrSeriesFor(w),
     );
+
+/// Heart-rate line data of a workout (null without a pulse series)
+HrSeries? hrSeriesFor(Workout w) {
+  final pts = w.d.pts, zones = w.d.zones, peak = w.peak;
+  if (pts == null || pts.length < 2 || peak == null) return null;
+  return HrSeries(
+    pts: pts,
+    zoneLo: [for (final z in zones ?? const <HZone>[]) z.lo],
+    spans: [for (final g in w.d.segs) (g.s, g.e, g.close)],
+    timeMin: w.timeMin > 0 ? w.timeMin : w.totalMin,
+    peak: peak,
+  );
+}
 
 /// Week / month / year on the Health page (js shareOverviewNow) as the card data
 OverviewCard overviewCardFor(String title, String kind, RangeSummary sum) {
@@ -701,4 +719,37 @@ OverviewCard overviewCardFor(String title, String kind, RangeSummary sum) {
     avgBucket: sum.avgBucket,
     buckets: [for (var i = 0; i < n; i++) (lab(sum.buckets[i], i), sum.buckets[i].min)],
   );
+}
+
+/// One card per game day of the range, oldest first (js shareOverviewNow list + drawWeekSessionCard)
+List<(String, WeekSessionCard)> weekPicksFor(String title, String kind, RangeSummary sum) {
+  final items = [...sum.items]..sort((a, b) => ('${a.date}${a.time}').compareTo('${b.date}${b.time}'));
+  final buckets = [
+    for (var i = 0; i < sum.buckets.length; i++)
+      (
+        sum.buckets[i].key,
+        kind == 'week'
+            ? const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][sum.buckets[i].date.weekday - 1]
+            : kind == 'year'
+                ? monthShort(sum.buckets[i].date.month - 1)
+                : ((i + 1) % 7 == 1 ? '${i + 1}' : ''),
+        sum.buckets[i].min,
+      ),
+  ];
+  return [
+    for (var i = 0; i < items.length; i++)
+      (
+        '${fmtDate(items[i].date)}${items[i].time.isEmpty ? '' : ' · ${items[i].time}'}',
+        WeekSessionCard(
+          workout: workoutCardFor(items[i], fmtDate(items[i].date)),
+          dateKey: items[i].date,
+          title: title,
+          kind: kind,
+          totalMin: sum.totalMin,
+          buckets: buckets,
+          index: i,
+          count: items.length,
+        ),
+      ),
+  ];
 }

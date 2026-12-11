@@ -63,6 +63,9 @@ def manifest(s):
     perms = "".join(
         '    <uses-permission android:name="%s" />\n' % p for p in ANDROID_PERMS if p not in s
     )
+    # gal (Save image): Android 9 and older need write access; 10+ saves through MediaStore with no permission
+    if "WRITE_EXTERNAL_STORAGE" not in s:
+        perms += '    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n'
     if perms:
         s = re.sub(r"(<manifest[^>]*>\n)", lambda m: m.group(1) + perms, s, count=1)
     if "godsmash_default" not in s:
@@ -109,6 +112,7 @@ def plist_perms(s):
         "NSFaceIDUsageDescription": "Godsmash uses Face ID to unlock the app.",
         "NSCameraUsageDescription": "Godsmash uses the camera to take a profile or session photo.",
         "NSPhotoLibraryUsageDescription": "Godsmash reads your photos so you can pick a profile or session picture.",
+        "NSPhotoLibraryAddUsageDescription": "Godsmash saves share cards to your photos.",
         "NSLocationWhenInUseUsageDescription": "Godsmash uses your location to find courts and restaurants near you.",
     }
     add = "".join("\t<key>%s</key>\n\t<string>%s</string>\n" % (k, v) for k, v in keys.items() if k not in s)
