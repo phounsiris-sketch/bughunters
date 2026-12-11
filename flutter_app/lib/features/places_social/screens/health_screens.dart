@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/core.dart';
 import '../../../core/ui/ui.dart';
 import '../../tournament/my_card_health.dart';
+import '../../tournament/my_card_parts.dart' show HrSeries;
 import '../../tournament/my_cards_base.dart' show showMyCardSheet;
 import '../widgets/ps_ui.dart';
 import '../_contracts.dart';
@@ -661,7 +662,23 @@ WorkoutCard workoutCardFor(Workout w, String dateLabel) => WorkoutCard(
       peak: w.peak,
       zoneMin: w.zoneMin,
       segs: [for (final g in w.d.segs) (g.won, g.close)],
+      segScores: [for (final g in w.d.segs) (g.mine, g.their)],
+      close: w.d.close,
+      hr: hrSeriesFor(w),
     );
+
+/// Heart-rate line data of a workout (null without a pulse series)
+HrSeries? hrSeriesFor(Workout w) {
+  final pts = w.d.pts, zones = w.d.zones, peak = w.peak;
+  if (pts == null || pts.length < 2 || peak == null) return null;
+  return HrSeries(
+    pts: pts,
+    zoneLo: [for (final z in zones ?? const <HZone>[]) z.lo],
+    spans: [for (final g in w.d.segs) (g.s, g.e, g.close)],
+    timeMin: w.timeMin > 0 ? w.timeMin : w.totalMin,
+    peak: peak,
+  );
+}
 
 /// Week / month / year on the Health page (js shareOverviewNow) as the card data
 OverviewCard overviewCardFor(String title, String kind, RangeSummary sum) {
