@@ -109,6 +109,32 @@ LiveEngine createLiveEngine(WidgetRef ref, {void Function(LiveResult)? onFinish}
       },
       themeIdx: themeIdxFor(ref.read(themeChoiceProvider)),
       roster: () => [for (final u in ref.read(usersByIdProvider).values) if (!u.manual || u.groupId == gid()) u.id],
+      tourRunning: (sid) {
+        final s = sessionDoc(sid);
+        return s != null && ref.read(liveTourRunningProvider)(s.toMap());
+      },
+      canAddGuest: () => ref.read(canProvider('editConfig')),
+      addGuest: (name) async {
+        final low = name.toLowerCase();
+        for (final u in ref.read(usersByIdProvider).values) {
+          if (u.displayName.toLowerCase() == low) return (result: AddGuestResult.exists, uid: null);
+        }
+        try {
+          final id = await ref.read(reposProvider).users.create({
+            'displayName': name,
+            'phone': null,
+            'email': null,
+            'avatarUrl': null,
+            'groupId': gid(),
+            'manual': true,
+            'createdBy': uid(),
+            'createdAt': FieldOp.serverTimestamp,
+          });
+          return (result: AddGuestResult.ok, uid: id);
+        } catch (_) {
+          return (result: AddGuestResult.failed, uid: null);
+        }
+      },
       joinSession: (sid, u) async {
         final s = sessionDoc(sid);
         if (s == null) return false;

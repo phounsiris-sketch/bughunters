@@ -61,6 +61,9 @@ class LiveInputs {
     this.themeIdx = 0,
     this.roster,
     this.joinSession,
+    this.tourRunning,
+    this.canAddGuest,
+    this.addGuest,
   });
   final String uid;
   final String groupId;
@@ -87,7 +90,19 @@ class LiveInputs {
 
   /// Put a player into the session before he joins a team (null = adding from the group is off)
   final Future<bool> Function(String sid, String uid)? joinSession;
+
+  /// A tournament is running in the session: players cannot be added from here (js lsAddTourBlock)
+  final bool Function(String sid)? tourRunning;
+
+  /// Who may create a guest (a manual player): the right of Settings > Players (editConfig)
+  final bool Function()? canAddGuest;
+
+  /// Create the guest (a manual player of the group) and return its user id and the result (js lsAddGuest)
+  final Future<({AddGuestResult result, String? uid})> Function(String name)? addGuest;
 }
+
+/// What adding a guest from the live score led to
+enum AddGuestResult { ok, empty, exists, failed }
 
 /// What opening live score for a session leads to
 enum OpenKind { ready, adopted, askOther, failed }
@@ -1068,11 +1083,37 @@ class LiveEngine extends ChangeNotifier {
     final s = inputs.session(g.sid);
     if (s == null || !inputs.canAddPlayers(s.id)) return false;
     if (!s.players.contains(u)) {
+      if (addBlockedByTour) return false;
       final join = inputs.joinSession;
       if (join == null || !await join(s.id, u)) return false;
     }
     addPlayer(u);
     return true;
+  }
+
+  /// A tournament is running in the session of the game: nobody new can join from here (web `_lsJoinSession`)
+  bool get addBlockedByTour {
+    final g = game;
+    return g != null && (inputs.tourRunning?.call(g.sid) ?? false);
+  }
+
+  bool get canAddGuest => inputs.canAddGuest?.call() ?? false;
+
+  /// New guest: a manual player of the group, then into the session and the team (web lsAddGuest). Checks the tournament first.
+  Future<AddGuestResult> addGuestPlayer(String raw) async {
+    final g = game;
+    final create = inputs.addGuest;
+    if (g == null || create == null || !canAddGuest) return AddGuestResult.failed;
+    final s = inputs.session(g.sid);
+    if (s == null || !inputs.canAddPlayers(s.id)) return AddGuestResult.failed;
+    final name = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (name.isEmpty) return AddGuestResult.empty;
+    final made = await create(name);
+    if (made.result != AddGuestResult.ok || made.uid == null) return made.result;
+    final join = inputs.joinSession;
+    if (join == null || !await join(s.id, made.uid!)) return AddGuestResult.failed;
+    addPlayer(made.uid!);
+    return AddGuestResult.ok;
   }
 
   // ------------------------------------------------------------------------------------------ sync (board)

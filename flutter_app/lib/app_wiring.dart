@@ -63,6 +63,10 @@ List<Override> integrationOverrides() => [
 
       // live score: Change player sheet of a tournament game
       live_tour.liveTourPortProvider.overrideWith((ref) => _TourLiveChangePort(ref)),
+      live_tour.liveTourRunningProvider.overrideWithValue((session) {
+        final t = tour_engine.tourOf(session);
+        return t != null && !tour_engine.tourComplete(t);
+      }),
 
       // P5 slots
       rank_slots.tourMergeProvider.overrideWithValue(mergeTournamentGames),

@@ -19,3 +19,7 @@ abstract class LiveTourPort {
 }
 
 final liveTourPortProvider = Provider<LiveTourPort?>((ref) => null);
+
+/// Is a tournament running in this session (js `tourOf(s)` and `!tourComplete`)? Players cannot be added from the live score then.
+/// The default is the safe reading: any tournament counts. Integration swaps in the engine's own test.
+final liveTourRunningProvider = Provider<bool Function(Map<String, dynamic> session)>((ref) => (s) => s['tourney'] is Map);
