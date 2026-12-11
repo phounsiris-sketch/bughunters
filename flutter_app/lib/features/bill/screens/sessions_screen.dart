@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:godsmash/core/core.dart';
 import 'package:godsmash/core/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../_contracts.dart';
 import '../logic/format.dart';
+import '../logic/maps.dart';
 import '../logic/session_logic.dart';
 import '../state/bill_providers.dart';
 import '../state/flows.dart';
@@ -218,6 +220,13 @@ class SessionCard extends ConsumerWidget {
         canDel = actor.canDeleteSession(s);
     final grand = s.calculated ? grandOf(s, roundTo: money.roundTo) : 0.0;
     final where = sessionWhereLine(s);
+    final court = findCourtIn(
+      s.courtId,
+      ref.watch(groupCourtListProvider),
+      ref.watch(courtsProvider).value ?? const <CourtDoc>[],
+    );
+    final pinned = court != null && hasCourtPin(court.lat, court.lng) ? court : null;
+    final tourBuilder = ref.watch(tournamentPanelBuilderProvider);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       clipBehavior: Clip.antiAlias,
@@ -264,22 +273,47 @@ class SessionCard extends ConsumerWidget {
                         if (where.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(top: 2),
-                            child: Row(
-                              children: [
-                                GsIcon('pin', size: 14, color: k.textMuted),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    where,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: k.textMuted,
-                                      fontSize: Gs.tSm,
+                            child: Text.rich(
+                              key: ValueKey('where_${s.id}'),
+                              TextSpan(children: [
+                                WidgetSpan(
+                                  alignment: PlaceholderAlignment.middle,
+                                  child: GsIcon('pin', size: 12, color: k.textMuted),
+                                ),
+                                TextSpan(text: ' ${[
+                                  s.courtName,
+                                  s.time + (s.duration > 0 ? ' (${fmtHours(s.duration)})' : ''),
+                                ].where((x) => x.isNotEmpty).join(' • ')}'),
+                                if (sessionCocks(s) > 0) ...[
+                                  const TextSpan(text: ' • '),
+                                  WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: GsIcon('shuttle', size: 12, color: k.textMuted),
+                                  ),
+                                  TextSpan(text: ' ${sessionCocks(s)} ${t('cocks')}'),
+                                ],
+                                if (pinned != null)
+                                  WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: GsPressable(
+                                      key: ValueKey('mapLink_${s.id}'),
+                                      scale: 1,
+                                      onTap: () => launchUrl(
+                                        Uri.parse(courtMapUrl(pinned.lat!, pinned.lng!)),
+                                        mode: LaunchMode.externalApplication,
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(left: 6),
+                                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                          GsIcon('pin', size: 13, color: k.accent),
+                                          const SizedBox(width: 2),
+                                          Text(t('mapShort'), style: TextStyle(color: k.accent, fontSize: Gs.tSm, fontWeight: FontWeight.w600)),
+                                        ]),
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                              ]),
+                              style: TextStyle(color: k.textMuted, fontSize: Gs.tSm),
                             ),
                           ),
                         const SizedBox(height: Gs.s2),
@@ -356,6 +390,7 @@ class SessionCard extends ConsumerWidget {
               ),
             ),
           ),
+          if (tourBuilder != null) tourBuilder(context, s.id),
           if (canDetails || canBill)
             Container(
               padding: const EdgeInsets.symmetric(
