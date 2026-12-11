@@ -19,6 +19,7 @@ import '_contracts.dart';
 import 'controller.dart';
 import 'engine.dart' show J;
 import 'hof.dart';
+import 'card_save.dart';
 import 'share_scene.dart';
 import 'widgets.dart' show hofColor, hofMetal;
 
@@ -390,6 +391,16 @@ class _ShareSheetState extends State<_ShareSheet> {
     if (mounted) setState(() => busy = false);
   }
 
+  Future<void> _save() async {
+    if (busy) return;
+    setState(() => busy = true);
+    final ok = await saveCardPng(await renderTournamentCard(TournamentCardPainter(data: widget.data, paletteId: _id, square: square)));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? t('savedImage') : t('errGeneric'))));
+      setState(() => busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final painter = TournamentCardPainter(data: widget.data, paletteId: _id, square: square);
@@ -416,6 +427,8 @@ class _ShareSheetState extends State<_ShareSheet> {
             GsChip(t('scSquare'), selected: square, onTap: () => setState(() => square = true)),
           ]),
           GsButton(label: t('shareWord'), kind: GsButtonKind.share, icon: 'shareOut', onPressed: busy ? null : _out),
+          const SizedBox(height: Gs.s2),
+          GsButton(label: t('saveImage'), kind: GsButtonKind.secondary, key: const ValueKey('cardSave'), onPressed: busy ? null : _save),
           const SizedBox(height: Gs.s2),
           GsButton(label: t('close'), kind: GsButtonKind.ghost, onPressed: () => Navigator.pop(context)),
         ]),

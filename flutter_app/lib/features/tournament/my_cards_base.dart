@@ -13,6 +13,7 @@ import 'package:godsmash/core/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'card_save.dart';
 import 'share_card.dart' show SharePalette, sharePalettes, shareThemeIds;
 import 'share_scene.dart';
 
@@ -155,15 +156,17 @@ class _CardPainter extends CustomPainter {
 }
 
 /// js openShareCard: preview, theme chips, story / square, Share
-Future<void> showMyCardSheet(BuildContext context, WidgetRef ref, MyCard card) {
+/// [picks] = extra cards the sheet can switch to (label, card), e.g. one game day of the week; [card] is the "whole range" one
+Future<void> showMyCardSheet(BuildContext context, WidgetRef ref, MyCard card, {List<(String, MyCard)> picks = const []}) {
   final special = ref.read(themeChoiceProvider).special;
   final auto = sharePalettes.containsKey(special) ? special : 'default';
-  return showGsSheet<void>(context, builder: (ctx) => _MyCardSheet(card: card, autoTheme: auto));
+  return showGsSheet<void>(context, builder: (ctx) => _MyCardSheet(card: card, autoTheme: auto, picks: picks));
 }
 
 class _MyCardSheet extends StatefulWidget {
-  const _MyCardSheet({required this.card, required this.autoTheme});
+  const _MyCardSheet({required this.card, required this.autoTheme, this.picks = const []});
   final MyCard card;
+  final List<(String, MyCard)> picks;
   final String autoTheme;
   @override
   State<_MyCardSheet> createState() => _MyCardSheetState();
@@ -173,18 +176,30 @@ class _MyCardSheetState extends State<_MyCardSheet> {
   String theme = 'auto';
   bool square = false;
   bool busy = false;
+  int pick = -1;
+  MyCard get _card => pick < 0 ? widget.card : widget.picks[pick].$2;
   String get _id => theme == 'auto' ? widget.autoTheme : theme;
 
   Future<void> _out() async {
     if (busy) return;
     setState(() => busy = true);
     try {
-      final bytes = await renderMyCard(widget.card, _id, square);
+      final bytes = await renderMyCard(_card, _id, square);
       await SharePlus.instance.share(ShareParams(files: [XFile.fromData(bytes, mimeType: 'image/png', name: 'godsmash-card.png')], fileNameOverrides: const ['godsmash-card.png'], title: 'Godsmash'));
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('errGeneric'))));
     }
     if (mounted) setState(() => busy = false);
+  }
+
+  Future<void> _save() async {
+    if (busy) return;
+    setState(() => busy = true);
+    final ok = await saveCardPng(await renderMyCard(_card, _id, square));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? t('savedImage') : t('errGeneric'))));
+      setState(() => busy = false);
+    }
   }
 
   @override
@@ -200,11 +215,16 @@ class _MyCardSheetState extends State<_MyCardSheet> {
               constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .45),
               child: AspectRatio(
                 aspectRatio: cardW / hh,
-                child: ClipRRect(borderRadius: BorderRadius.circular(Gs.rMd), child: CustomPaint(key: const ValueKey('myCardPreview'), painter: _CardPainter(widget.card, _id, square))),
+                child: ClipRRect(borderRadius: BorderRadius.circular(Gs.rMd), child: CustomPaint(key: const ValueKey('myCardPreview'), painter: _CardPainter(_card, _id, square))),
               ),
             ),
           ),
           const SizedBox(height: Gs.s3),
+          if (widget.picks.isNotEmpty)
+            GsChips(margin: const EdgeInsets.only(bottom: Gs.s2), children: [
+              GsChip(t('scPickAll'), selected: pick < 0, onTap: () => setState(() => pick = -1)),
+              for (var i = 0; i < widget.picks.length; i++) GsChip(widget.picks[i].$1, selected: pick == i, onTap: () => setState(() => pick = i)),
+            ]),
           GsChips(margin: const EdgeInsets.only(bottom: Gs.s2), children: [
             for (final id in shareThemeIds) GsChip(id == 'auto' ? t('scAuto') : (id == 'default' ? t('scDefault') : t(_themeKey[id]!)), selected: theme == id, onTap: () => setState(() => theme = id)),
           ]),
@@ -213,6 +233,8 @@ class _MyCardSheetState extends State<_MyCardSheet> {
             GsChip(t('scSquare'), selected: square, onTap: () => setState(() => square = true)),
           ]),
           GsButton(label: t('shareWord'), kind: GsButtonKind.share, icon: 'shareOut', onPressed: busy ? null : _out),
+          const SizedBox(height: Gs.s2),
+          GsButton(label: t('saveImage'), kind: GsButtonKind.secondary, key: const ValueKey('myCardSave'), onPressed: busy ? null : _save),
           const SizedBox(height: Gs.s2),
           GsButton(label: t('close'), kind: GsButtonKind.ghost, onPressed: () => Navigator.pop(context)),
         ]),
