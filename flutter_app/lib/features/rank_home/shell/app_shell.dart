@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
 import '../../../core/ui/ui.dart';
+import '../../account/widgets/account_widgets.dart';
 import '../_contracts.dart';
 import '../actions.dart';
 import '../state/providers.dart';
@@ -164,6 +165,8 @@ class _AppHeader extends ConsumerWidget {
                       custom != null ? custom(context) : showGroupSwitcher(context, ref);
                     },
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      GroupLogo(group: group, size: 26),
+                      const SizedBox(width: 6),
                       Flexible(child: Text(group.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle)),
                       const SizedBox(width: 2),
                       Opacity(opacity: .7, child: Transform.rotate(angle: 1.5708, child: const GsIcon('chevron', size: 16, color: Colors.white))),

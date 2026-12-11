@@ -10,6 +10,7 @@ RouteTable routes() => <String, GsRouteBuilder>{
       // /live/_ = no session yet: the screen starts on the "which session" list (web showLiveScore() without an id)
       Routes.live: (context, state) {
         final sid = state.pathParameters['sid'];
-        return LiveScreen(sid: sid == null || sid == '_' ? null : sid);
+        final x = state.extra;
+        return LiveScreen(sid: sid == null || sid == '_' ? null : sid, watchBoard: x is Map<String, dynamic> ? x : null);
       },
     };

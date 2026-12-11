@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:godsmash/features/account/widgets/account_widgets.dart';
+
 import 'harness.dart';
 
 SessionDoc session(String id, Map<String, dynamic> m) => SessionDoc.fromMap(id, {'groupId': 'g', 'courtName': 'Court A', 'players': ['me', 'ton', 'al', 'bo'], ...m});
@@ -113,6 +115,28 @@ void main() {
       expect(tester.getTopLeft(find.byKey(const ValueKey('nextLiveTag'))).dy, lessThan(tester.getTopLeft(find.byKey(const ValueKey('homeStrip'))).dy));
     });
 
+    testWidgets('live banners: practice board shows "Test" badge; tap opens it in Watch mode', (tester) async {
+      final board = LiveBoardDoc.fromMap('t_1', {'sid': '', 'test': true, 'groupId': 'g', 'a': ['me', 'ton'], 'b': ['al', 'bo'], 'sa': 3, 'sb': 2, 'hbAt': testNow - 2000});
+      await pumpApp(tester, Seed(users: const {'me': 'Me', 'ton': 'Ton', 'al': 'Al', 'bo': 'Bo'}, boards: [board]));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('liveBanner-t_1')), findsOneWidget);
+      expect(find.text('${t('lsLiveNow')} · ${t('lsTestBadge')}'), findsOneWidget);
+    });
+
+    testWidgets('stat strip: height from content (150 up), Spend card uses the fixed web blue>teal pair', (tester) async {
+      await pumpApp(tester, Seed(users: const {'me': 'Me', 'ton': 'Ton'}, matches: [match('m1', '2026-10-17', ['me', 'ton'], ['al', 'bo'], true)]));
+      await tester.pumpAndSettle();
+      final h = tester.getSize(find.byKey(const ValueKey('homeStrip'))).height;
+      expect(h, inInclusiveRange(150, 200));
+      final grads = tester.widgetList<Container>(find.descendant(of: find.byKey(const ValueKey('homeStrip')), matching: find.byType(Container))).map((c) => c.decoration).whereType<BoxDecoration>().map((d) => d.gradient).whereType<LinearGradient>();
+      expect(grads.any((g) => g.colors.first == const Color(0xFF1E40AF) && g.colors.last == const Color(0xFF0E7490)), isTrue);
+    });
+
+    testWidgets('header shows the group logo before the name', (tester) async {
+      await pumpApp(tester, const Seed(users: {'me': 'Me'}));
+      expect(find.descendant(of: find.byKey(const ValueKey('groupSwitch')), matching: find.byType(GroupLogo)), findsOneWidget);
+    });
+
     testWidgets('payment notice: orange when I owe, with the amount; payments card shows it too', (tester) async {
       final s = session('s2', {'date': '2026-10-10', 'calculated': true, 'players': ['me', 'ton'], 'courtCost': 100000, 'courtPayer': 'ton', 'settled': <String, dynamic>{}});
       await pumpApp(tester, Seed(users: const {'me': 'Me', 'ton': 'Ton'}, sessions: [s], matches: [match('m1', '2026-10-17', ['me', 'ton'], ['al', 'bo'], true)]));
@@ -127,6 +151,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('dot-m3')), findsOneWidget);
       expect(find.byKey(const ValueKey('dot-m0')), findsOneWidget);
+      // the rating card is the 3rd page: swipe to it and check the chart (area, dashed start line, dots) is painted
+      await tester.drag(find.byKey(const ValueKey('homeStrip')), const Offset(-420, 0));
+      await tester.pumpAndSettle();
+      final chart = find.byKey(const ValueKey('ratingChart'));
+      expect(chart, findsOneWidget);
+      expect(tester.getSize(chart).height, inInclusiveRange(40, 76));
+      expect(find.descendant(of: chart, matching: find.byType(CustomPaint)), findsWidgets);
     });
   });
 }

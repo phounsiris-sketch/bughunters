@@ -21,7 +21,7 @@ import 'watch_view.dart';
 /// [onFinish] is called when a game is saved (the tournament package passes its handler). [preset] starts the game with a
 /// pair that is already set. [engine] lets a caller (or a test) bring its own engine.
 class LiveScreen extends ConsumerStatefulWidget {
-  const LiveScreen({super.key, this.sid, this.onFinish, this.preset, this.engine, this.keepAwake = true, this.autoOpen = true});
+  const LiveScreen({super.key, this.sid, this.onFinish, this.preset, this.engine, this.keepAwake = true, this.autoOpen = true, this.watchBoard});
   final String? sid;
   final void Function(LiveResult result)? onFinish;
   final LivePreset? preset;
@@ -30,6 +30,9 @@ class LiveScreen extends ConsumerStatefulWidget {
 
   /// false = the caller already put the engine in the state to show (tests, or a caller that started a game itself)
   final bool autoOpen;
+
+  /// A board to open read only at once (the Home live banner; web lsWatch). Includes practice boards.
+  final Map<String, dynamic>? watchBoard;
 
   @override
   ConsumerState<LiveScreen> createState() => _LiveScreenState();
@@ -58,6 +61,10 @@ class _LiveScreenState extends ConsumerState<LiveScreen> with WidgetsBindingObse
   }
 
   Future<void> _open() async {
+    if (widget.watchBoard != null) {
+      engine.openWatch(widget.watchBoard!);
+      return;
+    }
     final r = await engine.open(widget.sid, preset: widget.preset);
     if (!mounted) return;
     if (r.kind == OpenKind.askOther) await _askOther(r.board!);

@@ -168,7 +168,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
             stat(t('gamesWord'), '${sum.games}', null),
           ]),
           const SizedBox(height: Gs.s3),
-          SizedBox(height: 170, child: CustomPaint(size: Size.infinite, painter: _BarsPainter(sum, range, tk.accent, tk.textMuted, t('healthAvgLine')))),
+          Semantics(label: t('healthBarsAria'), image: true, child: SizedBox(height: 170, child: CustomPaint(size: Size.infinite, painter: _BarsPainter(sum, range, tk.accent, tk.textMuted, t('healthAvgLine'))))),
         ]),
       ),
       GsCard(
@@ -520,8 +520,24 @@ class WorkoutScreen extends ConsumerWidget {
               GsCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   PsCardTitle(t('healthChartTitle'), icon: 'chart'),
-                  Text(t('healthChartLegend'), style: GsText.small.copyWith(color: tk.textMuted)),
-                  SizedBox(height: 220, child: CustomPaint(size: Size.infinite, painter: _ZoneChartPainter(w.d, muted, tk.blue, tk.orange))),
+                  Semantics(label: t('healthChartAria'), image: true, child: SizedBox(height: 220, child: CustomPaint(size: Size.infinite, painter: _ZoneChartPainter(w.d, muted, tk.blue, tk.orange)))),
+                  // css .hc-legend: match swatch (accent .35) and close match swatch (amber .5)
+                  Padding(
+                    key: const ValueKey('healthLegend'),
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        Container(width: 12, height: 12, decoration: BoxDecoration(color: tk.accent.withValues(alpha: .35), borderRadius: BorderRadius.circular(3))),
+                        const SizedBox(width: 4),
+                        Text(t('healthLegendGame'), style: GsText.small.copyWith(color: tk.textSecondary)),
+                      ]),
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        Container(width: 12, height: 12, decoration: BoxDecoration(color: const Color(0xFFF59E0B).withValues(alpha: .5), borderRadius: BorderRadius.circular(3))),
+                        const SizedBox(width: 4),
+                        Flexible(child: Text(t('healthLegendClose'), style: GsText.small.copyWith(color: tk.textSecondary))),
+                      ]),
+                    ]),
+                  ),
                   PsHint(w.d.restAssumed ? '${t('healthRestAssumed')} ${t('healthNote')}' : t('healthNote')),
                 ]),
               ),

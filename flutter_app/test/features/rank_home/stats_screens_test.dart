@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/core/core.dart';
+import 'package:godsmash/features/rank_home/_contracts.dart' show shareMyCardProvider;
 import 'package:godsmash/features/rank_home/logic/stat_match.dart';
 import 'package:godsmash/features/rank_home/logic/stats_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -93,6 +94,19 @@ void main() {
     expect(find.byKey(const ValueKey('badge-first')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('badge-first')), matching: find.text(t('badgeEarned'))), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('badge-m50')), matching: find.text('12/50')), findsOneWidget);
+  });
+
+  testWidgets('hero share button calls the share-my-card opener (web openShareCard); hidden when none is wired', (tester) async {
+    await pumpApp(tester, Seed(users: names, matches: doubles()), initial: '/stats');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('shareBtn')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    var opened = 0;
+    await pumpApp(tester, Seed(users: names, matches: doubles()), initial: '/stats', extra: [shareMyCardProvider.overrideWithValue((c, r) async => opened++)]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('shareBtn')));
+    await tester.pump();
+    expect(opened, 1);
   });
 
   testWidgets('help sheet explains the rating with the real constants', (tester) async {
