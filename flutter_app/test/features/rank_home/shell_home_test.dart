@@ -151,6 +151,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('dot-m3')), findsOneWidget);
       expect(find.byKey(const ValueKey('dot-m0')), findsOneWidget);
+      // the rating card is the 3rd page: swipe to it and check the chart (area, dashed start line, dots) is painted
+      await tester.drag(find.byKey(const ValueKey('homeStrip')), const Offset(-420, 0));
+      await tester.pumpAndSettle();
+      final chart = find.byKey(const ValueKey('ratingChart'));
+      expect(chart, findsOneWidget);
+      expect(tester.getSize(chart).height, inInclusiveRange(40, 76));
+      expect(find.descendant(of: chart, matching: find.byType(CustomPaint)), findsWidgets);
     });
   });
 }

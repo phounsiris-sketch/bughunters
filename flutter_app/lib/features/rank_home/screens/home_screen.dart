@@ -610,7 +610,17 @@ class RatingCard extends ConsumerWidget {
       onTap: () => showProgressSheet(context, ref, me),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text.rich(TextSpan(text: e.elo.ratingText(me), style: _hsBig, children: [if (delta != 0) TextSpan(text: '  ${delta > 0 ? '▲ +' : '▼ '}$delta', style: _hsSmall.copyWith(fontWeight: FontWeight.w700))])),
-        if (vals.length > 1) SizedBox(height: 52, child: CustomPaint(size: const Size(double.infinity, 52), painter: _WhiteSpark(vals))) else const SizedBox(height: Gs.s3),
+        if (vals.length > 1)
+          // css .hs-spark: width 100%, height auto (viewBox 232 x 76), max 76, margin-top 6
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: LayoutBuilder(builder: (context, cs) {
+              final hh = (cs.maxWidth * 76 / 232).clamp(0.0, 76.0);
+              return SizedBox(key: const ValueKey('ratingChart'), height: hh, width: cs.maxWidth, child: CustomPaint(painter: _WhiteSpark(vals)));
+            }),
+          )
+        else
+          const SizedBox(height: Gs.s3),
         Wrap(spacing: Gs.s3, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Row(mainAxisSize: MainAxisSize.min, children: [
             const GsIcon('crown', size: 16, color: Colors.white),
@@ -628,20 +638,44 @@ class RatingCard extends ConsumerWidget {
   }
 }
 
-/// css .hs-spark: a white 2.5 px polyline
+/// web `_homeRatingCard` svg (viewBox -6 -6 232 76): area under the line, dashed line at the start rating, a dot per game,
+/// the last one ringed. Strokes keep their pixel width (vector-effect: non-scaling-stroke); dots scale with the box.
 class _WhiteSpark extends CustomPainter {
   _WhiteSpark(this.vals);
   final List<double> vals;
+  static const double w = 220, h = 64;
   @override
   void paint(Canvas canvas, Size size) {
-    final lo = vals.reduce((a, b) => a < b ? a : b), hi = vals.reduce((a, b) => a > b ? a : b);
-    final span = (hi - lo) == 0 ? 1 : hi - lo;
-    Offset pt(int i) => Offset(i * size.width / (vals.length - 1), 4 + (size.height - 8) * (1 - (vals[i] - lo) / span));
-    final path = Path()..moveTo(pt(0).dx, pt(0).dy);
-    for (var i = 1; i < vals.length; i++) {
-      path.lineTo(pt(i).dx, pt(i).dy);
+    final lo = [...vals, ratingStart].reduce((a, b) => a < b ? a : b) - 6, hi = [...vals, ratingStart].reduce((a, b) => a > b ? a : b) + 6;
+    final sc = size.width / (w + 12);
+    Offset pt(double x, double y) => Offset((x + 6) * sc, (y + 6) * sc);
+    double yOf(double v) => h - (v - lo) / (hi - lo) * h;
+    Offset at(int i) => pt(i * w / (vals.length - 1), yOf(vals[i]));
+    final last = vals.length - 1;
+    // dashed start-rating line (stroke 1, rgba .55, dash 3 3)
+    final by = yOf(ratingStart);
+    final base = Paint()..color = Colors.white.withValues(alpha: .55)..style = PaintingStyle.stroke..strokeWidth = 1;
+    var x = 0.0;
+    while (x < w * sc) {
+      canvas.drawLine(Offset(6 * sc + x, (by + 6) * sc), Offset(6 * sc + (x + 3).clamp(0, w * sc), (by + 6) * sc), base);
+      x += 6;
     }
-    canvas.drawPath(path, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 2.5..strokeJoin = StrokeJoin.round..strokeCap = StrokeCap.round);
+    final line = Path()..moveTo(at(0).dx, at(0).dy);
+    for (var i = 1; i < vals.length; i++) {
+      line.lineTo(at(i).dx, at(i).dy);
+    }
+    final area = Path.from(line)
+      ..lineTo(pt(w, h).dx, pt(w, h).dy)
+      ..lineTo(pt(0, h).dx, pt(0, h).dy)
+      ..close();
+    canvas.drawPath(area, Paint()..color = Colors.white.withValues(alpha: .22));
+    canvas.drawPath(line, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 2.5..strokeJoin = StrokeJoin.round..strokeCap = StrokeCap.round);
+    final dot = Paint()..color = Colors.white.withValues(alpha: .85);
+    for (var i = 0; i < last; i++) {
+      canvas.drawCircle(at(i), 2.4 * sc, dot);
+    }
+    canvas.drawCircle(at(last), 6 * sc, Paint()..color = Colors.white.withValues(alpha: .6)..style = PaintingStyle.stroke..strokeWidth = 1.5);
+    canvas.drawCircle(at(last), 3.4 * sc, Paint()..color = Colors.white);
   }
 
   @override
