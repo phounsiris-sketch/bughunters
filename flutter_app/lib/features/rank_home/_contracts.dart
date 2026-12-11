@@ -110,4 +110,8 @@ final gameCardActionsProvider = Provider<GameCardActions>((ref) {
 
 /// The group switcher sheet of the header. Null = this package's own simple sheet; lib/app_wiring.dart provides P1's full
 /// flow (my groups, create, join with a link, find a group).
+/// Opens the "share my card" sheet (web openShareCard) from the Rankings hero. lib/app_wiring.dart provides it; null hides the button.
+final shareMyCardProvider = Provider<Future<void> Function(BuildContext context, WidgetRef ref)?>((ref) => null);
+
+/// The group switcher sheet of the header (see above)
 final groupSwitcherProvider = Provider<void Function(BuildContext context)?>((ref) => null);

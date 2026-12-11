@@ -8,7 +8,7 @@ import 'app_routes.dart';
 import 'core/core.dart';
 import 'features/account/screens/groups_flow.dart' show showGroupSwitcher;
 import 'features/account/slots.dart';
-import 'share_my_card.dart' show ShareMyCardButton;
+import 'share_my_card.dart' show ShareMyCardButton, openMyCardSheet;
 import 'features/bill/_contracts.dart' as bill_slots;
 import 'features/bill/screens/polls_screen.dart' show PollAutoConfirmer;
 import 'features/bill/screens/session_details_sheet.dart' show showSessionDetailsSheet;
@@ -73,6 +73,7 @@ List<Override> integrationOverrides() => [
       }),
       bill_slots.healthLeadersBuilderProvider.overrideWithValue((context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: const [places.HealthDashCard(), places.HealthLatestCard()])),
       rank_slots.pushStateProvider.overrideWith((ref) => ref.watch(places.pushOnProvider) ? 'on' : 'off'),
+      rank_slots.shareMyCardProvider.overrideWithValue(openMyCardSheet),
       rank_slots.groupSwitcherProvider.overrideWithValue((context) => showGroupSwitcher(context)),
       rank_slots.gameCardActionsProvider.overrideWithValue(rank_slots.GameCardActions(
         editPoll: (context, ref, id) {

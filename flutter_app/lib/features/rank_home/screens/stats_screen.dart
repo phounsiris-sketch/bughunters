@@ -399,6 +399,10 @@ class MyHeroCard extends ConsumerWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [GsIcon('medal', size: 18, color: k.text), const SizedBox(width: 4), Text('$got', style: TextStyle(color: k.cRemind, fontSize: 16, fontWeight: FontWeight.w800))]),
             ),
           ),
+          if (ref.watch(shareMyCardProvider) case final share?) ...[
+            const SizedBox(width: Gs.s2),
+            round('shareBtn', context.t('shareMyCard'), 'shareOut', () => share(context, ref)),
+          ],
           const SizedBox(width: Gs.s2),
           round('helpBtn', context.t('howRankingWorks'), '', () => showRankingHelp(context, ref), child: Text('?', style: TextStyle(color: k.textSecondary, fontSize: 16, fontWeight: FontWeight.w800))),
         ]),

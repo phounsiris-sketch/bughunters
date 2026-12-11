@@ -65,6 +65,15 @@ Future<PlayerCard> buildPlayerCard(WidgetRef ref, String uid) async {
   );
 }
 
+/// Build my card and open the share sheet (web openShareCard)
+Future<void> openMyCardSheet(BuildContext context, WidgetRef ref) async {
+  final uid = ref.read(currentUidProvider);
+  if (uid == null) return;
+  final card = await buildPlayerCard(ref, uid);
+  if (!context.mounted) return;
+  await showMyCardSheet(context, ref, card);
+}
+
 /// The share icon beside my name on My profile
 class ShareMyCardButton extends ConsumerWidget {
   const ShareMyCardButton({super.key});
