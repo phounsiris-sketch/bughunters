@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/features/tournament/my_card_health.dart';
 import 'package:godsmash/features/tournament/my_card_player.dart';
 import 'package:godsmash/features/tournament/my_cards_base.dart';
+import 'package:godsmash/features/tournament/share_card.dart' show shareThemeIds;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +34,13 @@ void main() {
     const none = OverviewCard(title: '2026', kind: 'year', totalMin: 0, sessions: 0, games: 0, avgBucket: 0, buckets: []);
     for (final c in [week, none]) {
       expect((await renderMyCard(c, 'pirate', false)).length, greaterThan(1000));
+    }
+  });
+
+  test('every theme scene renders on the my-card frame', () async {
+    const card = OverviewCard(title: 'x', kind: 'year', totalMin: 0, sessions: 0, games: 0, avgBucket: 0, buckets: []);
+    for (final id in shareThemeIds.where((e) => e != 'auto')) {
+      expect((await renderMyCard(card, id, true)).length, greaterThan(1000), reason: id);
     }
   });
 }

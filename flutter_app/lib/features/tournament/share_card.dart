@@ -1,6 +1,6 @@
 /// The tournament winner card (js drawTournamentCard, v257 podium) and the share sheet around it.
 /// Drawn with a Canvas from simple shapes (no assets), 1080 x 1920 (story) or 1080 x 1350 (square), then shared or saved as PNG.
-/// The palettes are the web SC_THEMES. PARITY GAP: the themed backdrop art (halloween moon, lanterns, ...) is not ported;
+/// The palettes are the web SC_THEMES. Themed backdrop art lives in share_scene.dart;
 /// every theme gets its gradient, court lines and shuttles.
 library;
 
@@ -19,6 +19,7 @@ import '_contracts.dart';
 import 'controller.dart';
 import 'engine.dart' show J;
 import 'hof.dart';
+import 'share_scene.dart';
 import 'widgets.dart' show hofColor, hofMetal;
 
 class SharePalette {
@@ -106,8 +107,7 @@ class TournamentCardPainter extends CustomPainter {
   RRect _rr(double x, double y, double ww, double hh, double r) => RRect.fromRectAndRadius(Rect.fromLTWH(x, y, ww, hh), Radius.circular(r));
 
   void _backdrop(Canvas c, SharePalette p) {
-    final rect = Rect.fromLTWH(0, 0, w, h);
-    c.drawRect(rect, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(0, h), p.bg, const [0, .55, 1]));
+    paintShareScene(c, w, h, paletteId, p);
     // court seen from above (js _scCourt), faint
     final line = Paint()..color = const Color(0x1FFFFFFF)..style = PaintingStyle.stroke..strokeWidth = 7..strokeJoin = StrokeJoin.round;
     const x0 = 70.0, x1 = w - 70;

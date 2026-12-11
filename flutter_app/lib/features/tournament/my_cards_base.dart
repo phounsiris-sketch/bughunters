@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'share_card.dart' show SharePalette, sharePalettes, shareThemeIds;
+import 'share_scene.dart';
 
 const double cardW = 1080;
 
@@ -30,8 +31,9 @@ abstract class MyCard {
 
 /// Drawing helpers shared by all cards (palette p, format square)
 class CardKit {
-  CardKit(this.p, this.square);
+  CardKit(this.p, this.square, [this.id = 'default']);
   final SharePalette p;
+  final String id;
   final bool square;
   double get h => square ? 1350 : 1920;
   double get top => square ? 66 : 140;
@@ -66,7 +68,7 @@ class CardKit {
   }
 
   void backdrop(Canvas c) {
-    c.drawRect(Rect.fromLTWH(0, 0, cardW, h), Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(0, h), p.bg, const [0, .55, 1]));
+    paintShareScene(c, cardW, h, id, p);
     final line = Paint()..color = const Color(0x1FFFFFFF)..style = PaintingStyle.stroke..strokeWidth = 7..strokeJoin = StrokeJoin.round;
     const x0 = 70.0, x1 = cardW - 70, y0 = 250.0;
     final y1 = h - 130, ww = x1 - x0, hh = y1 - y0, mid = y0 + hh / 2, side = ww * .075, sv = hh * .215, lg = hh * .058;
@@ -125,7 +127,7 @@ class CardKit {
 
 /// The card as PNG bytes
 Future<Uint8List> renderMyCard(MyCard card, String paletteId, bool square) async {
-  final k = CardKit(sharePalettes[paletteId] ?? sharePalettes['default']!, square);
+  final k = CardKit(sharePalettes[paletteId] ?? sharePalettes['default']!, square, paletteId);
   final rec = ui.PictureRecorder();
   final c = Canvas(rec);
   card.draw(c, k);
@@ -141,7 +143,7 @@ class _CardPainter extends CustomPainter {
   final bool square;
   @override
   void paint(Canvas canvas, Size size) {
-    final k = CardKit(sharePalettes[id] ?? sharePalettes['default']!, square);
+    final k = CardKit(sharePalettes[id] ?? sharePalettes['default']!, square, id);
     canvas.save();
     canvas.scale(size.width / cardW, size.height / k.h);
     card.draw(canvas, k);
