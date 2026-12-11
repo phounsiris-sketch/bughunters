@@ -328,8 +328,20 @@ class _CourtFormState extends ConsumerState<_CourtForm> {
         PsFormTitle(copying ? t('addToGroup') : t(c != null ? 'editCourt' : 'addCourt'), hint: groupMode ? t('courtGroupOnlyNote', {'group': g?.name ?? ''}) : null),
         GsInput(label: '${t('courtName')} *', controller: name),
         if (withPrice) GsInput(label: '${t('pricePerHour')} ($sym) *', controller: price, keyboardType: TextInputType.number),
-        GsInput(label: t('numCourts'), controller: count, keyboardType: TextInputType.number),
-        GsSegmented<String>(options: const {'number': '1, 2, 3', 'letter': 'A, B, C'}, value: labels, onChanged: (v) => setState(() => labels = v)),
+        // css `.form-row`: how many courts, and are they numbered 1, 2, 3 or A, B, C
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: GsInput(label: t('numCourts'), controller: count, keyboardType: TextInputType.number)),
+          const SizedBox(width: Gs.s3),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: Gs.groupGap),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(t('courtLabelsLabel'), style: GsText.formLabel.copyWith(color: tk.textSecondary))),
+                GsSegmented<String>(options: const {'number': '1, 2, 3', 'letter': 'A, B, C'}, value: labels, onChanged: (v) => setState(() => labels = v)),
+              ]),
+            ),
+          ),
+        ]),
         const SizedBox(height: Gs.groupGap),
         PsMore(
           title: '${t('mapAndDetails')} (${t('optional')})',

@@ -222,6 +222,16 @@ void main() {
     });
   });
 
+  group('Court form', () {
+    testWidgets('the court form shows the "Courts are named" label with its 1,2,3 / A,B,C choice', (tester) async {
+      await pump(tester, Builder(builder: (c) => GsButton(label: 'open', onPressed: () => showCourtForm(c, directoryOnly: true))));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.text(t('courtLabelsLabel')), findsOneWidget);
+      expect(find.text('A, B, C'), findsOneWidget);
+    });
+  });
+
   group('Health', () {
     testWidgets('overview with no workouts still shows the page, zones from my details', (tester) async {
       await pump(tester, const HealthScreen(), overrides: [
