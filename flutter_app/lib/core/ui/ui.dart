@@ -7,6 +7,7 @@ export 'gs_badge.dart';
 export 'gs_button.dart';
 export 'gs_card.dart';
 export 'gs_chip.dart';
+export 'gs_datepicker.dart';
 export 'gs_empty.dart';
 export 'gs_header.dart';
 export 'gs_icon.dart';
