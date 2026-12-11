@@ -46,6 +46,9 @@ List<Override> integrationOverrides() => [
       // P2 session detail slots
       bill_slots.sessionGamesTabBuilderProvider.overrideWithValue((context, sid) => SessionGamesTab(sid)),
       bill_slots.tournamentPanelBuilderProvider.overrideWithValue((context, sid) => TournamentPanel(sessionId: sid)),
+      bill_slots.courtPinOpenerProvider.overrideWithValue((context, court) async {
+        await places.showCourtForm(context, court: court);
+      }),
       bill_slots.courtPickerBuilderProvider.overrideWithValue(
         (context, courts, selectedId, onPick) => places.CourtPicker(value: selectedId, onChanged: (c) => onPick(c.id)),
       ),

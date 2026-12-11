@@ -33,6 +33,16 @@ class _SessionGamesTabState extends ConsumerState<SessionGamesTab> {
   final _scroll = GlobalKey();
 
   @override
+  void initState() {
+    super.initState();
+    // the bottom bar "Add score" of the session screen opens the form on arrival
+    if (ref.read(addScoreRequestProvider) == widget.sessionId) {
+      _open = true;
+      Future.microtask(() => ref.read(addScoreRequestProvider.notifier).request(null));
+    }
+  }
+
+  @override
   void dispose() {
     _a.dispose();
     _b.dispose();
