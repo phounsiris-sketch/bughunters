@@ -22,6 +22,19 @@ void main() {
     expect(find.byKey(const ValueKey('gsPickerPop')), findsNothing);
   });
 
+  testWidgets('date: days outside min/max cannot be picked', (tester) async {
+    final out = <String?>[];
+    await _open(tester, (c) => showGsDatePicker(c, '2026-12-10', min: '2026-12-05', max: '2026-12-20'), out);
+    await tester.tap(find.byKey(const ValueKey('dpDay_2026-12-02')));
+    await tester.tap(find.byKey(const ValueKey('dpDay_2026-12-28')));
+    await tester.pumpAndSettle();
+    expect(out, isEmpty);
+    expect(find.byKey(const ValueKey('gsPickerPop')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('dpDay_2026-12-20')));
+    await tester.pumpAndSettle();
+    expect(out, ['2026-12-20']);
+  });
+
   testWidgets('date: month navigation wraps the year', (tester) async {
     final out = <String?>[];
     await _open(tester, (c) => showGsDatePicker(c, '2026-12-10'), out);

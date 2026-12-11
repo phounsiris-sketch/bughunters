@@ -21,8 +21,9 @@ String _iso(int y, int m, int d) => '$y-${(m + 1).toString().padLeft(2, '0')}-${
 String _two(int v) => v.toString().padLeft(2, '0');
 
 /// Pick a date (yyyy-mm-dd). Null when closed without a pick. The popover sits at [context]'s widget.
-Future<String?> showGsDatePicker(BuildContext context, String value) =>
-    _showPop<String>(context, (close, set) => _MonthView(value: value, onPick: (v) {
+/// [min] / [max] (yyyy-mm-dd, inclusive) grey out days outside the range; null = no limit.
+Future<String?> showGsDatePicker(BuildContext context, String value, {String? min, String? max}) =>
+    _showPop<String>(context, (close, set) => _MonthView(value: value, min: min, max: max, onPick: (v) {
           set(v);
           close();
         }));
@@ -90,8 +91,9 @@ class _PopLayout extends SingleChildLayoutDelegate {
 }
 
 class _MonthView extends StatefulWidget {
-  const _MonthView({required this.value, required this.onPick});
+  const _MonthView({required this.value, required this.onPick, this.min, this.max});
   final String value;
+  final String? min, max;
   final ValueChanged<String> onPick;
   @override
   State<_MonthView> createState() => _MonthViewState();
@@ -164,21 +166,24 @@ class _MonthViewState extends State<_MonthView> {
           alignment: Alignment.centerRight,
           child: GsPressable(
             key: const ValueKey('dpToday'),
-            onTap: () => widget.onPick(today),
-            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), child: Text(t('today'), style: TextStyle(color: k.accent, fontSize: 13, fontWeight: FontWeight.w700))),
+            onTap: _ok(today) ? () => widget.onPick(today) : null,
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), child: Text(t('today'), style: TextStyle(color: _ok(today) ? k.accent : k.textMuted, fontSize: 13, fontWeight: FontWeight.w700))),
           ),
         ),
       ),
     ]);
   }
 
+  bool _ok(String iso) => (widget.min == null || iso.compareTo(widget.min!) >= 0) && (widget.max == null || iso.compareTo(widget.max!) <= 0);
+
   Widget _day(AppTokens k, int d, String today) {
     final iso = _iso(year, month, d);
+    final ok = _ok(iso);
     final sel = iso == widget.value, isToday = iso == today;
     return GsPressable(
       key: ValueKey('dpDay_$iso'),
       scale: 1,
-      onTap: () => widget.onPick(iso),
+      onTap: ok ? () => widget.onPick(iso) : null,
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
@@ -186,7 +191,7 @@ class _MonthViewState extends State<_MonthView> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: sel ? k.primary : (isToday ? k.accent : const Color(0x00000000)), width: Gs.bw),
         ),
-        child: Text('$d', style: TextStyle(color: sel ? const Color(0xFFFFFFFF) : k.text, fontSize: 13, fontWeight: FontWeight.w500)),
+        child: Text('$d', style: TextStyle(color: sel ? const Color(0xFFFFFFFF) : (ok ? k.text : k.textMuted.withValues(alpha: 0.4)), fontSize: 13, fontWeight: FontWeight.w500)),
       ),
     );
   }

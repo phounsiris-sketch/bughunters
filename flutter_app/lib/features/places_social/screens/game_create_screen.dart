@@ -145,7 +145,9 @@ class _GameCreateScreenState extends ConsumerState<GameCreateScreen> {
                 icon: 'calendar',
                 kind: GsButtonKind.secondary,
                 onPressed: () async {
-                  final d = await showGsDatePicker(context, date);
+                  final now = DateTime.now(), lim = now.add(const Duration(days: 365));
+                  String iso(DateTime x) => '${x.year}-${x.month.toString().padLeft(2, '0')}-${x.day.toString().padLeft(2, '0')}'; // old limits: today .. +365 days
+                  final d = await showGsDatePicker(context, date, min: iso(now), max: iso(lim));
                   if (d != null) setState(() => date = d);
                 },
               ),

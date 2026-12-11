@@ -34,8 +34,9 @@ class DateField extends StatelessWidget {
           leading: IconPlate('calendar', size: 28, color: k.shareGreen),
           child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value.isEmpty ? '' : _longDate(value), maxLines: 1, style: GsText.input.copyWith(fontSize: Gs.tMd - 2, color: k.text))),
           onTap: () async {
-        final d = await showGsDatePicker(context, value);
-        if (d != null) onChanged(d);
+            final now = DateTime.now();
+            final d = await showGsDatePicker(context, value, min: '${now.year - 2}-01-01', max: '${now.year + 3}-01-01'); // old limits: year-2 .. year+3 Jan 1
+            if (d != null) onChanged(d);
           },
         ),
       ),

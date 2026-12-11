@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/core/core.dart';
-import 'package:godsmash/features/bill/_contracts.dart';
 import 'package:godsmash/features/bill/screens/session_detail_screen.dart';
 import 'package:godsmash/features/bill/screens/sessions_screen.dart';
 import 'package:material_ui/material_ui.dart';
