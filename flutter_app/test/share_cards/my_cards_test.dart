@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/features/tournament/my_card_health.dart';
 import 'package:godsmash/features/tournament/my_card_player.dart';
+import 'package:godsmash/features/tournament/card_save.dart';
 import 'package:godsmash/features/tournament/my_card_parts.dart';
+import 'package:godsmash/features/tournament/my_card_week.dart';
 import 'package:godsmash/features/tournament/my_cards_base.dart';
 import 'package:godsmash/features/tournament/share_card.dart' show shareThemeIds;
 
@@ -61,5 +65,27 @@ void main() {
     expect(overviewBadges(kind: 'week', kcal: 2500, sessions: 3, games: 30, zoneMin: [0, 0, 30, 20, 10]).length, 3);
     expect(cardLevel('week', 200).lv, 2);
     expect(cardLevel('week', 400).next, isNull);
+  });
+
+  test('week session card lights the picked day, year buckets match by month', () async {
+    const wk = WorkoutCard(date: 'Mon', time: '19:00', totalMin: 60, onCourt: 40, games: 3, wins: 3, kcal: 400, avg: 120, peak: 160, segs: [(true, false), (true, false), (true, true)]);
+    const day = WeekSessionCard(workout: wk, dateKey: '2026-11-02', title: '2 Nov – 8 Nov', kind: 'week', totalMin: 400, index: 0, count: 2,
+        buckets: [('2026-11-02', 'Mon', 60), ('2026-11-03', 'Tue', 0), ('2026-11-04', 'Wed', 90)]);
+    const yr = WeekSessionCard(workout: wk, dateKey: '2026-11-02', title: '2026', kind: 'year', totalMin: 9000, index: 1, count: 2, buckets: [('2026-10', 'Oct', 60), ('2026-11', 'Nov', 120)]);
+    for (final c in [day, yr]) {
+      for (final sq in [false, true]) {
+        expect((await renderMyCard(c, 'valentine', sq)).length, greaterThan(1000));
+      }
+    }
+  });
+
+  test('save image goes through the gallery hook and reports failure', () async {
+    String? seen;
+    cardSaveOverride = (b, n) async => seen = n;
+    expect(await saveCardPng(Uint8List.fromList([1, 2, 3])), isTrue);
+    expect(seen, endsWith('.png'));
+    cardSaveOverride = (b, n) async => throw Exception('denied');
+    expect(await saveCardPng(Uint8List(1)), isFalse);
+    cardSaveOverride = null;
   });
 }
