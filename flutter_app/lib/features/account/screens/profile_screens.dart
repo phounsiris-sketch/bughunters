@@ -451,11 +451,8 @@ class _AboutCardState extends ConsumerState<AboutCard> {
   }
 
   Future<void> _pickTime(bool from) async {
-    final cur = (from ? f.timeFrom : f.timeTo).split(':');
-    final init = cur.length == 2 ? TimeOfDay(hour: int.tryParse(cur[0]) ?? 18, minute: int.tryParse(cur[1]) ?? 0) : const TimeOfDay(hour: 18, minute: 0);
-    final r = await showTimePicker(context: context, initialTime: init);
-    if (r == null) return;
-    final s = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}';
+    final s = await showGsTimePicker(context, from ? f.timeFrom : f.timeTo);
+    if (s == null) return;
     setState(() => from ? f.timeFrom = s : f.timeTo = s);
   }
 

@@ -186,9 +186,8 @@ class _BuddySetupState extends ConsumerState<_BuddySetup> {
 
   Future<void> _time(bool isFrom) async {
     final cur = isFrom ? from : to;
-    final r = await showTimePicker(context: context, initialTime: cur.isEmpty ? const TimeOfDay(hour: 18, minute: 0) : TimeOfDay(hour: int.parse(cur.substring(0, 2)), minute: int.parse(cur.substring(3, 5))));
-    if (r != null) {
-      final s = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}';
+    final s = await showGsTimePicker(context, cur);
+    if (s != null) {
       setState(() => isFrom ? from = s : to = s);
     }
   }
@@ -340,8 +339,8 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
                   kind: GsButtonKind.secondary,
                   label: fmtDate(date),
                   onPressed: () async {
-                    final d = await showDatePicker(context: context, initialDate: DateTime.parse(date), firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
-                    if (d != null) setState(() => date = todayIso(d));
+                    final d = await showGsDatePicker(context, date);
+                    if (d != null) setState(() => date = d);
                   },
                 ),
               ),
@@ -351,8 +350,8 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
                   kind: GsButtonKind.secondary,
                   label: time,
                   onPressed: () async {
-                    final r = await showTimePicker(context: context, initialTime: TimeOfDay(hour: int.parse(time.substring(0, 2)), minute: int.parse(time.substring(3, 5))));
-                    if (r != null) setState(() => time = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}');
+                    final r = await showGsTimePicker(context, time);
+                    if (r != null) setState(() => time = r);
                   },
                 ),
               ),

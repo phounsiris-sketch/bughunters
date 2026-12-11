@@ -236,10 +236,8 @@ class _CourtFormState extends ConsumerState<_CourtForm> {
 
   Future<void> _time(bool isOpen) async {
     final cur = isOpen ? open : close;
-    final p = cur.isEmpty ? const TimeOfDay(hour: 18, minute: 0) : TimeOfDay(hour: hm(cur) ~/ 60, minute: hm(cur) % 60);
-    final r = await showTimePicker(context: context, initialTime: p);
-    if (r != null) {
-      final s = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}';
+    final s = await showGsTimePicker(context, cur);
+    if (s != null) {
       setState(() => isOpen ? open = s : close = s);
     }
   }
@@ -396,12 +394,8 @@ class _BandRow extends StatefulWidget {
 class _BandRowState extends State<_BandRow> {
   Future<void> _pick(bool from) async {
     final cur = from ? widget.band.from : widget.band.to;
-    final r = await showTimePicker(
-      context: context,
-      initialTime: cur.isEmpty ? const TimeOfDay(hour: 13, minute: 0) : TimeOfDay(hour: hm(cur) ~/ 60, minute: hm(cur) % 60),
-    );
-    if (r == null) return;
-    final s = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}';
+    final s = await showGsTimePicker(context, cur.isEmpty ? '13:00' : cur);
+    if (s == null) return;
     setState(() => from ? widget.band.from = s : widget.band.to = s);
   }
 

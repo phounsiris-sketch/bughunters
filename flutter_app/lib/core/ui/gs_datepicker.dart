@@ -3,12 +3,11 @@
 // Look: css `.dp-pop`, `.dp-head`, `.dp-day`, `.dp-cell`.
 import 'dart:math' as math;
 
-import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../i18n/i18n.dart';
 import '../theme/app_tokens.dart';
-import '../theme/gs_tokens.dart';
+import '../theme/type_scale.dart';
 import 'gs_button.dart';
 import 'gs_icon.dart';
 import 'gs_pressable.dart';

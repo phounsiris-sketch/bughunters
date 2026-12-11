@@ -145,8 +145,8 @@ class _GameCreateScreenState extends ConsumerState<GameCreateScreen> {
                 icon: 'calendar',
                 kind: GsButtonKind.secondary,
                 onPressed: () async {
-                  final d = await showDatePicker(context: context, initialDate: DateTime.parse(date), firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
-                  if (d != null) setState(() => date = todayIso(d));
+                  final d = await showGsDatePicker(context, date);
+                  if (d != null) setState(() => date = d);
                 },
               ),
             ),
@@ -157,8 +157,8 @@ class _GameCreateScreenState extends ConsumerState<GameCreateScreen> {
                 icon: 'clock',
                 kind: GsButtonKind.secondary,
                 onPressed: () async {
-                  final r = await showTimePicker(context: context, initialTime: TimeOfDay(hour: int.parse(time.substring(0, 2)), minute: int.parse(time.substring(3, 5))));
-                  if (r != null) setState(() => time = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}');
+                  final r = await showGsTimePicker(context, time);
+                  if (r != null) setState(() => time = r);
                 },
               ),
             ),
