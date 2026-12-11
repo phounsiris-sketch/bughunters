@@ -112,11 +112,8 @@ class _GroupFormCardState extends State<GroupFormCard> {
 
   Future<void> _pickTime(bool from) async {
     final cur = from ? f.usualTime : f.usualTimeTo;
-    final parts = cur.split(':');
-    final init = parts.length == 2 ? TimeOfDay(hour: int.tryParse(parts[0]) ?? 18, minute: int.tryParse(parts[1]) ?? 0) : const TimeOfDay(hour: 18, minute: 0);
-    final r = await showTimePicker(context: context, initialTime: init);
-    if (r == null) return;
-    final s = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}';
+    final s = await showGsTimePicker(context, cur);
+    if (s == null) return;
     setState(() => from ? f.usualTime = s : f.usualTimeTo = s);
   }
 

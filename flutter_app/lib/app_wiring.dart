@@ -46,6 +46,9 @@ List<Override> integrationOverrides() => [
       // P2 session detail slots
       bill_slots.sessionGamesTabBuilderProvider.overrideWithValue((context, sid) => SessionGamesTab(sid)),
       bill_slots.tournamentPanelBuilderProvider.overrideWithValue((context, sid) => TournamentPanel(sessionId: sid)),
+      bill_slots.courtPinOpenerProvider.overrideWithValue((context, court) async {
+        await places.showCourtForm(context, court: court);
+      }),
       bill_slots.courtPickerBuilderProvider.overrideWithValue(
         (context, courts, selectedId, onPick) => places.CourtPicker(value: selectedId, onChanged: (c) => onPick(c.id)),
       ),
@@ -60,6 +63,10 @@ List<Override> integrationOverrides() => [
 
       // live score: Change player sheet of a tournament game
       live_tour.liveTourPortProvider.overrideWith((ref) => _TourLiveChangePort(ref)),
+      live_tour.liveTourRunningProvider.overrideWithValue((session) {
+        final t = tour_engine.tourOf(session);
+        return t != null && !tour_engine.tourComplete(t);
+      }),
 
       // P5 slots
       rank_slots.tourMergeProvider.overrideWithValue(mergeTournamentGames),

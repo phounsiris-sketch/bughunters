@@ -31,6 +31,7 @@ export 'router/redirect.dart';
 export 'router/route_registry.dart';
 export 'router/routes.dart';
 export 'router/shell.dart';
+export 'state/add_score_request.dart';
 export 'state/group_context.dart';
 export 'state/prefs.dart';
 export 'state/providers.dart';

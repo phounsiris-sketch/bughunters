@@ -7,7 +7,7 @@ import '../logic/live_rules.dart';
 import 'live_support.dart';
 
 /// "+ Add player" (v277): someone who may edit the session adds a session player or a group member (who joins the session first).
-/// Guests (manual players) are created in Settings > Players (P1); the web's inline guest field needs the manual-player write of P1.
+/// The inline guest field (js lsAddGuest) creates a manual player of the group; a running tournament blocks adding (lsAddTourBlock).
 /// Look: css `.ls-addsheet` inside the core sheet.
 Future<void> showAddPlayerSheet(BuildContext context, LiveEngine engine) => showGsSheet<void>(context, builder: (_) => _AddSheet(engine: engine));
 
@@ -20,6 +20,40 @@ class _AddSheet extends StatefulWidget {
 
 class _AddSheetState extends State<_AddSheet> {
   String q = '';
+  final guest = TextEditingController();
+  bool busy = false;
+
+  @override
+  void dispose() {
+    guest.dispose();
+    super.dispose();
+  }
+
+  void _toast(String key) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t(key))));
+
+  Future<void> _addGuest() async {
+    final e = widget.engine;
+    if (busy) return;
+    if (e.addBlockedByTour) {
+      _toast('lsAddTourBlock');
+      return;
+    }
+    setState(() => busy = true);
+    final nav = Navigator.of(context);
+    final r = await e.addGuestPlayer(guest.text);
+    if (!mounted) return;
+    setState(() => busy = false);
+    switch (r) {
+      case AddGuestResult.ok:
+        nav.pop();
+      case AddGuestResult.empty:
+        _toast('name');
+      case AddGuestResult.exists:
+        _toast('playerExists');
+      case AddGuestResult.failed:
+        _toast('errGeneric');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +73,10 @@ class _AddSheetState extends State<_AddSheet> {
                 child: GsPressable(
                   key: ValueKey('add$u'),
                   onTap: () async {
+                    if (!(s?.players.contains(u) ?? false) && e.addBlockedByTour) {
+                      _toast('lsAddTourBlock');
+                      return;
+                    }
                     final nav = Navigator.of(context);
                     final ok = await e.addPickedPlayer(u);
                     if (ok) nav.pop();
@@ -67,6 +105,17 @@ class _AddSheetState extends State<_AddSheet> {
           section(t('lsAddInSession'), lists.inSession),
           section(t('lsAddGroup'), lists.group),
           if (lists.inSession.isEmpty && lists.group.isEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(t('lsAddNone'), style: TextStyle(color: tk.textMuted, fontSize: 13))),
+          if (e.canAddGuest) ...[
+            const SizedBox(height: 12),
+            // css `.ls-add-guest`: heading, then the name field and the Add button on one row
+            Text(t('lsAddGuest').toUpperCase(), style: TextStyle(color: tk.textMuted, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .5)),
+            const SizedBox(height: 6),
+            Row(children: [
+              Expanded(child: GsInput(key: const ValueKey('guestName'), controller: guest, hint: t('name'), group: false, maxLength: 40)),
+              const SizedBox(width: 8),
+              GsButton(key: const ValueKey('guestAdd'), label: t('lsAddDo'), expand: false, onPressed: busy ? null : _addGuest),
+            ]),
+          ],
           const SizedBox(height: 12),
           GsButton(label: t('close'), kind: GsButtonKind.secondary, onPressed: () => Navigator.pop(context)),
         ])),

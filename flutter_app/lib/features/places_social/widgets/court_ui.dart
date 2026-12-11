@@ -236,10 +236,8 @@ class _CourtFormState extends ConsumerState<_CourtForm> {
 
   Future<void> _time(bool isOpen) async {
     final cur = isOpen ? open : close;
-    final p = cur.isEmpty ? const TimeOfDay(hour: 18, minute: 0) : TimeOfDay(hour: hm(cur) ~/ 60, minute: hm(cur) % 60);
-    final r = await showTimePicker(context: context, initialTime: p);
-    if (r != null) {
-      final s = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}';
+    final s = await showGsTimePicker(context, cur);
+    if (s != null) {
       setState(() => isOpen ? open = s : close = s);
     }
   }
@@ -328,8 +326,20 @@ class _CourtFormState extends ConsumerState<_CourtForm> {
         PsFormTitle(copying ? t('addToGroup') : t(c != null ? 'editCourt' : 'addCourt'), hint: groupMode ? t('courtGroupOnlyNote', {'group': g?.name ?? ''}) : null),
         GsInput(label: '${t('courtName')} *', controller: name),
         if (withPrice) GsInput(label: '${t('pricePerHour')} ($sym) *', controller: price, keyboardType: TextInputType.number),
-        GsInput(label: t('numCourts'), controller: count, keyboardType: TextInputType.number),
-        GsSegmented<String>(options: const {'number': '1, 2, 3', 'letter': 'A, B, C'}, value: labels, onChanged: (v) => setState(() => labels = v)),
+        // css `.form-row`: how many courts, and are they numbered 1, 2, 3 or A, B, C
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: GsInput(label: t('numCourts'), controller: count, keyboardType: TextInputType.number)),
+          const SizedBox(width: Gs.s3),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: Gs.groupGap),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(t('courtLabelsLabel'), style: GsText.formLabel.copyWith(color: tk.textSecondary))),
+                GsSegmented<String>(options: const {'number': '1, 2, 3', 'letter': 'A, B, C'}, value: labels, onChanged: (v) => setState(() => labels = v)),
+              ]),
+            ),
+          ),
+        ]),
         const SizedBox(height: Gs.groupGap),
         PsMore(
           title: '${t('mapAndDetails')} (${t('optional')})',
@@ -384,12 +394,8 @@ class _BandRow extends StatefulWidget {
 class _BandRowState extends State<_BandRow> {
   Future<void> _pick(bool from) async {
     final cur = from ? widget.band.from : widget.band.to;
-    final r = await showTimePicker(
-      context: context,
-      initialTime: cur.isEmpty ? const TimeOfDay(hour: 13, minute: 0) : TimeOfDay(hour: hm(cur) ~/ 60, minute: hm(cur) % 60),
-    );
-    if (r == null) return;
-    final s = '${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}';
+    final s = await showGsTimePicker(context, cur.isEmpty ? '13:00' : cur);
+    if (s == null) return;
     setState(() => from ? widget.band.from = s : widget.band.to = s);
   }
 

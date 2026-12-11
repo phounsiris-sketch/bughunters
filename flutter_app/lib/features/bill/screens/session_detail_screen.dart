@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:godsmash/core/core.dart';
 import 'package:godsmash/core/ui/ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../_contracts.dart';
 import '../logic/format.dart';
+import '../logic/maps.dart';
 import '../logic/perms.dart';
 import '../logic/session_logic.dart';
 import '../state/bill_providers.dart';
@@ -108,6 +110,34 @@ class _State extends ConsumerState<SessionDetailScreen> {
         ] else
           _billTab(context, s, actor),
       ]),
+      if (tab != 'games' && edit == null && step <= 1 && _canAddGames(s, me, actor))
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(Gs.s4, 10, Gs.s4, Gs.s4),
+            decoration: BoxDecoration(color: k.surface, border: Border(top: BorderSide(color: k.border, width: Gs.bw))),
+            child: SafeArea(
+              top: false,
+              child: Row(key: const ValueKey('actionBar'), children: [
+                Expanded(child: GsButton(key: const ValueKey('barLive'), icon: 'scoreboard', kind: GsButtonKind.secondary, label: t('lsTitle'), onPressed: () => context.push(Routes.livePath(s.id)))),
+                const SizedBox(width: Gs.s3),
+                Expanded(
+                  child: GsButton(
+                    key: const ValueKey('barAddScore'),
+                    icon: 'add',
+                    label: t('addGameScore'),
+                    onPressed: () {
+                      ref.read(addScoreRequestProvider.notifier).request(s.id);
+                      setState(() => tab = 'games');
+                    },
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
       if (tab != 'games' && edit == null && step == 2 && owe > 0)
         Positioned(
           left: 0,
@@ -121,6 +151,9 @@ class _State extends ConsumerState<SessionDetailScreen> {
         ),
     ]);
   }
+
+  /// js _canAddGames: a player of the session, or an admin
+  bool _canAddGames(SessionDoc s, String? me, Actor actor) => (me != null && s.players.contains(me)) || actor.can('editConfig');
 
   void _startEdit(SessionDoc s) {
     final look = ref.read(courtLookupProvider);
@@ -204,6 +237,8 @@ class _Header extends ConsumerWidget {
     final s = session;
     final users = ref.watch(usersByIdProvider);
     final made = s.createdAtMs;
+    final court = ref.watch(courtLookupProvider).find(s.courtId);
+    final pinOpener = ref.watch(courtPinOpenerProvider);
     final nos = s.courtNos.map((n) => '$n').toList();
     final where = '${s.time}${s.duration > 0 ? ' · ${fmtHours(s.duration)}' : ''} · ${s.courtName}${s.courtLocation.isNotEmpty ? ' (${s.courtLocation})' : ''}';
     return Padding(
@@ -213,17 +248,28 @@ class _Header extends ConsumerWidget {
         const SizedBox(height: 6),
         Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: Gs.s2, runSpacing: 4, children: [
           Text(where, textAlign: TextAlign.center, style: TextStyle(color: k.textSecondary, fontSize: Gs.tMd - 1)),
-          if (s.courtName.isNotEmpty)
-            GsPressable(
-              onTap: () => launchUrl(Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': '${s.courtName} ${s.courtLocation}'.trim()}), mode: LaunchMode.externalApplication),
-              semanticLabel: t('court'),
-              child: Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: k.card, border: Border.all(color: k.border, width: Gs.bw)),
-                child: GsIcon('pin', size: 18, color: k.accent),
-              ),
+          if (court != null && hasCourtPin(court.lat, court.lng)) ...[
+            _LocIc(
+              key: const ValueKey('locRoute'),
+              icon: 'route',
+              label: t('openLocation'),
+              onTap: () => launchUrl(Uri.parse(courtDirUrl(court.lat!, court.lng!)), mode: LaunchMode.externalApplication),
+            ),
+            _LocIc(
+              key: const ValueKey('locShare'),
+              icon: 'share',
+              label: t('shareLocation'),
+              onTap: () => SharePlus.instance.share(ShareParams(
+                title: court.name,
+                text: '${court.name} \u2014 ${courtMapUrl(court.lat!, court.lng!)}',
+              )),
+            ),
+          ] else if (court != null && pinOpener != null && ref.watch(actorProvider).can('editConfig'))
+            _LocIc(
+              key: const ValueKey('locPin'),
+              icon: 'pin',
+              label: t('pinCourtLocation'),
+              onTap: () => pinOpener(context, court),
             ),
         ]),
         if (s.createdBy.isNotEmpty || made != null)
@@ -287,6 +333,33 @@ class _DinnerPollCard extends ConsumerWidget {
         ]),
         if (going.isNotEmpty) Text(t('dinnerSplitHint'), style: TextStyle(color: k.textMuted, fontSize: Gs.tXs)),
       ]),
+    );
+  }
+}
+
+/// Round 34px location button (css `.loc-ic`)
+class _LocIc extends StatelessWidget {
+  const _LocIc({super.key, required this.icon, required this.label, required this.onTap});
+  final String icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = AppTokens.of(context);
+    return GsPressable(
+      onTap: onTap,
+      semanticLabel: label,
+      child: Tooltip(
+        message: label,
+        child: Container(
+          width: 34,
+          height: 34,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: k.card, border: Border.all(color: k.border, width: Gs.bw)),
+          child: GsIcon(icon, size: 18, color: k.accent),
+        ),
+      ),
     );
   }
 }

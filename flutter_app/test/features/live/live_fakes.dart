@@ -85,6 +85,10 @@ Future<(LiveEngine, FakeBackend, LiveStore, List<dynamic>)> makeEngine({
   Map<String, Object> prefs = const {},
   Map<String, String>? nameMap,
   LiveTourPort? tourPort,
+  bool Function(String sid)? tourRunning,
+  bool Function()? canAddGuest,
+  Future<({AddGuestResult result, String? uid})> Function(String name)? addGuest,
+  Future<bool> Function(String sid, String uid)? joinSession,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final p = await SharedPreferences.getInstance();
@@ -108,6 +112,10 @@ Future<(LiveEngine, FakeBackend, LiveStore, List<dynamic>)> makeEngine({
       canAddPlayers: (_) => true,
       canTake: (_) => canTake,
       teamColors: () => const ['#0d9488', '#2dd4bf', '#ea580c', '#fb923c'],
+      tourRunning: tourRunning,
+      canAddGuest: canAddGuest,
+      addGuest: addGuest,
+      joinSession: joinSession,
     ),
     backend: backend,
     store: store,

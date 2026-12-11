@@ -34,10 +34,8 @@ class DateField extends StatelessWidget {
           leading: IconPlate('calendar', size: 28, color: k.shareGreen),
           child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value.isEmpty ? '' : _longDate(value), maxLines: 1, style: GsText.input.copyWith(fontSize: Gs.tMd - 2, color: k.text))),
           onTap: () async {
-        final now = DateTime.now();
-        final cur = DateTime.tryParse('${value}T00:00:00') ?? now;
-        final d = await showDatePicker(context: context, initialDate: cur, firstDate: DateTime(now.year - 2), lastDate: DateTime(now.year + 3));
-        if (d != null) onChanged(todayIso(d));
+        final d = await showGsDatePicker(context, value);
+        if (d != null) onChanged(d);
           },
         ),
       ),
@@ -63,10 +61,8 @@ class TimeField extends StatelessWidget {
           leading: IconPlate('clock', size: 30, color: k.red),
           child: Text(value.isEmpty ? '--:--' : value, style: GsText.input.copyWith(fontSize: Gs.tMd, color: k.text)),
           onTap: () async {
-        final p = value.split(':');
-        final init = TimeOfDay(hour: int.tryParse(p.first) ?? 18, minute: p.length > 1 ? int.tryParse(p[1]) ?? 0 : 0);
-        final r = await showTimePicker(context: context, initialTime: init, builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: true), child: w!));
-        if (r != null) onChanged('${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}');
+        final r = await showGsTimePicker(context, value);
+        if (r != null) onChanged(r);
           },
         ),
       ),

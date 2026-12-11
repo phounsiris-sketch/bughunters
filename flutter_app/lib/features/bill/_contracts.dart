@@ -63,6 +63,10 @@ class NoTournamentPort implements TournamentPort {
   Map<String, dynamic>? swap(Map<String, dynamic> session, String from, String to) => null;
 }
 
+/// P6: open the court form so an admin can pin the court on the map (js pinSessionCourt). Null = no pin button.
+typedef CourtPinOpener = Future<void> Function(BuildContext context, CourtDoc court);
+final courtPinOpenerProvider = Provider<CourtPinOpener?>((ref) => null);
+
 final tournamentPortProvider = Provider<TournamentPort>((ref) => const NoTournamentPort());
 
 // ------------------------------------------------------------------ receipt photos
