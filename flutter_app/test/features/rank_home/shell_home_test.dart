@@ -123,6 +123,15 @@ void main() {
       expect(find.text('${t('lsLiveNow')} · ${t('lsTestBadge')}'), findsOneWidget);
     });
 
+    testWidgets('stat strip: height from content (150 up), Spend card uses the fixed web blue>teal pair', (tester) async {
+      await pumpApp(tester, Seed(users: const {'me': 'Me', 'ton': 'Ton'}, matches: [match('m1', '2026-10-17', ['me', 'ton'], ['al', 'bo'], true)]));
+      await tester.pumpAndSettle();
+      final h = tester.getSize(find.byKey(const ValueKey('homeStrip'))).height;
+      expect(h, inInclusiveRange(150, 200));
+      final grads = tester.widgetList<Container>(find.descendant(of: find.byKey(const ValueKey('homeStrip')), matching: find.byType(Container))).map((c) => c.decoration).whereType<BoxDecoration>().map((d) => d.gradient).whereType<LinearGradient>();
+      expect(grads.any((g) => g.colors.first == const Color(0xFF1E40AF) && g.colors.last == const Color(0xFF0E7490)), isTrue);
+    });
+
     testWidgets('header shows the group logo before the name', (tester) async {
       await pumpApp(tester, const Seed(users: {'me': 'Me'}));
       expect(find.descendant(of: find.byKey(const ValueKey('groupSwitch')), matching: find.byType(GroupLogo)), findsOneWidget);

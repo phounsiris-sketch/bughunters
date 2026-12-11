@@ -336,7 +336,47 @@ String _up(String s) => hasLao(s) ? s : s.toUpperCase();
 /// css .hs-card: gradient card, white text, radius 22. [kind] picks the gradient: play / rating brand, spend blue to teal, pay orange.
 enum _HsKind { play, spend, pay, rating, health }
 
-class _Hs extends StatelessWidget {
+/// css `.hs-play/.hs-spend/.hs-pay/.hs-rating` fixed pairs (styles.css 4653-4657) and the special-theme overrides (5896-6306).
+/// Order inside: play, spend, pay, rating.
+const _hsSpecial = <String, List<List<int>>>{
+  'halloween': [[0xFF7C3AED, 0xFFC2410C], [0xFF4C1D95, 0xFF7C2D12], [0xFF9A3412, 0xFFC2410C], [0xFF3B0764, 0xFF6D28D9]],
+  'cny': [[0xFFB91C1C, 0xFF7F1D1D], [0xFF92400E, 0xFF78350F], [0xFFB45309, 0xFF92400E], [0xFF9F1239, 0xFF7F1D1D]],
+  'orbs': [[0xFFD97706, 0xFFB45309], [0xFF1D4ED8, 0xFF1E3A8A], [0xFFC2410C, 0xFF9A3412], [0xFF2563EB, 0xFF1D4ED8]],
+  'reaper': [[0xFFC2410C, 0xFF7C2D12], [0xFF27272A, 0xFF09090B], [0xFFB45309, 0xFF92400E], [0xFF52525B, 0xFF27272A]],
+  'pirate': [[0xFFDC2626, 0xFF991B1B], [0xFF1D4ED8, 0xFF1E3A8A], [0xFFD97706, 0xFFB45309], [0xFF2563EB, 0xFF1D4ED8]],
+  'doraemon': [[0xFFE11D48, 0xFF9F1239], [0xFF1D4ED8, 0xFF1E3A8A], [0xFFD97706, 0xFFB45309], [0xFF2563EB, 0xFF1D4ED8]],
+  'valentine': [[0xFFE11D48, 0xFF9F1239], [0xFF881337, 0xFF4C0519], [0xFFBE123C, 0xFF9F1239], [0xFFF43F5E, 0xFFBE123C]],
+  'jujutsu': [[0xFF6D28D9, 0xFF4C1D95], [0xFF1E1B4B, 0xFF0B0A1E], [0xFF0369A1, 0xFF075985], [0xFF7C3AED, 0xFF5B21B6]],
+};
+
+/// The two gradient colours of a stat card (web fixed pairs; the special theme overrides apply in dark mode only).
+/// null for the health card (keeps its own look) and for play without an override (palette primary > blue).
+List<Color> _hsGradientColors(_HsKind kind, AppTokens k, ThemeChoice choice) {
+  final sp = choice.dark && choice.special.isNotEmpty ? _hsSpecial[choice.special] : null;
+  List<Color> pair(List<int> v) => [Color(v[0]), Color(v[1])];
+  switch (kind) {
+    case _HsKind.play:
+      return sp != null ? pair(sp[0]) : [k.primary, k.blue];
+    case _HsKind.spend:
+      return sp != null ? pair(sp[1]) : const [Color(0xFF1E40AF), Color(0xFF0E7490)];
+    case _HsKind.pay:
+      return sp != null ? pair(sp[2]) : const [Color(0xFF9A3412), Color(0xFFC2410C)];
+    case _HsKind.rating:
+      return sp != null ? pair(sp[3]) : const [Color(0xFF0F766E), Color(0xFF2563EB)];
+    case _HsKind.health:
+      const black = Color(0xFF000000);
+      return [Color.lerp(k.primary, black, .35)!, Color.lerp(k.blue, k.primary, .3)!];
+  }
+}
+
+/// A card tells the strip how tall its content is (css: the card is as high as its content, min 150)
+class _HsHeight extends Notification {
+  const _HsHeight(this.src, this.h);
+  final int src;
+  final double h;
+}
+
+class _Hs extends ConsumerStatefulWidget {
   const _Hs({required this.kind, required this.icon, required this.title, required this.onTap, required this.child});
   final _HsKind kind;
   final String icon;
@@ -344,27 +384,31 @@ class _Hs extends StatelessWidget {
   final VoidCallback onTap;
   final Widget child;
 
-  LinearGradient _grad(AppTokens k) {
-    const black = Color(0xFF000000);
-    final List<Color> c = switch (kind) {
-      _HsKind.play || _HsKind.rating => [k.primary, k.blue],
-      _HsKind.health => [Color.lerp(k.primary, black, .35)!, Color.lerp(k.blue, k.primary, .3)!],
-      _HsKind.spend => [Color.lerp(k.blue, black, .28)!, Color.lerp(k.blue, k.primary, .6)!],
-      _HsKind.pay => [Color.lerp(k.orange, black, .5)!, Color.lerp(k.orange, black, .22)!],
-    };
-    return LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: c);
+  @override
+  ConsumerState<_Hs> createState() => _HsState();
+}
+
+class _HsState extends ConsumerState<_Hs> {
+  final _box = GlobalKey();
+
+  void _report() {
+    final h = _box.currentContext?.size?.height;
+    if (h != null && mounted) _HsHeight(identityHashCode(this), h + 28).dispatch(context);
   }
 
   @override
   Widget build(BuildContext context) {
     final k = AppTokens.of(context);
+    final choice = ref.watch(themeChoiceProvider);
+    final c = _hsGradientColors(widget.kind, k, choice);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _report());
     return Padding(
       padding: const EdgeInsets.only(right: 10),
       child: GsPressable(
-        onTap: onTap,
+        onTap: widget.onTap,
         child: Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(gradient: _grad(k), borderRadius: BorderRadius.circular(22), boxShadow: k.cardShadow),
+          decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: c), borderRadius: BorderRadius.circular(22), boxShadow: k.cardShadow),
           child: DefaultTextStyle.merge(
             style: const TextStyle(color: Colors.white),
             // centred when it fits; never an overflow stripe when a long translation does not
@@ -373,14 +417,14 @@ class _Hs extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: cs.maxHeight),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  child: Column(key: _box, mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      GsIcon(icon, size: 16, color: Colors.white),
+                      GsIcon(widget.icon, size: 16, color: Colors.white),
                       const SizedBox(width: Gs.s2),
-                      Expanded(child: Text(_up(title), maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.cardTitle.copyWith(color: Colors.white, letterSpacing: hasLao(title) ? 0 : 1))),
+                      Expanded(child: Text(_up(widget.title), maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.cardTitle.copyWith(color: Colors.white, letterSpacing: hasLao(widget.title) ? 0 : 1))),
                     ]),
-                    const SizedBox(height: Gs.s3),
-                    child,
+                    const SizedBox(height: Gs.s2),
+                    widget.child,
                   ]),
                 ),
               ),
@@ -392,8 +436,8 @@ class _Hs extends StatelessWidget {
   }
 }
 
-// css .hs-big 28/700, .hs-big small 12/500, .hs-row 13/600
-const _hsBig = TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Colors.white, height: 1.15);
+// css .hs-big 24/700 (Batch 4), .hs-big small 12/500, .hs-row 13/600
+const _hsBig = TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: Colors.white, height: 1.15);
 const _hsSmall = TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white);
 const _hsRow = TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white);
 
@@ -477,26 +521,32 @@ class SpendCard extends ConsumerWidget {
         Text.rich(TextSpan(text: '${fmtShortNum(total)} ${cur.symbol} ', style: _hsBig, children: [TextSpan(text: '${now.year}', style: _hsSmall)])),
         Text('${context.t('homeShare')} ${fmtShortNum(mine)} ${cur.symbol}', style: _hsSmall),
         const SizedBox(height: Gs.s3),
-        SizedBox(
-          height: 64,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
             for (var i = 0; i < shown.length; i++) ...[
               if (i > 0) const SizedBox(width: 6),
               Expanded(
-                child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  FractionallySizedBox(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  SizedBox(
+                    height: 44,
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: FractionallySizedBox(
                     widthFactor: .7,
                     child: Container(
-                      height: 2 + 34 * (max > 0 ? (shown[i].grand / max) : 0),
+                      height: 44 * (max > 0 ? ((shown[i].grand / max * 100).round().clamp(4, 100)) : 4) / 100,
                       decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, Colors.white.withValues(alpha: .55)]), borderRadius: const BorderRadius.vertical(top: Radius.circular(4))),
+                    ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(monthShortOf(first + i, lang: context.lang), maxLines: 1, style: _hsSmall.copyWith(fontSize: 13)),
+                  Text(monthShortOf(first + i, lang: context.lang), maxLines: 1, style: _hsSmall),
                 ]),
               ),
             ],
-          ]),
+          ],
         ),
       ]),
     );
@@ -637,6 +687,8 @@ class _StatStripState extends State<StatStrip> with WidgetsBindingObserver {
   DateTime _hold = DateTime.fromMillisecondsSinceEpoch(0);
   int _page = 0;
   bool _foreground = true;
+  double _h = 150;
+  final _heights = <int, double>{};
 
   @override
   void initState() {
@@ -680,12 +732,20 @@ class _StatStripState extends State<StatStrip> with WidgetsBindingObserver {
       return Column(children: [
         SizedBox(
           key: const ValueKey('homeStrip'),
-          height: 225,
+          height: _h,
           child: Listener(
             onPointerDown: (_) => _hold = DateTime.now().add(const Duration(seconds: 8)),
             child: Padding(
               padding: const EdgeInsets.only(left: lead),
-              child: PageView(controller: _ctl, padEnds: false, clipBehavior: Clip.none, onPageChanged: (i) => setState(() => _page = i), children: widget.cards),
+              child: NotificationListener<_HsHeight>(
+                onNotification: (n) {
+                  _heights[n.src] = n.h;
+                  final nh = _heights.values.fold<double>(150, (a, b) => b > a ? b : a).ceilToDouble();
+                  if (nh != _h) setState(() => _h = nh);
+                  return true;
+                },
+                child: PageView(controller: _ctl, padEnds: false, clipBehavior: Clip.none, onPageChanged: (i) => setState(() => _page = i), children: widget.cards),
+              ),
             ),
           ),
         ),
