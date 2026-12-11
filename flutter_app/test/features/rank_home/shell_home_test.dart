@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:godsmash/core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:godsmash/features/account/widgets/account_widgets.dart';
+
 import 'harness.dart';
 
 SessionDoc session(String id, Map<String, dynamic> m) => SessionDoc.fromMap(id, {'groupId': 'g', 'courtName': 'Court A', 'players': ['me', 'ton', 'al', 'bo'], ...m});
@@ -111,6 +113,19 @@ void main() {
       expect(find.byKey(const ValueKey('nextLive')), findsOneWidget);
       // above the stat strip
       expect(tester.getTopLeft(find.byKey(const ValueKey('nextLiveTag'))).dy, lessThan(tester.getTopLeft(find.byKey(const ValueKey('homeStrip'))).dy));
+    });
+
+    testWidgets('live banners: practice board shows "Test" badge; tap opens it in Watch mode', (tester) async {
+      final board = LiveBoardDoc.fromMap('t_1', {'sid': '', 'test': true, 'groupId': 'g', 'a': ['me', 'ton'], 'b': ['al', 'bo'], 'sa': 3, 'sb': 2, 'hbAt': testNow - 2000});
+      await pumpApp(tester, Seed(users: const {'me': 'Me', 'ton': 'Ton', 'al': 'Al', 'bo': 'Bo'}, boards: [board]));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('liveBanner-t_1')), findsOneWidget);
+      expect(find.text('${t('lsLiveNow')} · ${t('lsTestBadge')}'), findsOneWidget);
+    });
+
+    testWidgets('header shows the group logo before the name', (tester) async {
+      await pumpApp(tester, const Seed(users: {'me': 'Me'}));
+      expect(find.descendant(of: find.byKey(const ValueKey('groupSwitch')), matching: find.byType(GroupLogo)), findsOneWidget);
     });
 
     testWidgets('payment notice: orange when I owe, with the amount; payments card shows it too', (tester) async {

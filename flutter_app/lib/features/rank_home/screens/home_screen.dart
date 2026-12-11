@@ -70,7 +70,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     final liveSids = ref.watch(liveSidsProvider);
     final next = homeNextGame(polls, sessions, nowMs, liveSids);
     final matches = ref.watch(statMatchesProvider);
-    final boards = ref.watch(activeBoardsProvider);
+    final boards = ref.watch(homeLiveBoardsProvider);
     final cur = ref.watch(currencyProvider);
     final pay = myPaymentSummary(me, sessions, roundTo: cur.roundTo);
     final nextLive = next != null && next.live;
@@ -181,7 +181,7 @@ class _LiveBanner extends ConsumerWidget {
     final nameOf = ref.watch(userNameProvider);
     return GsCard(
       key: ValueKey('liveBanner-${board.id}'),
-      onTap: () => context.push(Routes.livePath(board.sid)),
+      onTap: () => context.push(Routes.livePath(board.sid.isEmpty ? '_' : board.sid), extra: <String, dynamic>{...board.raw, 'id': board.id}),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Gs.s3),
       borderColor: k.primary,
       radius: Gs.rMenu,
@@ -190,7 +190,7 @@ class _LiveBanner extends ConsumerWidget {
         const SizedBox(width: Gs.s3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(context.t('lsLiveNow'), style: GsText.bodyMedium.copyWith(color: k.text, fontWeight: FontWeight.w700)),
+            Text(board.isTest ? '${context.t('lsLiveNow')} · ${context.t('lsTestBadge')}' : context.t('lsLiveNow'), style: GsText.bodyMedium.copyWith(color: k.text, fontWeight: FontWeight.w700)),
             Text('${board.sa} – ${board.sb} · ${[...board.a, ...board.b].map(nameOf).join(', ')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: GsText.small.copyWith(color: k.textMuted)),
           ]),
         ),

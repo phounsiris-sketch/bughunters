@@ -150,6 +150,15 @@ final activeBoardsProvider = Provider<List<LiveBoardDoc>>((ref) {
   return [for (final b in ref.watch(groupLiveBoardsProvider(gid)).value ?? const <LiveBoardDoc>[]) if (!b.isTest && liveBoardActive(b, now)) b];
 });
 
+/// Home banners (web liveNowHtml): every active board, practice boards too (they carry the "Test" badge)
+final homeLiveBoardsProvider = Provider<List<LiveBoardDoc>>((ref) {
+  final gid = ref.watch(currentGroupIdProvider);
+  if (gid == null) return const [];
+  ref.watch(minuteTickProvider);
+  final now = ref.read(nowFnProvider)();
+  return [for (final b in ref.watch(groupLiveBoardsProvider(gid)).value ?? const <LiveBoardDoc>[]) if (liveBoardActive(b, now)) b];
+});
+
 final gamesFilterProvider = valProvider<String>((ref) => 'upcoming');
 
 /// Rounding unit and symbol of the group's currency
